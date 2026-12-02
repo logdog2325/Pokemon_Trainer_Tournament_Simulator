@@ -25,6 +25,9 @@
  *     Greninja-Bond copies Champions Greninja's movepool.
  *   - Signature moves Champions marks "Past" are re-enabled for their owners: Mist Ball, Luster Purge,
  *     Magma Storm, Crush Grip, Thunder Cage, Dragon Energy, Doodle, Order Up, Conversion, Conversion 2.
+ *   - Battle Bond (Greninja-Bond, confirmed by the datamine): no Ash-Greninja form; after its first KO it gets
+ *     +1 to all five stats, once per battle, and it can Mega Evolve with Greninjite. "All stats" is as reported;
+ *     Scarlet/Violet's version boosts Atk / Sp. Atk / Speed only.
  *   - Mega Heatran's ability is set to Water Compaction and Mega Tatsugiri's to "Special Grade"
  *     (+1 Sp. Atk when it enters battle or Mega Evolves) as reported; Special Grade's exact trigger is assumed.
  */
@@ -93,7 +96,10 @@ const files = {
 	'formats-data.ts': `${header}export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormatsDataTable = {\n` +
 		[...NEW_SPECIES, ...NEW_MEGAS].map(id => ent(id, `\t\ttier: "OU",\n\t\tdoublesTier: "DOU",\n`)).join('') + `};\n`,
 	'items.ts': `${header}export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {\n` +
-		NEW_ITEMS.map(id => ent(id, `\t\tinherit: true,\n\t\tisNonstandard: null,\n`)).join('') + `};\n`,
+		NEW_ITEMS.map(id => ent(id, `\t\tinherit: true,\n\t\tisNonstandard: null,\n`)).join('') +
+		// Champions' canMegaEvo matches the exact species name, so Greninja-Bond needs its own Greninjite entry.
+		ent('greninjite', `\t\tinherit: true,\n\t\tmegaStone: { "Greninja": "Greninja-Mega", "Greninja-Bond": "Greninja-Mega" },\n` +
+			`\t\titemUser: ["Greninja", "Greninja-Bond"],\n`) + `};\n`,
 	'moves.ts': `${header}export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {\n` +
 		Object.values(SIGNATURE_MOVES).flat().map(id => ent(id, `\t\tinherit: true,\n\t\tisNonstandard: null,\n`)).join('') + `};\n`,
 	'pokedex.ts': `${header}export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable = {\n` +
@@ -110,6 +116,20 @@ const files = {
 			`\t\tname: "Special Grade",`,
 			`\t\trating: 3,`,
 			`\t\tnum: 10001,`,
+		].join('\n') + '\n') +
+		ent('battlebond', [
+			`\t\t// Champions Greninja-Bond (datamine): no Ash-Greninja transformation. The first time it KOs a`,
+			`\t\t// Pokémon with a move, it gets +1 to all stats, once per battle; it can still Mega Evolve with Greninjite.`,
+			`\t\tinherit: true,`,
+			`\t\tonSourceAfterFaint(length, target, source, effect) {`,
+			`\t\t\tif (source.bondTriggered) return;`,
+			`\t\t\tif (effect?.effectType !== 'Move') return;`,
+			`\t\t\tif (source.species.id === 'greninjabond' && source.hp && !source.transformed && source.side.foePokemonLeft()) {`,
+			`\t\t\t\tthis.boost({ atk: 1, def: 1, spa: 1, spd: 1, spe: 1 }, source, source, this.effect);`,
+			`\t\t\t\tthis.add('-activate', source, 'ability: Battle Bond');`,
+			`\t\t\t\tsource.bondTriggered = true;`,
+			`\t\t\t}`,
+			`\t\t},`,
 		].join('\n') + '\n') + `};\n`,
 	'learnsets.ts': `${header}export const Learnsets: import('../../../sim/dex-species').ModdedLearnsetDataTable = {\n` +
 		Object.entries(LEARNSETS).map(([id, moves]) =>

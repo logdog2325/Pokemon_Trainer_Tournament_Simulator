@@ -50,5 +50,38 @@ check('Mega Tatsugiri: Special Grade gives +1 Sp. Atk', /-ability\|p1a: Tatsugir
 log = battle([t[2], t[1], t[0], t[3], t[4], t[5]], [['move protect mega, move protect', 'move protect, move protect']]);
 check('Heatran Mega Evolves', /-mega\|p1a: Heatran\|Heatran\|Heatranite/.test(log));
 
+// Greninja-Bond: +1 all stats after its first KO, once; then it can Mega Evolve with Greninjite.
+{
+	const gren = Teams.import(`Greninja-Bond @ Greninjite\nAbility: Battle Bond\nLevel: 50\nEVs: 2 HP / 32 SpA / 32 Spe\nTimid Nature\n- Dark Pulse\n- Hydro Pump\n- Ice Beam\n- Protect`)[0];
+	const v = TeamValidator.get(MD).validateTeam([gren, ...t.slice(0, 5)]);
+	check('Greninja-Bond @ Greninjite validates in M-D', !v, v ? v.join(' | ') : '');
+	const b = new Battle({ formatid: MD, seed: [1, 2, 3, 4] });
+	b.setPlayer('p1', { team: Teams.pack([gren, ...t.slice(0, 5)]) }); b.setPlayer('p2', { team: Teams.pack(t) });
+	b.makeChoices('team 123456', 'team 345612'); // foe leads Heatran + Latios (no Commander, no Protect)
+	const foe = b.sides[1].active[0], g = b.sides[0].active[0];
+	foe.hp = 1; // guarantee the KO
+	b.makeChoices('move darkpulse 1, move protect', 'move heatwave, move dracometeor 2');
+	const boosts = ['atk', 'def', 'spa', 'spd', 'spe'].every(s => g.boosts[s] === 1);
+	check('Battle Bond: +1 all stats after first KO', boosts, JSON.stringify(g.boosts));
+	check('Battle Bond does not transform into Ash-Greninja', g.species.name === 'Greninja-Bond', g.species.name);
+	// handle any forced switches (fainted slots) on either side
+	for (let i = 0; i < 2 && !b.ended; i++) {
+		for (const side of b.sides) if (side.requestState === 'switch') {
+			const req = side.activeRequest; const n = req.forceSwitch.length;
+			const opts = side.pokemon.map((p, j) => j).filter(j => j >= n && !side.pokemon[j].fainted);
+			const picks = req.forceSwitch.map(f => f ? 'switch ' + (opts.shift() + 1) : 'pass');
+			side.choose(picks.join(', '));
+		}
+		if (b.allChoicesDone()) b.commitChoices();
+	}
+	const before = JSON.stringify(g.boosts);
+	b.sides[1].active[0].hp = 1;
+	const ok1 = b.sides[0].choose('move darkpulse 1 mega, move protect'), ok2 = b.sides[1].choose('move 2 2, move 4');
+	if (!ok1 || !ok2) console.log('  (choice error:', b.sides[0].choice.error || '', b.sides[1].choice.error || '', b.sides.map(x => x.requestState), ')');
+	else b.commitChoices();
+	check('Greninja-Bond Mega Evolves with Greninjite', g.species.name === 'Greninja-Mega', g.species.name);
+	check('Battle Bond triggers only once', g.boosts.atk === 1 && g.boosts.spe === 1, before + ' -> ' + JSON.stringify(g.boosts));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

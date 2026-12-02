@@ -325,6 +325,9 @@ and the datamine screenshot of new Pokémon/items. Implemented in `champions-sim
 - **New Megas:** Mega Latias, Mega Latios, Mega Heatran, Mega Tatsugiri (all three forms).
 - **New items:** Choice Band, Choice Specs, Assault Vest, Weakness Policy, Toxic Orb, Flame Orb, Adrenaline Orb,
   Mirror Herb, Latiasite, Latiosite, Heatranite, Tatsugirinite. (Safety Goggles is **not** in the list.)
+- **Battle Bond (Greninja-Bond), confirmed by the datamine:** it does **not** transform into Ash-Greninja. The first
+  time it KOs a Pokémon it gets +1 to all stats (Atk, Def, Sp. Atk, Sp. Def, Speed), once per battle, and it can
+  still Mega Evolve with Greninjite. ("All stats" as reported; Scarlet/Violet's version is Atk / Sp. Atk / Speed only.)
 - **Provisional, not datamined:**
   - Champions movepools for the new species: each uses its Scarlet/Violet movepool filtered to Champions-legal
     moves. Kecleon, which isn't in SV, uses its last-gen movepool. Greninja-Bond copies Champions Greninja.
