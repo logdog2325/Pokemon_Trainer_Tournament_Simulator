@@ -311,3 +311,24 @@ Champions mod data; `setup-champions-engine.sh` applies it before every engine b
   Evolves into Solar Power Mega Houndoom, and its Fire moves are still ×1.5).
 - **Stalwart:** its moves now also **ignore the target's Substitute** (on top of ignoring redirection) — relevant for
   Stalwart Archaludon.
+
+## 2026-12-02 — Regulation M-D (Dec 2, 2026 – Mar 3, 2027) added to the engine
+Sources: [Serebii — Regulation M-D](https://www.serebii.net/pokemonchampions/rankedbattle/regulationm-d.shtml),
+[Nintendo Life — v1.3.0](https://www.nintendolife.com/news/2026/12/pokemon-champions-version-1-3-0-update-now-live-heres-every-pokemon-included),
+and the datamine screenshot of new Pokémon/items. Implemented in `champions-sim/patches/regmd-2026-12-02.mjs` as a
+**separate mod `championsregmd`** (inherits Reg M-C), so Reg M-C is unchanged. Formats:
+`gen9championsvgc2026regmd`, `gen9championsvgc2026regmdbo3`, `gen9championsbssregmd`. Checked by
+`champions-sim/patches/test-regmd-2026-12-02.js`.
+- **New Pokémon (24):** Grumpig, Flygon, Zangoose, Seviper, Kecleon, Regirock, Regice, Registeel, Latias, Latios,
+  Porygon-Z, Heatran, Regigigas, Cryogonal, Cobalion, Terrakion, Virizion, Greninja (Battle Bond form), Regieleki,
+  Regidrago, Grafaiai, Flamigo, Dondozo, Tatsugiri (Curly / Droopy / Stretchy).
+- **New Megas:** Mega Latias, Mega Latios, Mega Heatran, Mega Tatsugiri (all three forms).
+- **New items:** Choice Band, Choice Specs, Assault Vest, Weakness Policy, Toxic Orb, Flame Orb, Adrenaline Orb,
+  Mirror Herb, Latiasite, Latiosite, Heatranite, Tatsugirinite. (Safety Goggles is **not** in the list.)
+- **Provisional, not datamined:**
+  - Champions movepools for the new species: each uses its Scarlet/Violet movepool filtered to Champions-legal
+    moves. Kecleon, which isn't in SV, uses its last-gen movepool. Greninja-Bond copies Champions Greninja.
+  - Signature moves re-enabled for their owners: Mist Ball, Luster Purge, Magma Storm, Crush Grip, Thunder Cage,
+    Dragon Energy, Doodle, Order Up, Conversion, Conversion 2.
+  - Mega Heatran's ability **Water Compaction** and Mega Tatsugiri's **Special Grade** (+1 Sp. Atk) are as reported;
+    Special Grade is assumed to trigger when it enters battle or Mega Evolves.
