@@ -14,8 +14,8 @@ const require = createRequire(import.meta.url);
 const DIST = path.join(__dirname, '..', 'pokemon-showdown', 'dist');
 const { Teams, Dex } = require(path.join(DIST, 'sim'));
 const { TeamValidator } = require(path.join(DIST, 'sim', 'team-validator'));
-const cdex = Dex.mod('champions');
-const val = new TeamValidator('gen9championsvgc2026regmc');
+const cdex = Dex.mod('championsregmd');
+const val = new TeamValidator('gen9championsvgc2026regmd');
 const SRC = path.join(__dirname, '..', 'champions-team-building', 'top-teams-deduped.md');
 
 function fixPaste(block) {

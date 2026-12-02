@@ -76,7 +76,7 @@ Timid Nature
 - Protect
 `;
 
-const FORMAT = 'gen9championsvgc2026regmc';
+const FORMAT = 'gen9championsvgc2026regmd';
 
 async function main() {
 	const team = Teams.import(teamA);

@@ -328,6 +328,11 @@ and the datamine screenshot of new Pokémon/items. Implemented in `champions-sim
 - **Battle Bond (Greninja-Bond), confirmed by the datamine:** it does **not** transform into Ash-Greninja. The first
   time it KOs a Pokémon it gets +1 to all stats (Atk, Def, Sp. Atk, Sp. Def, Speed), once per battle, and it can
   still Mega Evolve with Greninjite. ("All stats" as reported; Scarlet/Violet's version is Atk / Sp. Atk / Speed only.)
+- **Reg M-D is now the default** for the sim tools (battle-test, spar, matrix, optimizer, calibrate, gen-meta,
+  server, simulate-matchup, validate-paste, search) and for the app (web engine, synergy panel, Battle Lab). The app
+  dex has 287 entries. Reg M-C is still available as `gen9championsvgc2026regmc`. Three tools stay on Reg M-C
+  because their data is M-C only until M-D data exists: `tools/refresh-usage.mjs` (takes `--format`),
+  `champions-sim/human/fetch-replays.mjs` and `rotom-judge`.
 - **Provisional, not datamined:**
   - Champions movepools for the new species: each uses its Scarlet/Violet movepool filtered to Champions-legal
     moves. Kecleon, which isn't in SV, uses its last-gen movepool. Greninja-Bond copies Champions Greninja.

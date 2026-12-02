@@ -12,7 +12,7 @@
 const { Battle, Teams, PRNG } = require('../../pokemon-showdown/dist/sim');
 const { GameplanBot } = require('../gameplan-bot.js');
 
-const FORMAT = 'gen9championsvgc2026regmc';
+const FORMAT = 'gen9championsvgc2026regmd';
 
 const { autospread } = require('../autospread.mjs');
 // tournament pastes often have no spreads; autospread fills role-based Champions points

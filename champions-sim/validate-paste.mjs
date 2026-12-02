@@ -12,7 +12,7 @@ const require = createRequire(import.meta.url);
 const DIST = path.join(__dirname, '..', 'pokemon-showdown', 'dist');
 const { Teams } = require(path.join(DIST, 'sim'));
 const { TeamValidator } = require(path.join(DIST, 'sim', 'team-validator'));
-const FORMAT = 'gen9championsvgc2026regmc';
+const FORMAT = 'gen9championsvgc2026regmd';
 const val = new TeamValidator(FORMAT);
 let bad = 0;
 for (const f of process.argv.slice(2)) {

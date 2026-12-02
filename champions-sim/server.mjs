@@ -30,9 +30,9 @@ import { MY_TEAM, META } from './teams.mjs';
 import { autospread } from './autospread.mjs';
 import { optimize } from './optimizer.mjs';
 
-const FORMAT = 'gen9championsvgc2026regmc';
+const FORMAT = 'gen9championsvgc2026regmd';
 const PORT = process.env.PORT || 8790;
-const cdex = Dex.mod('champions');
+const cdex = Dex.mod('championsregmd');
 const APP_DIR = path.join(__dirname, '..', 'champions-team-building', 'app');
 
 // the app exports point spreads as "Stat Points:"; the sim reads them from the EVs field.

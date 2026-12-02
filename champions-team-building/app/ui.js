@@ -174,7 +174,7 @@ function healthCard(team){
       <div class="muted" style="margin-top:2px"><b style="color:var(--good)">${m.checked} checked</b> · <b style="color:#ffd9a0">${m.neutral} soft</b> · <b style="color:${ucol}">${m.uncovered} uncovered</b> of ${m.total}${m.uncovered?` — <span style="color:var(--bad)">${m.uncoveredNames.slice(0,3).join(", ")}${m.uncoveredNames.length>3?"…":""}</span>`:""}</div>
       <div class="seg" style="margin-top:6px;flex-wrap:wrap">${ntog("key","Key 13")}${ntog(20,"Top 20")}${ntog(50,"Top 50")}</div>
       ${rows}</div>`;}
-  return `<div class="card"><div class="row"><div style="flex:1"><b>Team Health</b> ${arche}<div class="muted">Reg M-C synergy · live as you build</div></div>
+  return `<div class="card"><div class="row"><div style="flex:1"><b>Team Health</b> ${arche}<div class="muted">Reg M-D synergy · live as you build</div></div>
     <div class="scorebadge"><b style="font-size:30px;color:${col}">${h.score}</b><small>${h.grade}</small></div></div>
     ${muLine}
     ${h.flags.length?`<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px">${flags}</div>`:`<div class="muted good" style="margin-top:4px">No red flags ✓</div>`}</div>`;
@@ -917,7 +917,7 @@ function renderLab(){
   const paste0=havePaste?E.exportPaste(STATE.team):"";
   app.innerHTML=`
     <div class="card"><b>Simulated matchups vs the meta</b>
-      <div class="muted" style="margin-top:4px">Plays real offline AI-vs-AI Reg M-C doubles battles (both sides the game-plan bot) right here in your browser — no server — and reports your win rate vs each archetype, worst first. Then optimize your bring for a bad one, or play it out in the Arena.</div></div>
+      <div class="muted" style="margin-top:4px">Plays real offline AI-vs-AI Reg M-D doubles battles (both sides the game-plan bot) right here in your browser — no server — and reports your win rate vs each archetype, worst first. Then optimize your bring for a bad one, or play it out in the Arena.</div></div>
     <div class="card" id="labstatus"><span class="muted">Loading engine…</span></div>
     <div class="card"><label class="muted">Your team (pokepaste — from your build; edit freely)</label>
       <textarea id="labpaste" style="width:100%;height:150px;margin-top:8px;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:10px;font:12px/1.4 ui-monospace,monospace" placeholder="paste a Showdown export / Champions team…">${paste0.replace(/</g,'&lt;')}</textarea>

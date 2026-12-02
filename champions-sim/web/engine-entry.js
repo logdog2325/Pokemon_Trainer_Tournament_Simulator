@@ -12,8 +12,8 @@ const { autospread } = require('../autospread.mjs');
 const { matchupReport } = require('../search/report-core.js');
 const { searchTurn } = require('../search/search.js');
 const HUMAN_PRIOR = require('../human/move-prior.json');   // what ladder players click (build-prior.mjs)
-const FORMAT = 'gen9championsvgc2026regmc';
-const cdex = Dex.mod('champions');
+const FORMAT = 'gen9championsvgc2026regmd';
+const cdex = Dex.mod('championsregmd');
 const validator = new TeamValidator(FORMAT);
 
 // Showdown sometimes exports the Mega forme as the species (e.g. "Gardevoir-Mega @ Gardevoirite"

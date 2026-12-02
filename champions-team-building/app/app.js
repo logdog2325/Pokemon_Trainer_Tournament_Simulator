@@ -341,11 +341,15 @@ const ITEMS=["Life Orb","Leftovers","Focus Sash","Sitrus Berry","Choice Scarf","
   "Grassy Seed","Electric Seed","Psychic Seed","Misty Seed",
   "Charti Berry","Occa Berry","Passho Berry","Shuca Berry","Wacan Berry","Yache Berry","Chople Berry","Kebia Berry",
   "Coba Berry","Payapa Berry","Tanga Berry","Colbur Berry","Haban Berry","Kasib Berry","Babiri Berry","Roseli Berry",
-  "Chilan Berry","Rindo Berry","Lum Berry","Oran Berry","Cheri Berry","Chesto Berry","Pecha Berry","Rawst Berry","Aspear Berry","Persim Berry","Leppa Berry"];
+  "Chilan Berry","Rindo Berry","Lum Berry","Oran Berry","Cheri Berry","Chesto Berry","Pecha Berry","Rawst Berry","Aspear Berry","Persim Berry","Leppa Berry",
+  /* Reg M-D additions (Assault Vest is listed above) */
+  "Choice Band","Choice Specs","Weakness Policy","Toxic Orb","Flame Orb","Adrenaline Orb","Mirror Herb"];
 const GOOD_AB={"Intimidate":13,"Unburden":12,"Parental Bond":15,"Adaptability":12,"Technician":11,"Huge Power":14,"Pure Power":14,"Speed Boost":13,"Magic Bounce":11,"Regenerator":11,"Levitate":9,"Flash Fire":8,"Lightning Rod":9,"Good as Gold":12,"Sharpness":11,"Tough Claws":10,"No Guard":11,"Mold Breaker":8,"Dry Skin":9,"Thick Fat":9,"Sand Rush":9,"Swift Swim":9,"Chlorophyll":9,"Protosynthesis":11,"Quark Drive":11,"Contrary":12,"Prankster":11,"Water Absorb":9,"Volt Absorb":9,"Storm Drain":9,"Sap Sipper":9,"Drought":11,"Drizzle":11,"Sand Stream":11,"Snow Warning":11,
   /* Reg M-C */ "Psychic Surge":12,"Grassy Surge":12,"Electric Surge":11,"Misty Surge":10,"Libero":12,"Protean":12,
   "Aerilate":12,"Punk Rock":10,"Steely Spirit":10,"Guard Dog":9,"Stakeout":9,"Sniper":8,"Thermal Exchange":9,
-  "Seed Sower":7,"Competitive":9,"Defiant":9,"Scrappy":8,"Fur Coat":10,"Own Tempo":6,"Emergency Exit":2};
+  "Seed Sower":7,"Competitive":9,"Defiant":9,"Scrappy":8,"Fur Coat":10,"Own Tempo":6,"Emergency Exit":2,
+  /* Reg M-D */ "Commander":12,"Unaware":10,"Battle Bond":12,"Transistor":11,"Dragon's Maw":11,"Water Compaction":7,
+  "Special Grade":11,"Justified":7,"Toxic Debris":7,"Download":10,"Color Change":5};
 function moveInfo(n){return (window.MOVES&&window.MOVES[n])||{t:null,c:"",bp:0,pri:0};}
 function recommendAbility(e){let best=(e.abilities||[])[0]||"",sc=-1;for(const a of(e.abilities||[])){const v=GOOD_AB[a]||5;if(v>sc){sc=v;best=a;}}return best;}
 
@@ -1363,7 +1367,8 @@ function finalStats(m){
 // relevant set is filled in; anything missing makes those moves return {unknownBP} rather than a
 // wrong number. Mega weights differ from base in the real games, but across this set no Mega
 // crosses a weight tier boundary, so the base figure is what the BP table needs.
-const WEIGHT={"Sceptile":52.2,"Rillaboom":78.2,"Sneasler":43,"Incineroar":83,"Salamence":102.6,
+const WEIGHT={/* Reg M-D */ "Grumpig":71.5,"Flygon":82,"Zangoose":40.3,"Seviper":52.5,"Kecleon":22,"Regirock":230,"Regice":175,"Registeel":205,"Latias":40,"Latios":60,"Porygon-Z":34,"Heatran":430,"Regigigas":420,"Cryogonal":148,"Cobalion":250,"Terrakion":260,"Virizion":200,"Greninja-Bond":40,"Regieleki":145,"Regidrago":200,"Grafaiai":27.2,"Flamigo":37,"Dondozo":220,"Tatsugiri":8,"Tatsugiri-Droopy":8,"Tatsugiri-Stretchy":8,
+ "Sceptile":52.2,"Rillaboom":78.2,"Sneasler":43,"Incineroar":83,"Salamence":102.6,
  "Kingambit":120,"Indeedee":28,"Indeedee-Male":28,"Indeedee-Female":28,"Golisopod":108,"Garchomp":95,
  "Farigiraf":160,"Gholdengo":30,"Baxcalibur":210,"Sylveon":23.5,"Metagross":550,"Milotic":162,
  "Pelipper":28,"Tyranitar":202,"Rotom-Heat":0.3,"Staraptor":24.9,"Archaludon":60,"Froslass":26.6,
