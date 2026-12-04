@@ -15,7 +15,7 @@
  * Standings are cached to --cache-dir so re-runs are cheap; delete the dir to force a refetch.
  *
  * Usage: node refresh-top-teams.mjs <out-top-teams-deduped.md> [--debug] [--cache-dir <dir>]
- *          [--reg M-C] [--since 2026-09-09] [--until YYYY-MM-DD]   (defaults: Reg M-C, its start date)
+ *          [--reg M-D] [--since 2026-12-02] [--until YYYY-MM-DD]   (defaults: Reg M-D, its start date)
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -24,10 +24,10 @@ const OUT = process.argv[2];
 const DEBUG = process.argv.includes("--debug");
 const CACHE_DIR = (() => { const i = process.argv.indexOf("--cache-dir"); return i > 0 ? process.argv[i + 1] : ".standings-cache"; })();
 const argOf = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
-// Regulation window. M-B ran 2026-06-17 -> 2026-09-08; M-C started 2026-09-09.
-const REG = argOf("--reg", "M-C");
-const SINCE = argOf("--since", REG === "M-B" ? "2026-06-17" : "2026-09-09");
-const UNTIL = argOf("--until", REG === "M-B" ? "2026-09-08" : "9999-12-31");
+// Regulation window. M-B ran 2026-06-17 -> 2026-09-08; M-C 2026-09-09 -> 2026-12-01; M-D started 2026-12-02.
+const REG = argOf("--reg", "M-D");
+const SINCE = argOf("--since", { "M-B": "2026-06-17", "M-C": "2026-09-09", "M-D": "2026-12-02" }[REG] || "2026-12-02");
+const UNTIL = argOf("--until", { "M-B": "2026-09-08", "M-C": "2026-12-01" }[REG] || "9999-12-31");
 const BASE = "https://play.limitlesstcg.com";
 const MIN_EVENTS = 10, MIN_TEAMS = 500;
 const REQ_DELAY = 350, RETRY_BASE = 1000, MAX_RETRY = 5;
@@ -80,6 +80,9 @@ async function discover() {
   for (const t of (Array.isArray(rows) ? rows : [])) {
     const date = String(t.date || "").slice(0, 10);
     if (!t.id || date < SINCE || date > UNTIL) continue;
+    // same-dated events of another regulation (e.g. a late 'Reg MC' event during M-D): skip by name
+    const mentionsReg = r => new RegExp(`\\b(reg(ulation)?\\.?\\s*)?${r.replace('-', '-?')}\\b`, 'i').test(t.name || '');
+    if (!mentionsReg(REG) && ['M-A', 'M-B', 'M-C', 'M-D'].some(r => r !== REG && mentionsReg(r))) continue;
     byId[t.id] = { id: t.id, date, players: +t.players || 0, name: t.name || "" };
   }
   return Object.values(byId);

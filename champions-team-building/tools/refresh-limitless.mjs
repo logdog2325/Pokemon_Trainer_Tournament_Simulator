@@ -40,9 +40,9 @@ const MIN_TEAMS = 500;          // guard: ...and thousands of teams with decklis
 // Regulation window, by DATE: earlier regulations are also Mega formats, so a content check alone
 // can't separate them. M-B ran 2026-06-17 -> 2026-09-08; M-C started 2026-09-09.
 const argOf = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
-const REG = argOf("--reg", "M-C");
-const MB_START = argOf("--since", REG === "M-B" ? "2026-06-17" : "2026-09-09");   // window start (name kept for history)
-const REG_END = argOf("--until", REG === "M-B" ? "2026-09-08" : "9999-12-31");
+const REG = argOf("--reg", "M-D");
+const MB_START = argOf("--since", { "M-B": "2026-06-17", "M-C": "2026-09-09", "M-D": "2026-12-02" }[REG] || "2026-12-02");   // window start (name kept for history)
+const REG_END = argOf("--until", { "M-B": "2026-09-08", "M-C": "2026-12-01" }[REG] || "9999-12-31");
 const PRIOR_GAMES = 50;         // win-rate shrinkage strength (pseudo-games at 50%)
 const UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36";
 const HEADERS = { "User-Agent": UA, "Accept": "application/json, text/html, */*" };
@@ -136,6 +136,9 @@ async function discover() {
     for (const t of (Array.isArray(rows) ? rows : [])) {
       const date = String(t.date || "").slice(0, 10);
       if (!t.id || date < MB_START || date > REG_END) continue;
+      // same-dated events of another regulation (e.g. a late 'Reg MC' event during M-D): skip by name
+      const mentionsReg = r => new RegExp(`\\b(reg(ulation)?\\.?\\s*)?${r.replace('-', '-?')}\\b`, 'i').test(t.name || '');
+      if (!mentionsReg(REG) && ['M-A', 'M-B', 'M-C', 'M-D'].some(r => r !== REG && mentionsReg(r))) continue;
       byId[t.id] = { id: t.id, date, players: +t.players || 0, name: t.name || "" };
     }
   } catch (e) { console.error("listing failed:", e.message); }

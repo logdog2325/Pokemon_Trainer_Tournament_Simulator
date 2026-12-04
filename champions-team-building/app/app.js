@@ -349,7 +349,7 @@ const GOOD_AB={"Intimidate":13,"Unburden":12,"Parental Bond":15,"Adaptability":1
   "Aerilate":12,"Punk Rock":10,"Steely Spirit":10,"Guard Dog":9,"Stakeout":9,"Sniper":8,"Thermal Exchange":9,
   "Seed Sower":7,"Competitive":9,"Defiant":9,"Scrappy":8,"Fur Coat":10,"Own Tempo":6,"Emergency Exit":2,
   /* Reg M-D */ "Commander":12,"Unaware":10,"Battle Bond":12,"Transistor":11,"Dragon's Maw":11,"Water Compaction":7,
-  "Special Grade":11,"Justified":7,"Toxic Debris":7,"Download":10,"Color Change":5};
+  "Special Order":11,"Justified":7,"Toxic Debris":7,"Download":10,"Color Change":5};
 function moveInfo(n){return (window.MOVES&&window.MOVES[n])||{t:null,c:"",bp:0,pri:0};}
 function recommendAbility(e){let best=(e.abilities||[])[0]||"",sc=-1;for(const a of(e.abilities||[])){const v=GOOD_AB[a]||5;if(v>sc){sc=v;best=a;}}return best;}
 

@@ -21,7 +21,7 @@ const items = ['Choice Band', 'Choice Specs', 'Assault Vest', 'Weakness Policy',
 check('all new items legal in Reg M-D', items.every(i => !D.items.get(i).isNonstandard));
 check('new items still illegal in Reg M-C', items.every(i => C.items.get(i).isNonstandard));
 check('Mega Heatran has Water Compaction', D.species.get('Heatran-Mega').abilities[0] === 'Water Compaction');
-check('Mega Tatsugiri has Special Grade', D.species.get('Tatsugiri-Curly-Mega').abilities[0] === 'Special Grade');
+check('Mega Tatsugiri has Special Order', D.species.get('Tatsugiri-Curly-Mega').abilities[0] === 'Special Order');
 check('Reg M-D formats exist', [MD, MD + 'bo3', 'gen9championsbssregmd'].every(f => Dex.formats.get(f).exists));
 
 const team = `Dondozo @ Leftovers\nAbility: Unaware\nLevel: 50\nEVs: 32 HP / 32 Atk / 2 Def\nAdamant Nature\n- Wave Crash\n- Order Up\n- Earthquake\n- Protect\n\n` +
@@ -46,11 +46,11 @@ let log = battle(t, [['move orderup 2, pass', 'move protect, move protect']]);
 check('Commander activates (Dondozo +2 all)', /ability: Commander/.test(log) && /-boost\|p1a: Dondozo\|spe\|2/.test(log));
 check('Order Up is usable', /\|move\|p1a: Dondozo\|Order Up/.test(log));
 log = battle([t[1], t[2], t[0], t[3], t[4], t[5]], [['move protect mega, move protect', 'move protect, move protect']]);
-check('Mega Tatsugiri: Special Grade gives +1 Sp. Atk', /-ability\|p1a: Tatsugiri\|Special Grade/.test(log) && /-boost\|p1a: Tatsugiri\|spa\|1/.test(log));
+check('Mega Tatsugiri: Special Order gives +1 Sp. Atk', /-ability\|p1a: Tatsugiri\|Special Order/.test(log) && /-boost\|p1a: Tatsugiri\|spa\|1/.test(log));
 log = battle([t[2], t[1], t[0], t[3], t[4], t[5]], [['move protect mega, move protect', 'move protect, move protect']]);
 check('Heatran Mega Evolves', /-mega\|p1a: Heatran\|Heatran\|Heatranite/.test(log));
 
-// Greninja-Bond: +1 all stats after its first KO, once; then it can Mega Evolve with Greninjite.
+// Greninja-Bond: +1 Atk / Sp. Atk / Speed after its first KO, once; then it can Mega Evolve with Greninjite.
 {
 	const gren = Teams.import(`Greninja-Bond @ Greninjite\nAbility: Battle Bond\nLevel: 50\nEVs: 2 HP / 32 SpA / 32 Spe\nTimid Nature\n- Dark Pulse\n- Hydro Pump\n- Ice Beam\n- Protect`)[0];
 	const v = TeamValidator.get(MD).validateTeam([gren, ...t.slice(0, 5)]);
@@ -61,8 +61,8 @@ check('Heatran Mega Evolves', /-mega\|p1a: Heatran\|Heatran\|Heatranite/.test(lo
 	const foe = b.sides[1].active[0], g = b.sides[0].active[0];
 	foe.hp = 1; // guarantee the KO
 	b.makeChoices('move darkpulse 1, move protect', 'move heatwave, move dracometeor 2');
-	const boosts = ['atk', 'def', 'spa', 'spd', 'spe'].every(s => g.boosts[s] === 1);
-	check('Battle Bond: +1 all stats after first KO', boosts, JSON.stringify(g.boosts));
+	const boosts = ['atk', 'spa', 'spe'].every(s => g.boosts[s] === 1) && g.boosts.def === 0 && g.boosts.spd === 0;
+	check('Battle Bond: +1 Atk/SpA/Spe (not Def/SpD) after first KO', boosts, JSON.stringify(g.boosts));
 	check('Battle Bond does not transform into Ash-Greninja', g.species.name === 'Greninja-Bond', g.species.name);
 	// handle any forced switches (fainted slots) on either side
 	for (let i = 0; i < 2 && !b.ended; i++) {

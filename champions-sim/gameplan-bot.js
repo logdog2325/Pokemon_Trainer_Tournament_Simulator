@@ -1,5 +1,5 @@
 /*
- * GameplanBot — a heuristic DOUBLES bot for Champions Reg M-B.
+ * GameplanBot — a heuristic DOUBLES bot for Champions (Reg M-D).
  * ---------------------------------------------------------------------------
  * Informed by the research (Foul Play, poke-env, reuniclusVGC, the documented
  * Gen-4 in-game AI): search/RL is overkill for the doubles action space and for
@@ -37,7 +37,8 @@ class GameplanBot extends RandomPlayerAI {
 	get battle() { return this._bs && this._bs.battle; }
 	get mySide() { return this.battle && this.battle.sides.find(s => s.id === this._sideId); }
 	get foeSide() { return this.battle && this.battle.sides.find(s => s.id !== this._sideId); }
-	foeActive() { return (this.foeSide ? this.foeSide.active : []).filter(p => p && !p.fainted); }
+	// targetable foes: a commanding Tatsugiri (inside Dondozo) can't be hit, so it never counts
+	foeActive() { return (this.foeSide ? this.foeSide.active : []).filter(p => p && !p.fainted && !(p.volatiles && p.volatiles.commanding)); }
 
 	trActive() { return !!(this.battle && this.battle.field.getPseudoWeather('trickroom')); }
 	twActive() { const s = this.mySide; return !!(s && s.sideConditions['tailwind']); }
@@ -71,6 +72,74 @@ class GameplanBot extends RandomPlayerAI {
 		if (!this.trActive() || !me || this.myHasTR()) return false;
 		const foes = this.foeActive(); if (!foes.length) return false;
 		return me.getStat('spe', false, true) > Math.max(...foes.map(f => f.getStat('spe', false, true)));
+	}
+
+	// ---- turn order / dynamic speed --------------------------------------------------------------
+	// Real in-battle Speed: boosts, Choice Scarf, Tailwind, paralysis, Unburden, weather abilities.
+	effSpe(p) {
+		if (!p) return 0;
+		try { return p.getStat('spe', false, false); } catch (e) { return p.getStat('spe', false, true); }
+	}
+	// effective priority of a move for this user (Grassy Glide in terrain, Prankster, Gale Wings, Triage)
+	movePriority(p, moveId) {
+		const b = this.battle; if (!b || !moveId) return 0;
+		const m = b.dex.moves.get(moveId); let pr = m.priority || 0;
+		const ab = b.toID(p.ability);
+		if (m.id === 'grassyglide' && b.field.isTerrain('grassyterrain') && (!p.isGrounded || p.isGrounded())) pr += 1;
+		if (ab === 'prankster' && m.category === 'Status') pr += 1;
+		if (ab === 'galewings' && m.type === 'Flying' && p.hp === p.maxhp) pr += 1;
+		if (ab === 'triage' && m.flags && m.flags.heal) pr += 3;
+		return pr;
+	}
+	// does `a` (using moveA) act before `d` (using moveD)? Priority first, then Speed — reversed
+	// under Trick Room. Speed ties count as "not first" (pessimistic).
+	actsFirst(a, moveA, d, moveD, tr = this.trActive()) {
+		const pa = this.movePriority(a, moveA), pd = this.movePriority(d, moveD);
+		if (pa !== pd) return pa > pd;
+		const sa = this.effSpe(a), sd = this.effSpe(d);
+		return tr ? sa < sd : sa > sd;
+	}
+	// a foe's strongest attack on `me` this turn: { pct (of my max HP), moveId }
+	bestHitOn(f, me) {
+		const b = this.battle; let best = { pct: 0, moveId: null };
+		if (!b || !f || !me || (f.volatiles && f.volatiles.commanding)) return best;
+		for (const ms of (f.moveSlots || [])) {
+			const m = b.dex.moves.get(ms.id); if (!m.basePower || ms.disabled) continue;
+			let pct = this.estPct(f, m.id, me);
+			if (['allAdjacentFoes', 'allAdjacent'].includes(m.target)) pct *= 0.75;
+			if (pct > best.pct) best = { pct, moveId: m.id };
+		}
+		return best;
+	}
+	// damage (% of my CURRENT max HP) I expect to take before I act with `myMoveId`
+	dangerBefore(me, myMoveId) {
+		let sum = 0;
+		for (const f of this.foeActive()) {
+			const h = this.bestHitOn(f, me);
+			if (h.pct > 0 && this.actsFirst(f, h.moveId, me, myMoveId)) sum += h.pct;
+		}
+		return sum;
+	}
+	// the Pokémon each side actually brought (first N after team preview), still standing
+	brought(side) {
+		if (!side) return [];
+		const n = (this.battle && this.battle.ruleTable && this.battle.ruleTable.pickedTeamSize) || 4;
+		return side.pokemon.slice(0, n).filter(p => p && !p.fainted);
+	}
+	// How often my brought mons move before the foe's brought mons, from -1 (never) to +1 (always),
+	// weighted toward my attackers. Used to decide whether Trick Room / Tailwind / speed drops help.
+	speedEdge({ tr = this.trActive(), myMult = 1, foeMult = 1 } = {}) {
+		const mine = this.brought(this.mySide), foes = this.brought(this.foeSide);
+		if (!mine.length || !foes.length) return 0;
+		let e = 0, w = 0;
+		for (const m of mine) {
+			const wt = Math.max(m.getStat('atk', false, true), m.getStat('spa', false, true)) / 100;
+			for (const f of foes) {
+				const sm = this.effSpe(m) * myMult, sf = this.effSpe(f) * foeMult;
+				e += wt * ((tr ? sm < sf : sm > sf) ? 1 : -1); w += wt;
+			}
+		}
+		return w ? e / w : 0;
 	}
 
 	// If this Pokemon Mega-Evolves, what weather (if any) would its mega ability set?
@@ -163,16 +232,27 @@ class GameplanBot extends RandomPlayerAI {
 
 		// --- game-plan / status moves ---
 		if (id === 'trickroom') {
-			// Judge the TEAM, not the setter: a slow Indeedee on a fast team should not flip the
-			// speed order against its own attackers. Using TR while it is up ends it, which is
-			// exactly right when the opponent set it and it hurts us (reverse Trick Room).
-			const teamSpe = side => {
-				const mons = side ? side.pokemon.filter(p => p && !p.fainted && (p.isActive || p.position < 4 || p.isStarted)) : [];
-				return mons.length ? mons.reduce((a, p) => a + p.getStat('spe', false, true), 0) / mons.length : 100;
-			};
-			const mine = teamSpe(this.mySide), theirs = teamSpe(this.foeSide);
-			if (this.trActive()) return { score: mine > theirs ? 70 : -50 };   // reverse theirs; never cancel ours
-			return { score: mine < theirs * 0.9 ? (turn <= 2 ? 110 : 75) : -20 };
+			// Judge the BROUGHT team, not the setter: compare how often my four move first now vs
+			// with the room flipped. Using TR while it is up ends it — right only when it hurts us
+			// (reverse their Trick Room), never when it's ours.
+			const now = this.speedEdge(), flipped = this.speedEdge({ tr: !this.trActive() });
+			const gain = flipped - now;
+			// a big flip (e.g. a slow team vs Tailwind/Scarf attackers) outranks a single KO: the room
+			// wins the next four turns, and the setter moves last anyway so a KO now rarely denies anything
+			if (this.trActive()) return { score: gain > 0.15 ? 70 + 60 * gain : -60 };
+			if (gain <= 0.15) return { score: gain > 0 ? 20 : -40 };
+			return { score: Math.min(260, (turn <= 2 ? 110 : 80) + 80 * gain) };
+		}
+		if (id === 'perishsong') {
+			// Perish Song beats what can't switch: a commanded Dondozo (Commander traps both), a
+			// trapped foe, or a boosted set-up sweeper. Needs a bench to escape our own count.
+			const foesAll = this.foeSide ? this.foeSide.active.filter(p => p && !p.fainted) : [];
+			if (foesAll.some(f => f.volatiles && f.volatiles.perishsong)) return { score: -40 };
+			const bench = this.brought(this.mySide).filter(p => !p.isActive).length;
+			const trapped = foesAll.filter(f => f.volatiles && (f.volatiles.commanded || f.trapped));
+			const boosted = foesAll.filter(f => Object.values(f.boosts || {}).reduce((a, v) => a + Math.max(0, v), 0) >= 2);
+			if (!bench && !trapped.length) return { score: -20 };
+			return { score: trapped.length ? 90 : boosted.length ? 50 : -10 };
 		}
 		if (id === 'imprison') {
 			// Imprison blocks every foe from using moves we know. Its big use: a Trick Room
@@ -191,11 +271,10 @@ class GameplanBot extends RandomPlayerAI {
 		if (id === 'yawn') return { score: foes.length ? 22 : -10 };
 		if (id === 'tailwind') {
 			if (this.twActive() || this.trActive()) return { score: -30 };
-			const mySpe = me ? me.getStat('spe', false, true) : 100;
-			const foeSpe = foes.length ? Math.max(...foes.map(f => f.getStat('spe', false, true))) : 100;
-			const wantTW = mySpe >= foeSpe * 0.55;   // fast-ish team wants the speed control
+			// only worth a turn if doubling OUR Speed actually flips match-ups (a Trick Room team doesn't want it)
+			const gain = this.speedEdge({ tr: false, myMult: 2 }) - this.speedEdge({ tr: false });
 			// like Trick Room, get the mode online turn 1 — high, but below a clean game-ending KO (>=160)
-			return { score: wantTW ? (turn <= 1 ? 90 : 55) : 10 };
+			return { score: gain > 0.1 ? (turn <= 1 ? 90 : 55) : 5 };
 		}
 		if (id === 'fakeout') return { score: turn <= 1 ? 55 : -40 };  // turn 1 only
 		if (['ragepowder', 'followme'].includes(id)) {
@@ -205,10 +284,28 @@ class GameplanBot extends RandomPlayerAI {
 			const allyFrail = (ally.getStat('def', false, true) + ally.getStat('spd', false, true)) < 205;
 			return { score: (turn <= 2 ? 34 : 24) + (allyMega ? 12 : 0) + (allyFrail ? 6 : 0) };
 		}
-		if (['protect', 'detect', 'kingsshield', 'spikyshield'].includes(id)) {
+		if (['protect', 'detect', 'kingsshield', 'spikyshield', 'banefulbunker', 'silktrap', 'burningbulwark'].includes(id)) {
+			const lastId = me && me.lastMove ? me.lastMove.id : '';
+			if (['protect', 'detect', 'kingsshield', 'spikyshield', 'banefulbunker', 'silktrap', 'burningbulwark'].includes(lastId) && me.volatiles && me.volatiles.stall) return { score: -40 };
 			if (this.trHurtsMe(me)) return { score: 36 };          // stall out the enemy Trick Room turns
-			// don't spam; use when threatened or to stall a clearly winning board
+			// threatened: foes that move BEFORE me (speed, Trick Room, priority) would KO me first
+			const hpPct = me ? 100 * me.hp / me.maxhp : 100;
+			const pre = me ? this.dangerBefore(me, 'tackle') : 0;
+			if (pre >= hpPct) return { score: 44 };
+			if (pre >= hpPct * 0.6) return { score: 18 };
+			// don't spam; use when low or to stall a clearly winning board
 			return { score: (me && me.hp / me.maxhp < 0.4) ? 20 : (turn <= 1 ? -5 : 8) };
+		}
+		if (['irondefense', 'acidarmor', 'cosmicpower', 'curse', 'amnesia', 'coil', 'quiverdance', 'agility'].includes(id)) {
+			// defensive setup: Iron Defense / Curse feed Body Press; useless into Unaware or once maxed
+			const healthy = me && me.hp / me.maxhp > 0.5;
+			const unaware = foes.some(f => b.toID(f.ability) === 'unaware');
+			const hasPress = me && (me.moveSlots || []).some(ms => b.toID(ms.id) === 'bodypress');
+			const stat = { irondefense: 'def', acidarmor: 'def', cosmicpower: 'def', curse: 'def', amnesia: 'spd', coil: 'atk', quiverdance: 'spa', agility: 'spe' }[id];
+			if (!healthy || unaware || (me && me.boosts[stat] >= 4)) return { score: -10 };
+			if (id === 'agility' && this.trActive()) return { score: -30 };
+			const safe = foes.length < 2 || this.dangerBefore(me, id) < 35;
+			return { score: (hasPress && ['def'].includes(stat) ? 26 : 14) + (safe ? 8 : -10) };
 		}
 		if (['nastyplot', 'swordsdance', 'calmmind', 'bulkup', 'dragondance', 'shellsmash', 'victorydance', 'tidyup'].includes(id)) {
 			// set up when healthy AND safe: behind a redirecting partner (Follow Me), out-speeding
@@ -268,11 +365,26 @@ class GameplanBot extends RandomPlayerAI {
 				else if (already + dmg >= foeHp) pct += 45;         // combined focus-fire KO
 				else if (already > 0) pct += 8;                     // chip the already-targeted foe
 				if (prio && dmg >= foeHp) pct += 22;                // priority secures the KO before they move
+				// out-speeding (incl. Trick Room / Tailwind / Scarf) means the KO also denies their attack
+				else if (dmg >= foeHp && this.actsFirst(me, id, f, this.bestHitOn(f, me).moveId)) pct += 18;
 				if (trSetters.includes(f)) pct += 18;              // anti-TR: gang the setter to KO it before TR goes up
 				if (pct > best.pct) best = { pct, suffix: (this.needsTarget(target) ? ` ${slot}` : ''), foeSlot: slot, dmgPct: dmg };
 			});
 		}
-		return { score: best.pct, suffix: best.suffix, foeSlot: best.foeSlot, dmgPct: best.dmgPct };
+		let score = best.pct;
+		// speed-control attacks (Icy Wind, Electroweb, Bulldoze, Rock Tomb...): value the turn-order flip
+		const mvData = b.dex.moves.get(id);
+		const spDrop = mvData.secondary && mvData.secondary.boosts && mvData.secondary.boosts.spe;
+		if (spDrop && !this.trActive() && mvData.secondary.chance >= 100) {
+			const gain = this.speedEdge({ tr: false, foeMult: 2 / 3 }) - this.speedEdge({ tr: false });
+			if (gain > 0) score += Math.min(30, gain * 40);
+		}
+		// if foes acting first (speed, Trick Room, priority) would KO me, this attack probably never happens
+		if (me && score > 0) {
+			const hpPct = 100 * me.hp / me.maxhp;
+			if (this.dangerBefore(me, id) >= hpPct) score *= 0.35;
+		}
+		return { score, suffix: best.suffix, foeSlot: best.foeSlot, dmgPct: best.dmgPct };
 	}
 
 	needsTarget(t) { return ['normal', 'any', 'adjacentFoe'].includes(t); }
@@ -311,9 +423,17 @@ class GameplanBot extends RandomPlayerAI {
 		const foes = this.foeActive();
 		let canMegaEvo = true;
 		const planned = {};              // foeSlot -> cumulative damage % planned this turn (focus-fire)
+		const switching = [];            // bench slots already claimed by a voluntary switch this turn
 		const choices = request.active.map((active, i) => {
 			const pm = request.side.pokemon[i];
 			if (pm.condition.endsWith(' fnt') || pm.commanding) return 'pass';
+			// voluntary switch: escape our own Perish Song count before it hits 0 this turn
+			const myLive = this.mySide ? this.mySide.active[i] : null;
+			const perish = myLive && myLive.volatiles && myLive.volatiles.perishsong;
+			if (perish && perish.duration <= 1 && !active.trapped && !active.maybeTrapped) {
+				const j = this.pickSwitch(request, switching);
+				if (j) { switching.push(j); return `switch ${j}`; }
+			}
 			// don't gate on this mon's canMegaEvo here — that wrongly blocks Mega when a non-Mega
 			// mon (e.g. a Tailwind lead) comes before the Mega mon. canMegaEvo is cleared only after
 			// we actually Mega-Evolve one this turn (below).
@@ -336,7 +456,7 @@ class GameplanBot extends RandomPlayerAI {
 			let suffix = pick.suffix || '';
 			if (!suffix) {
 				const t = pick.mv.target;
-				const foeSlots = this.foeSide ? this.foeSide.active.map((f, k) => (f && !f.fainted) ? k + 1 : 0).filter(Boolean) : [1];
+				const foeSlots = this.foeSide ? this.foeSide.active.map((f, k) => (f && !f.fainted && !(f.volatiles && f.volatiles.commanding)) ? k + 1 : 0).filter(Boolean) : [1];
 				if (['normal', 'any', 'adjacentFoe'].includes(t)) suffix = ` ${foeSlots[0] || 1}`;
 				else if (t === 'adjacentAlly') suffix = ` -${(i ^ 1) + 1}`;
 				else if (t === 'adjacentAllyOrSelf') suffix = (ally && !ally.fainted) ? ` -${(i ^ 1) + 1}` : ` -${i + 1}`;
@@ -366,6 +486,24 @@ class GameplanBot extends RandomPlayerAI {
 			return choice;
 		});
 		this.choose(choices.join(', '));
+	}
+
+	// best bench Pokémon to switch in (brought, healthy, not already claimed), by threat on current foes
+	pickSwitch(request, claimed = []) {
+		const foes = this.foeActive();
+		const n = (this.battle && this.battle.ruleTable && this.battle.ruleTable.pickedTeamSize) || 4;
+		const cands = range(1, Math.min(n, request.side.pokemon.length)).filter(j => {
+			const p = request.side.pokemon[j - 1];
+			return p && !p.active && !p.condition.endsWith(' fnt') && !claimed.includes(j);
+		});
+		if (!cands.length) return 0;
+		return cands.map(j => {
+			const mon = this.mySide ? this.mySide.pokemon[j - 1] : null;
+			const moves = (request.side.pokemon[j - 1].moves || []);
+			const power = mon ? Math.max(0, ...moves.map(mid => Math.max(0, ...foes.map(f => this.estPct(mon, mid, f))))) : 0;
+			const risk = mon ? Math.max(0, ...foes.map(f => this.bestHitOn(f, mon).pct)) : 0;
+			return { j, v: power - 0.5 * risk };
+		}).sort((a, b) => b.v - a.v)[0].j;
 	}
 
 	// ---------- bring-6 / pick-4 ----------
@@ -416,17 +554,37 @@ class GameplanBot extends RandomPlayerAI {
 			// does this mon shield a co-lead setter? redirection, Fake Out, or a priority-blocking ability
 			const guardsSetter = moves.some(m => ['ragepowder', 'followme', 'fakeout'].includes(m))
 				|| ['armortail', 'queenlymajesty', 'dazzling', 'intimidate'].includes(ability);
-			return { i: i + 1, val, isSpeedCtrl, guardsSetter, hasMega };
+			const hasTR = moves.includes('trickroom');
+			const spe = mon ? mon.getStat('spe', false, true) : 100;
+			return { i: i + 1, val, isSpeedCtrl, guardsSetter, hasMega, hasTR, spe };
 		}).sort((a, b) => b.val - a.val);
+		// MODE: a team with Trick Room picks between a Trick Room four (setter + its slowest hitters)
+		// and a fast four (no setter: Tailwind / naturally fast mons), whichever fits THIS opponent.
+		let modeBring = null; this._mode = 'natural';
+		const trSet = scored.filter(x => x.hasTR);
+		if (trSet.length && !this._vary && !(this._cfg && this._cfg.bringOnly)) {
+			const fs = foe6.map(p => p.getStat('spe', false, true)).sort((a, b) => a - b);
+			const foeMed = fs.length ? fs[Math.floor(fs.length / 2)] : 100;
+			const clamp = v => Math.max(-40, Math.min(40, v));
+			const trVal = x => x.val - (x.isSpeedCtrl && !x.hasTR ? 60 : 0) + clamp((foeMed - x.spe) * 0.6);
+			const fastVal = x => x.val + clamp((x.spe - foeMed) * 0.4);
+			const setter = trSet.slice().sort((a, b) => b.val - a.val)[0];
+			const trBring = [setter, ...scored.filter(x => x !== setter).sort((a, b) => trVal(b) - trVal(a)).slice(0, n - 1)];
+			const fastBring = scored.filter(x => !x.hasTR).sort((a, b) => fastVal(b) - fastVal(a)).slice(0, n);
+			const trScore = trBring.reduce((a, x) => a + trVal(x), 0);
+			const fastScore = fastBring.length >= n ? fastBring.reduce((a, x) => a + fastVal(x), 0) : -Infinity;
+			if (trScore >= fastScore) { this._mode = 'tr'; modeBring = trBring; } else { this._mode = 'fast'; modeBring = fastBring; }
+		}
 		// Matrix "best line" mode: the search fixes WHICH four to bring (bringOnly) and lets
 		// the bot order the leads/Mega. Restrict scoring to those four, keep them all.
 		let pool = scored;
 		if (this._cfg && this._cfg.bringOnly) { const set = new Set(this._cfg.bringOnly); pool = scored.filter(x => set.has(x.i)); }
-		const bring = this._vary ? this._varyBring(pool, n) : pool.slice(0, n);
+		const bring = this._vary ? this._varyBring(pool, n) : (modeBring || pool.slice(0, n));
 		// leads: one speed-control mon to set the mode + a partner that PROTECTS the setter,
 		// so TR reliably goes up. Best partner = a redirect / Fake Out / priority-blocker (even if
 		// it's a second setter like Farigiraf, whose Armor Tail stops Fake Out & priority).
-		const setters = bring.filter(x => x.isSpeedCtrl);
+		const setters = this._mode === 'tr' ? bring.filter(x => x.hasTR)
+			: this._mode === 'fast' ? bring.filter(x => x.isSpeedCtrl && !x.hasTR) : bring.filter(x => x.isSpeedCtrl);
 		let leads;
 		if (setters.length) {
 			const setter = setters[0];
@@ -450,6 +608,13 @@ class GameplanBot extends RandomPlayerAI {
 		} else {
 			leads = bring.slice();
 			if (this._vary && leads.length > 1 && Math.random() < 0.5) [leads[0], leads[1]] = [leads[1], leads[0]];
+		}
+		// Commander: Dondozo + Tatsugiri only work together — bring both and lead them side by side
+		const sp = i => { const m = this.mySide.pokemon[i - 1]; return m ? m.species.baseSpecies : ''; };
+		const dz = scored.find(x => sp(x.i) === 'Dondozo'), tg = scored.find(x => sp(x.i) === 'Tatsugiri');
+		if (dz && tg && !(this._cfg && (this._cfg.order || this._cfg.bringOnly))) {
+			const rest = leads.filter(x => x !== dz && x !== tg).slice(0, Math.max(0, n - 2));
+			leads = [dz, tg, ...rest];
 		}
 		return `team ${leads.map(x => x.i).join('')}`;
 	}

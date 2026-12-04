@@ -325,18 +325,32 @@ and the datamine screenshot of new Pokémon/items. Implemented in `champions-sim
 - **New Megas:** Mega Latias, Mega Latios, Mega Heatran, Mega Tatsugiri (all three forms).
 - **New items:** Choice Band, Choice Specs, Assault Vest, Weakness Policy, Toxic Orb, Flame Orb, Adrenaline Orb,
   Mirror Herb, Latiasite, Latiosite, Heatranite, Tatsugirinite. (Safety Goggles is **not** in the list.)
-- **Battle Bond (Greninja-Bond), confirmed by the datamine:** it does **not** transform into Ash-Greninja. The first
-  time it KOs a Pokémon it gets +1 to all stats (Atk, Def, Sp. Atk, Sp. Def, Speed), once per battle, and it can
-  still Mega Evolve with Greninjite. ("All stats" as reported; Scarlet/Violet's version is Atk / Sp. Atk / Speed only.)
+- **Battle Bond (Greninja-Bond), confirmed in-game (corrected 2026-12-04):** it does **not** transform into
+  Ash-Greninja. The first time it KOs a Pokémon it gets **+1 Atk, +1 Sp. Atk and +1 Speed** (the Scarlet/Violet
+  version, not Def/SpD), once per battle, and it can still Mega Evolve with Greninjite. The first report of
+  "+1 to all stats" was wrong.
 - **Reg M-D is now the default** for the sim tools (battle-test, spar, matrix, optimizer, calibrate, gen-meta,
   server, simulate-matchup, validate-paste, search) and for the app (web engine, synergy panel, Battle Lab). The app
   dex has 287 entries. Reg M-C is still available as `gen9championsvgc2026regmc`. Three tools stay on Reg M-C
   because their data is M-C only until M-D data exists: `tools/refresh-usage.mjs` (takes `--format`),
   `champions-sim/human/fetch-replays.mjs` and `rotom-judge`.
-- **Provisional, not datamined:**
-  - Champions movepools for the new species: each uses its Scarlet/Violet movepool filtered to Champions-legal
-    moves. Kecleon, which isn't in SV, uses its last-gen movepool. Greninja-Bond copies Champions Greninja.
-  - Signature moves re-enabled for their owners: Mist Ball, Luster Purge, Magma Storm, Crush Grip, Thunder Cage,
-    Dragon Energy, Doodle, Order Up, Conversion, Conversion 2.
-  - Mega Heatran's ability **Water Compaction** and Mega Tatsugiri's **Special Grade** (+1 Sp. Atk) are as reported;
-    Special Grade is assumed to trigger when it enters battle or Mega Evolves.
+- **Confirmed with real data (2026-12-04)** from Serebii's Pokémon Champions Pokédex
+  (serebii.net/pokedex-champions/<species>/, plus its Mega-ability and updated-attacks pages):
+  - **Real Champions movepools** for all 24 new species and their forms are in the engine and the app dex. They
+    replace the earlier projection from Scarlet/Violet movepools. Examples: Latios gains Mystical Fire, Tri Attack
+    and Steel Wing; Cobalion gains Superpower; Kecleon loses about 19 old-generation moves; Tatsugiri doesn't learn
+    Order Up (only Dondozo does).
+  - **Mega Tatsugiri's ability is Special Order, not "Special Grade":** "When the Pokémon enters a battle, its
+    Sp. Atk stat is boosted by 1 stage." Mega stats: 68/65/90/135/125/92.
+  - **Mega Heatran = Water Compaction** (91/120/106/175/141/67). Mega Latias / Mega Latios = Levitate, with the
+    stats already in the engine. Mega Greninja = Protean, which works only once per switch-in.
+  - **Signature moves are all legal:** Mist Ball and Luster Purge (95, 100%), Magma Storm (100, 75%),
+    Thunder Cage (80, 90%), Dragon Energy (150), Order Up (80), Crush Grip (up to 120), Doodle, Conversion and
+    Conversion 2.
+  - **Patch 1.3.0 move changes** (Rock Slide 95% accuracy with a 20% flinch chance; Screech, Steel Wing,
+    Metal Sound and Frost Breath at 100% accuracy; new Psych Up / Roost / Tailwind / Play Rough / Slack Off /
+    Wonder Room learners) were already in the engine. They match Serebii's updated-attacks table.
+- **Reg M-D tournament data (2026-12-04):** the app's results (`app/results-data.js`) and the Battle Lab /
+  Arena opponent library (`top-teams-deduped.md` -> `champions-sim/meta-teams.mjs`) are rebuilt from
+  13 completed Limitless Reg M-D events (669 teams). The Limitless tools now default to Reg M-D and skip
+  same-dated events whose names say another regulation.
