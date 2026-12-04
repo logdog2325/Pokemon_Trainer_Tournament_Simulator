@@ -556,7 +556,8 @@ class GameplanBot extends RandomPlayerAI {
 				|| ['armortail', 'queenlymajesty', 'dazzling', 'intimidate'].includes(ability);
 			const hasTR = moves.includes('trickroom');
 			const spe = mon ? mon.getStat('spe', false, true) : 100;
-			return { i: i + 1, val, isSpeedCtrl, guardsSetter, hasMega, hasTR, spe };
+			const hasTW = moves.includes('tailwind');
+			return { i: i + 1, val, isSpeedCtrl, guardsSetter, hasMega, hasTR, hasTW, spe, off };
 		}).sort((a, b) => b.val - a.val);
 		// MODE: a team with Trick Room picks between a Trick Room four (setter + its slowest hitters)
 		// and a fast four (no setter: Tailwind / naturally fast mons), whichever fits THIS opponent.
@@ -571,8 +572,20 @@ class GameplanBot extends RandomPlayerAI {
 			const setter = trSet.slice().sort((a, b) => b.val - a.val)[0];
 			const trBring = [setter, ...scored.filter(x => x !== setter).sort((a, b) => trVal(b) - trVal(a)).slice(0, n - 1)];
 			const fastBring = scored.filter(x => !x.hasTR).sort((a, b) => fastVal(b) - fastVal(a)).slice(0, n);
-			const trScore = trBring.reduce((a, x) => a + trVal(x), 0);
-			const fastScore = fastBring.length >= n ? fastBring.reduce((a, x) => a + fastVal(x), 0) : -Infinity;
+			// Compare the two fours on the SAME footing: their value without the flat speed-control bonus,
+			// plus how often each four actually moves first against THIS opponent's six (Trick Room flips
+			// the order; a Tailwind setter in the fast four counts as ~1.5x speed over the game).
+			const foeSpe = foe6.map(p => p.getStat('spe', false, true));
+			const edge = (four, tr) => {
+				const tw = !tr && four.some(x => x.hasTW) ? 1.5 : 1; let e = 0, w = 0;
+				for (const x of four) { if (tr && x.hasTR) continue; const wt = Math.max(1, x.off) / 100;
+					for (const fsp of foeSpe) { e += wt * ((tr ? x.spe < fsp : x.spe * tw > fsp) ? 1 : -1); w += wt; } }
+				return w ? e / w : 0;
+			};
+			const core = x => x.val - (x.isSpeedCtrl ? 100 : 0);
+			const trScore = trBring.reduce((a, x) => a + core(x), 0) + 140 * edge(trBring, true);
+			const fastScore = fastBring.length >= n ? fastBring.reduce((a, x) => a + core(x), 0) + 140 * edge(fastBring, false) : -Infinity;
+			this._modeScores = { tr: Math.round(trScore), fast: Math.round(fastScore) };
 			if (trScore >= fastScore) { this._mode = 'tr'; modeBring = trBring; } else { this._mode = 'fast'; modeBring = fastBring; }
 		}
 		// Matrix "best line" mode: the search fixes WHICH four to bring (bringOnly) and lets
