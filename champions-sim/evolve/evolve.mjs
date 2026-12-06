@@ -5,7 +5,9 @@
  *       improve ONE team (yours) against the top real teams; a change is kept only if it beats its parent's
  *       win rate by >= 2 points AND holds up on a re-test with twice the games (noise guard). Your stat
  *       spreads are kept (they're calculated benchmarks) unless you pass --spreads. The finalist is re-played
- *       vs the start with the search pilot on both sides (--no-confirm skips it). Paired seeds, crossover of
+ *       vs the start with the search pilot on both sides (--no-confirm skips it). The fast rules bot only
+ *       SHORTLISTS: every kept change must also not lose with the search bot piloting both sides (paired games vs
+ *       the 24 most-faced archetypes) — the smart bot decides. Paired seeds, crossover of
  *       the two best children, a search-pilot check on each kept change (--no-smart skips it), opponents
  *       weighted by real event frequency, worst matchups listed. Locks: Species:mon (frozen),
  *       Species:species (keep the Pokémon, evolve its set), Species:move:Name, Species:item / nature / spread.
@@ -107,7 +109,7 @@ if (!isMainThread) {
 		const W = field.map(x => x.w != null ? x.w : core.archetypeWeight(x.name, w.RESULTS));   // ladder: times seen
 		const tier = W.map(x => oppA !== 'all' ? +gamesA : Math.max(2, Math.round((x >= 50 ? 6 : x >= 12 ? 4 : 2) * +gamesA / 4)));
 		const G = tier, G2 = tier.map(g => g * 2);
-		const top16 = W.map((x, i) => [x, i]).sort((a, b) => b[0] - a[0]).slice(0, 16).map(x => x[1]);   // most-faced archetypes
+		const top16 = W.map((x, i) => [x, i]).sort((a, b) => b[0] - a[0]).slice(0, 24).map(x => x[1]);   // the 24 most-faced archetypes (smart-bot check)
 		// benchmark threats = every Pokémon in the field, weighted by how often its team shows up
 		const threats = args.includes('--no-bench') ? null : field.flatMap((x, i) => x.team.map(mon => ({ mon, w: W[i] })));
 		let best = { team: core.fromPaste(fs.readFileSync(file, 'utf8')), changes: [] };
@@ -155,9 +157,12 @@ if (!isMainThread) {
 				const dc = (k.d + 2 * re.d) / 3, sec = Math.sqrt(k.se ** 2 + 4 * re.se ** 2) / 3;
 				if (re.d <= 0 || dc < 0.005 || dc / sec < 1.64) { note = ` (${k.change}: ${(100 * dc).toFixed(1)} ± ${(100 * sec).toFixed(1)} pts, not significant)`; continue; }
 				if (smart) {
+					// THE SMART BOT DECIDES: the fast rules bot only shortlists. A change is kept only if it ALSO wins
+					// at least as much with the search bot piloting both sides — paired games (same dice, sides swapped)
+					// vs the 24 most-faced archetypes.
 					const ops = top16.map(i => [].concat(opponents[i])[0]), ws = top16.map(i => W[i]);
 					const sd = await wr(core.pack(k.team), ops, 2, 9000 + r, true, ws) - await wr(core.pack(mem.best.team), ops, 2, 9000 + r, true, ws);
-					if (sd < -0.05) { note = ` (${k.change} rejected: ${(100 * sd).toFixed(0)} pts with the search pilot)`; continue; }
+					if (sd < 0) { note = ` (${k.change}: fast bot +${(100 * dc).toFixed(1)} but smart bot ${(100 * sd).toFixed(1)} pts — not kept)`; continue; }
 					k.sd = sd;
 				}
 				took = Object.assign(k, { dc, sec }); break;
@@ -200,9 +205,9 @@ if (!isMainThread) {
 		say(`worst matchups: ${worst.map(m => `${m.name} ${(100 * m.wr).toFixed(0)}% (seen on ${m.w} teams)`).join(' · ')}`);
 		if (confirm && best.changes.length) {
 			// re-play start vs final with the SEARCH pilot on both sides (weighs Protect / reads) on the top 20
-			const ops = opponents.slice(0, 20).map(o => [].concat(o)[0]), ws = W.slice(0, 20);
+			const ops = top16.map(i => [].concat(opponents[i])[0]), ws = top16.map(i => W[i]);
 			const [ws0, wf] = [await wr(core.pack(start), ops, 4, 777, true, ws), await wr(core.pack(best.team), ops, 4, 777, true, ws)];
-			say(`confirm (search pilot both sides, top ${ops.length} × 4 games): start ${(100 * ws0).toFixed(1)}% → final ${(100 * wf).toFixed(1)}%  ${wf > ws0 + 0.02 ? '✅ holds up' : wf >= ws0 - 0.02 ? '≈ no clear gain with a smarter pilot' : '⚠ worse with a smarter pilot — rules-bot artifact'}`);
+			say(`SMART-BOT RESULT (search pilot both sides, ${ops.length} most-faced archetypes × 4 games): start ${(100 * ws0).toFixed(1)}% → final ${(100 * wf).toFixed(1)}%  ${wf > ws0 + 0.02 ? '✅ holds up' : wf >= ws0 - 0.02 ? '≈ no clear gain with a smarter pilot' : '⚠ worse with a smarter pilot — rules-bot artifact'}`);
 		}
 		say(`\n\`\`\`\n${core.toPaste(best.team)}\`\`\``);
 		fs.writeFileSync(OUT || file.replace(/\.txt$/, '') + '-evolved.md', log.join('\n') + '\n');
