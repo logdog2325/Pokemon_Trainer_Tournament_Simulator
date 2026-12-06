@@ -47,9 +47,11 @@ function context(v) {
 	return { thr: String(thr), spd: fasterFoes(v), hp: bucketHp(v.hp) };
 }
 
-function features(v, move) {
+// ctx: the net was trained WITH context features (meta.ctx). Older nets get the old feature set, so their
+// learned embeddings aren't diluted by features they never saw.
+function features(v, move, ctx = true) {
 	const m = norm(move), sp = norm(v.species);
-	const noCtx = typeof process !== 'undefined' && process.env && process.env.CTX === '0';   // A/B: old feature set
+	const noCtx = !ctx;
 	const c = noCtx ? null : context(v);
 	const f = [`m:${m}`, `s:${sp}|m:${m}`, `t:${bucketTurn(v.turn)}|m:${m}`, `hp:${bucketHp(v.hp)}|m:${m}`,
 		`tr:${v.tr ? 1 : 0}|m:${m}`, `tw:${v.twMine ? 1 : 0}${v.twFoe ? 1 : 0}|m:${m}`, `w:${norm(v.weather)}|m:${m}`,
@@ -78,10 +80,12 @@ function features(v, move) {
 
 class PolicyNet {
 	constructor(w) {
-		if (w) { this.E = Float32Array.from(w.E); this.W = Float32Array.from(w.W); this.b = Float32Array.from(w.b); this.v = Float32Array.from(w.v); this.meta = w.meta || {}; return; }
+		if (w) { this.E = Float32Array.from(w.E); this.W = Float32Array.from(w.W); this.b = Float32Array.from(w.b); this.v = Float32Array.from(w.v); this.meta = w.meta || {}; this.ctx = this.meta.ctx === true; return; }
 		const r = () => (Math.random() - 0.5) * 0.1;
 		this.E = new Float32Array(HASH * DIM).map(r); this.W = new Float32Array(DIM * DIM).map(r);
-		this.b = new Float32Array(DIM); this.v = new Float32Array(DIM).map(r); this.meta = {};
+		this.b = new Float32Array(DIM); this.v = new Float32Array(DIM).map(r);
+		// new nets use the context features unless CTX=0 (A/B against the old feature set)
+		this.ctx = !(typeof process !== 'undefined' && process.env && process.env.CTX === '0'); this.meta = { ctx: this.ctx };
 	}
 	_forward(idx) {
 		const x = new Float32Array(DIM);
@@ -93,13 +97,13 @@ class PolicyNet {
 	}
 	// probabilities over a Pokémon's options (move names)
 	probs(view, options) {
-		const ys = options.map(o => this._forward(features(view, o)).y);
+		const ys = options.map(o => this._forward(features(view, o, this.ctx)).y);
 		const mx = Math.max(...ys); const e = ys.map(y => Math.exp(y - mx)); const t = e.reduce((a, b) => a + b, 0);
 		return e.map(x => x / t);
 	}
 	// one softmax-cross-entropy SGD step on a decision (options, index of the chosen one)
 	train(view, options, chosen, lr = 0.05, l2 = 1e-5) {
-		const fs = options.map(o => features(view, o)); const fw = fs.map(f => this._forward(f));
+		const fs = options.map(o => features(view, o, this.ctx)); const fw = fs.map(f => this._forward(f));
 		const mx = Math.max(...fw.map(r => r.y)); const e = fw.map(r => Math.exp(r.y - mx)); const t = e.reduce((a, b) => a + b, 0);
 		const p = e.map(x => x / t); const loss = -Math.log(Math.max(p[chosen], 1e-9));
 		fw.forEach((r, k) => {

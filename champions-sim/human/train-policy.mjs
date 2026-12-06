@@ -124,6 +124,6 @@ for (let ep = 0; ep < +epochsArg; ep++) {
 	for (const d of train) loss += net.train(d.view, d.options, d.chosen, lr * (d.w || 1) / wMean);
 	console.log(`epoch ${ep + 1}: train loss ${(loss / train.length).toFixed(3)}  held-out top-1 ${(100 * acc()).toFixed(1)}%  on 1500+ players ${(100 * accOn(topTest)).toFixed(1)}% (n=${topTest.length})  (counting baseline ${(100 * baseAcc).toFixed(1)}%)`);
 }
-net.meta = { replays: files.length, decisions: train.length, weighted: WEIGHT, heldOutTop1: +(100 * acc()).toFixed(1), heldOutTop1Rated1500: +(100 * accOn(topTest)).toFixed(1), baselineTop1: +(100 * baseAcc).toFixed(1), builtAt: new Date().toISOString().slice(0, 10) };
+net.meta = { ctx: net.ctx, replays: files.length, decisions: train.length, weighted: WEIGHT, heldOutTop1: +(100 * acc()).toFixed(1), heldOutTop1Rated1500: +(100 * accOn(topTest)).toFixed(1), baselineTop1: +(100 * baseAcc).toFixed(1), builtAt: new Date().toISOString().slice(0, 10) };
 fs.writeFileSync(OUT, JSON.stringify(net.toJSON()));
 console.log(`wrote ${OUT} (${(fs.statSync(OUT).size / 1024).toFixed(0)} KB)`);
