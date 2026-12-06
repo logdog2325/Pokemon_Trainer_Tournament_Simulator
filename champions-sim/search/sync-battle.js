@@ -81,7 +81,7 @@ function advanceToDecision(battle, configs = {}) {
 }
 
 // play the battle out with the policy on both sides; returns 1 (p1 win), 0 (p2), 0.5 (tie/cutoff)
-function rollout(battle, { maxTurns = 40, configs = {} } = {}) {
+function rollout(battle, { maxTurns = 40, configs = {}, value = null } = {}) {
 	const stopAt = battle.turn + maxTurns;
 	let guard = 0;
 	while (!battle.ended && battle.turn < stopAt && guard++ < 400) {
@@ -91,11 +91,15 @@ function rollout(battle, { maxTurns = 40, configs = {} } = {}) {
 	}
 	// compare against the sides' own names: Arena battles call the players "You" / "AI · ..."
 	if (battle.ended) return battle.winner === battle.sides[0].name ? 1 : battle.winner === battle.sides[1].name ? 0 : 0.5;
-	return evaluate(battle);
+	return evaluate(battle, value);
 }
 
 // static evaluation for cut-off rollouts: remaining HP fraction, p1 share
-function evaluate(battle) {
+// With a value model (human/value-model.json, trained on replay outcomes) it predicts who wins from here,
+// counting Pokemon left, Trick Room / Tailwind turns and Mega use, not just HP.
+let _vm = null;
+function evaluate(battle, value) {
+	if (value) { _vm = _vm || require('../human/value-model.js'); return _vm.valueOf(value, _vm.positionOf(battle)); }
 	const hp = side => side.pokemon.filter(p => p.isStarted || p.position < 4 || !p.fainted)
 		.reduce((a, p) => a + (p.fainted ? 0 : p.hp / p.maxhp), 0);
 	const a = hp(battle.sides[0]), b = hp(battle.sides[1]);

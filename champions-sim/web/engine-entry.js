@@ -230,7 +230,8 @@ function report(paste, opponent, level, onProgress){
 // time using only pieces real Limitless teams used (a move, item, nature, spread template or a whole Pokemon's
 // standard set), play every child vs the top real Reg M-D teams, keep a change only if it beats the parent by
 // >= 2 points AND holds up on a re-test with twice the games. `RESULTS` = window.RESULTS (results-data.js).
-// opts: { rounds=6, children=10, opponents=16, games=2, locks:[{species,slot:'move'|'item'|'nature'|'spread'|'mon',value}], seed }
+// opts: { rounds=6, children=10, opponents=16, games=2, locks:[{species,slot:'move'|'item'|'nature'|'spread'|'mon',value}], spreads:false, seed }
+// Stat spreads are kept as you calculated them unless opts.spreads; Choice / Assault Vest sets never keep Protect or status moves.
 function evolve(paste, opts, RESULTS, onProgress){
   opts=opts||{}; const rounds=opts.rounds||6, nKids=opts.children||10, nOpp=opts.opponents||16, games=opts.games||2;
   const rng=evo.mulberry(opts.seed||((Date.now()%1e9)>>>0)); const db=evo.buildDB(RESULTS);
@@ -241,7 +242,7 @@ function evolve(paste, opts, RESULTS, onProgress){
   say('Scoring your team',0);
   let best={ team, wr:evo.winRate(evo.pack(team),opponents,games*2,1) }; const start=best.wr; const history=[];
   for(let r=1;r<=rounds;r++){
-    const kids=[]; for(let c=0;c<nKids;c++){ const m=evo.mutate(best.team,db,rng,opts.locks||[]); if(m&&evo.valid(m.team)) kids.push(m); }
+    const kids=[]; for(let c=0;c<nKids;c++){ const m=evo.mutate(best.team,db,rng,opts.locks||[],{keepSpreads:opts.spreads!==true}); if(m&&evo.valid(m.team)&&evo.coherent(m.team)) kids.push(m); }
     kids.forEach((k,i)=>{ say(`Round ${r}: testing ${k.change}`, r-1+i/kids.length, { best:best.wr }); k.wr=evo.winRate(evo.pack(k.team),opponents,games,100+r*10); });
     kids.sort((a,b)=>b.wr-a.wr); let took=null;
     for(const k of kids.slice(0,3)){ if(k.wr<best.wr+0.02) break; const re=evo.winRate(evo.pack(k.team),opponents,games*2,5000+r); if(re>=best.wr+0.01){ took=Object.assign(k,{wr:(k.wr+2*re)/3}); break; } }

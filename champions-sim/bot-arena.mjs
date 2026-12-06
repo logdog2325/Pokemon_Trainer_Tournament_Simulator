@@ -4,6 +4,7 @@
  * bots:  rules  = GameplanBot (hand-written game plan)
  *        search = rules + one-turn search, opponent modelled by the counting prior (move-prior.json)
  *        hybrid = rules + search, opponent modelled by the policy network (policy-net.json)
+ *        add "+v" (e.g. hybrid+v) to score cut-off look-aheads with the replay-trained value model
  */
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -22,7 +23,10 @@ const [A = 'hybrid', B = 'rules', pairsArg = '20', kArg = '4', sArg = '2', hArg 
 const base = { k: +kArg, kFoe: +kArg, perMon: 2, samples: +sArg, horizon: +hArg };
 const prior = loadPrior();
 let net = null; try { net = PolicyNet.fromJSON(require('./human/policy-net.json')); } catch (e) {}
-const cfgOf = bot => bot === 'search' ? Object.assign({ prior }, base) : bot === 'hybrid' ? Object.assign({ net }, base) : null;
+let value = null; try { value = require('./human/value-model.json'); } catch (e) {}
+// "+v" suffix (search+v, hybrid+v): score cut-off look-aheads with the replay-trained value model
+const cfgOf = bot => { const v = /\+v$/.test(bot) ? { value } : {}; const b0 = bot.replace(/\+v$/, '');
+	return b0 === 'search' ? Object.assign({ prior }, base, v) : b0 === 'hybrid' ? Object.assign({ net }, base, v) : null; };
 const pack = p => Teams.pack(Teams.import(autospread(p)));
 
 function choose(b, side, bot) {

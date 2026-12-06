@@ -25,6 +25,7 @@ let DEFAULT_NET = null;
 try { DEFAULT_NET = PolicyNet.fromJSON(require('./human/policy-net.json')); } catch (e) { DEFAULT_NET = null; }
 const NET_WEIGHT = +((typeof process !== "undefined" && process.env && process.env.NET_WEIGHT) || 60);   // a move the net is sure a strong player clicks gains up to +60 (a KO is worth ~+60)
 
+const PROTECT_IDS = ['protect', 'detect', 'kingsshield', 'spikyshield', 'banefulbunker', 'silktrap', 'burningbulwark'];
 class GameplanBot extends RandomPlayerAI {
 	constructor(playerStream, opts = {}) {
 		super(playerStream, opts);
@@ -38,6 +39,14 @@ class GameplanBot extends RandomPlayerAI {
 		// fresh reps instead of the same four every time. Never set for the matrix/
 		// optimizer (they need the deterministic heuristic for stable win rates).
 		this._vary = !!opts.vary;
+		// "humanize": behaviours measured from 24k real Showdown decisions (human-vs-bot-gaps.md) — Protect when
+		// double-targeted / facing Fake Out / to stall their Tailwind, voluntary switches out of a lost slot, and
+		// more spread moves. config.humanize === false restores the old rules (for A/B tests).
+		const hz = this._cfg && this._cfg.humanize;
+		this._h = hz !== false;                                    // humanized Protect
+		this._hSw = hz !== false && !(hz && hz.switch === false); // voluntary switches
+		this._hSp = hz !== false && !(hz && hz.spread === false); // spread preference
+		if (hz && hz.protect === false) this._h = false;
 		// neural move prior: on by default; { net: null } or config.useNet === false turns it off
 		// neural move prior: OFF by default (measured neutral as a move-picker: 50-51% over 200 games at any
 		// blend weight); { net } or config.useNet === true turns it on. The search uses it as its opponent model.
@@ -302,6 +311,18 @@ class GameplanBot extends RandomPlayerAI {
 			const hpPct = me ? 100 * me.hp / me.maxhp : 100;
 			const pre = me ? this.dangerBefore(me, 'tackle') : 0;
 			if (pre >= hpPct) return { score: 44 };
+			if (this._h && me) {
+				const foeTW = this.foeSide && this.foeSide.sideConditions['tailwind'];
+				// their Tailwind: stall a turn when both foes now outspeed me
+				if (foeTW && !this.trActive() && foes.length && foes.every(f => this.actsFirst(f, 'tackle', me, 'tackle'))) return { score: 30 };
+				// turn 1 vs a Fake Out user: shield the Mega / the mon that matters
+				const fakeOut = turn <= 1 && foes.some(f => (f.moveSlots || []).some(ms => b.toID(ms.id) === 'fakeout'));
+				const megaPick = this.bestMegaHolder();
+				if (fakeOut && megaPick && megaPick.mon === me) return { score: 30 };
+				// double-targeted: both foes together take me out this turn even if I move first
+				const total = foes.reduce((a, f) => a + this.bestHitOn(f, me).pct, 0);
+				if (foes.length >= 2 && total >= hpPct) return { score: 26 };
+			}
 			if (pre >= hpPct * 0.6) return { score: 18 };
 			// don't spam; use when low or to stall a clearly winning board
 			return { score: (me && me.hp / me.maxhp < 0.4) ? 20 : (turn <= 1 ? -5 : 8) };
@@ -347,8 +368,10 @@ class GameplanBot extends RandomPlayerAI {
 		let best = { pct: 0, suffix: '' };
 		if (spread) {
 			const total = foes.reduce((a, f) => a + this.estPct(me, id, f) * 0.75, 0);  // spread ×0.75
-			const koBonus = foes.filter(f => this.estPct(me, id, f) * 0.75 >= 100 * f.hp / f.maxhp).length * 40;
-			best = { pct: total + koBonus, suffix: '' };
+			const koBonus = foes.filter(f => this.estPct(me, id, f) * 0.75 >= 100 * f.hp / f.maxhp).length * (this._hSp ? 50 : 40);
+			// spread chip still lands when one foe Protects — humans click spread moves twice as often as the old rules
+			const both = this._hSp && foes.length >= 2 && foes.every(f => this.estPct(me, id, f) > 0) ? 10 : 0;
+			best = { pct: total + koBonus + both, suffix: '' };
 		} else if (['self', 'adjacentAlly'].includes(target)) {
 			return { score: 0 };
 		} else {
@@ -472,6 +495,17 @@ class GameplanBot extends RandomPlayerAI {
 			}
 			scored.sort((a, b) => b.score - a.score);
 
+			// voluntary switch (humans: 9.5% of actions): I'd be KO'd before moving, my best line is weak, and
+			// Protect isn't an option this turn — bring in a bench mon that takes the hits better
+			if (this._hSw && myLive && !active.trapped && !active.maybeTrapped) {
+				const hpPct = 100 * myLive.hp / myLive.maxhp;
+				const protOk = scored.some(x => PROTECT_IDS.includes(this.battle.toID(x.mv.move)) && x.score > 0);
+				if (!protOk && scored[0].score < 30 && this.dangerBefore(myLive, 'tackle') >= hpPct) {
+					const j = this.pickSwitch(request, switching);
+					const cand = j && this.mySide.pokemon[j - 1];
+					if (cand && foes.every(f => this.bestHitOn(f, cand).pct < 55)) { switching.push(j); return `switch ${j}`; }
+				}
+			}
 			const pick = scored[0];
 			// record planned damage on the target so the partner can focus-fire the same foe
 			if (pick.foeSlot && pick.dmgPct) planned[pick.foeSlot] = (planned[pick.foeSlot] || 0) + pick.dmgPct;

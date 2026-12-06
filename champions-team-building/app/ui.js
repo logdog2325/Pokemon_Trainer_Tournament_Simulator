@@ -934,7 +934,7 @@ function runEvolve(){
   const out=$("#evoout"), btn=$("#runevo"); const paste=$("#labpaste").value.trim();
   if(!paste){ out.innerHTML=`<div class="muted" style="margin-top:8px">Paste or build a team first.</div>`; return; }
   const locks=$("#evolocks").value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{ const [species,slot,...v]=l.split(":"); return { species:(species||"").trim(), slot:(slot||"").trim().toLowerCase(), value:v.join(":").trim()||undefined }; }).filter(l=>l.species&&l.slot);
-  const opts={ rounds:+$("#evorounds").value, opponents:+$("#evoopp").value, children:10, games:2, locks };
+  const opts={ rounds:+$("#evorounds").value, opponents:+$("#evoopp").value, children:10, games:2, locks, spreads:$("#evospreads").checked };
   btn.disabled=true; const t0=Date.now();
   const pct=x=>x==null?"–":(100*x).toFixed(0)+"%";
   out.innerHTML=`<div class="muted" style="margin-top:8px">Starting… (runs on-device; Standard takes a few minutes)</div>`;
@@ -979,7 +979,7 @@ function renderLab(){
       <button class="btn primary" id="runh2h" style="width:100%;margin-top:8px">⚔ Analyze this matchup</button>
       <div id="h2hout"></div></div>
     <div class="card"><b>🧬 Evolve this team</b> <span class="muted" style="font-size:12px">— genetic algorithm vs the real Reg M-D meta</span>
-      <div class="muted" style="margin-top:4px;font-size:12px">Each round makes mutants that change ONE piece (a move, item, nature, spread, or a whole Pokémon) using only pieces real Limitless teams ran, plays every mutant vs the top real tournament teams, and keeps a change only if it wins ≥2 points more AND holds up on a re-test. Spreads it picks are templates — re-check bulk benchmarks before using them.</div>
+      <div class="muted" style="margin-top:4px;font-size:12px">Each round makes mutants that change ONE piece (a move, item, nature, spread, or a whole Pokémon) using only pieces real Limitless teams ran, plays every mutant vs the top real tournament teams, and keeps a change only if it wins ≥2 points more AND holds up on a re-test. Your stat spreads are kept unless you allow spread changes, and Choice / Assault Vest sets never keep Protect.</div>
       <div class="seg" style="margin-top:8px">
         <div class="field" style="flex:1;margin:0"><label>Length</label>
           <select id="evorounds"><option value="3">Quick (3 rounds)</option><option value="6" selected>Standard (6 rounds)</option><option value="12">Long (12 rounds)</option></select></div>
@@ -988,6 +988,7 @@ function renderLab(){
       </div>
       <label class="muted" style="display:block;margin-top:8px;font-size:12px">Locks — one per line, <code>Species:move|item|nature|spread|mon:Value</code> (e.g. <code>Heatran:move:Flash Cannon</code>, <code>Latios:mon</code> freezes Latios completely)</label>
       <textarea id="evolocks" style="width:100%;height:54px;margin-top:4px;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,monospace" placeholder="Heatran:move:Flash Cannon"></textarea>
+      <label class="muted" style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:12px"><input type="checkbox" id="evospreads"> Allow stat-spread changes (off = keep your calculated spreads)</label>
       <button class="btn primary" id="runevo" style="width:100%;margin-top:8px">🧬 Evolve</button>
       <div id="evoout"></div></div>
     <div id="labout"></div>`;

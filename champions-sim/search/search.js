@@ -175,7 +175,7 @@ function solve(M, iters = 3000) {
 
 // ---------------------------------------------------------------- search
 function searchTurn(battle, sideId, opts = {}) {
-	const { k = 6, kFoe = k, perMon = 3, samples = 8, horizon = 8, prior = null, humanBlend = 0.5, net = null } = opts;
+	const { k = 6, kFoe = k, perMon = 3, samples = 8, horizon = 8, prior = null, humanBlend = 0.5, net = null, value = null } = opts;
 	const foeId = sideId === 'p1' ? 'p2' : 'p1';
 	const ours = jointActions(battle, sideId, k, perMon);
 	const theirs = jointActions(battle, foeId, kFoe, perMon);
@@ -190,7 +190,7 @@ function searchTurn(battle, sideId, opts = {}) {
 			const okA = c.choose(sideId, a.choice); if (!okA) { c.sides.find(s => s.id === sideId).clearChoice(); c.choose(sideId, 'default'); }
 			const okB = c.choose(foeId, b.choice); if (!okB) { c.sides.find(s => s.id === foeId).clearChoice(); c.choose(foeId, 'default'); }
 			c.log.length = 0; c.sentLogPos = 0;
-			const r = rollout(c, { maxTurns: horizon });       // p1 perspective
+			const r = rollout(c, { maxTurns: horizon, value });  // p1 perspective
 			tot += sideId === 'p1' ? r : 1 - r;
 		}
 		M[i][j] = tot / samples;

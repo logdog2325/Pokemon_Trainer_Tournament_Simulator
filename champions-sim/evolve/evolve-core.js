@@ -54,7 +54,11 @@ function spreadFor(nature, moves, variant) {
 		{ hp: 20, [off]: 32, spe: 14 },           // speed-creep
 	];
 	if (variant == null) variant = up === 'spe' ? 0 : down === 'spe' ? 1 : ['def', 'spd'].includes(up) ? (up === 'def' ? 2 : 3) : 0;
-	const t = T[variant % T.length]; const evs = {}; for (const s of STATS) evs[s] = t[s] || 0; return evs;
+	// sanity: a -Spe (Trick Room) nature never gets Speed points; a +Spe nature always keeps its Speed
+	let allowed = [0, 1, 2, 3, 4];
+	if (down === 'spe') allowed = [1, 2, 3];
+	else if (up === 'spe') allowed = [0, 4];
+	const t = T[allowed.includes(variant % T.length) ? variant % T.length : allowed[variant % allowed.length]]; const evs = {}; for (const s of STATS) evs[s] = t[s] || 0; return evs;
 }
 
 // ---- team <-> paste ----------------------------------------------------------------------------------
@@ -67,8 +71,27 @@ const toPaste = team => Teams.export(toSets(team));
 const pack = team => Teams.pack(toSets(team));
 function valid(team) { try { return !validator.validateTeam(toSets(team)); } catch (e) { return false; } }
 
+// ---- set coherence: Choice items can't use Protect/status sensibly; Assault Vest can't use status at all --
+const PROTECTS = new Set(['protect', 'detect', 'spikyshield', 'kingsshield', 'banefulbunker', 'silktrap', 'burningbulwark', 'obstruct']);
+const isChoice = item => /^Choice /.test(item || '');
+function badMoves(mon) {
+	if (!isChoice(mon.item) && mon.item !== 'Assault Vest') return [];
+	return mon.moves.filter(m => { const d = dex.moves.get(m); return d.category === 'Status' && !(d.id === 'trick' && isChoice(mon.item)); });
+}
+// swap Protect/status moves on a Choice / Assault Vest set for the species' most-used real attacks
+function repair(mon, db) {
+	const bad = badMoves(mon); if (!bad.length) return true;
+	const d = db.species[mon.species]; if (!d) return false;
+	const attacks = d.moves.map(x => x.v).filter(v => !mon.moves.includes(v) && dex.moves.get(v).category !== 'Status');
+	for (const b of bad) { const a = attacks.shift(); if (!a) return false; mon.moves[mon.moves.indexOf(b)] = a; }
+	return true;
+}
+const coherent = team => team.every(m => !badMoves(m).length);
+
 // ---- mutation: change ONE piece, using only pieces seen in real teams --------------------------------
-function mutate(team, db, rng, locks = []) {
+// opts.keepSpreads: never touch stat points (your spreads are calculated benchmarks); a nature change is then
+// only allowed if the stat it lowers has no points in it.
+function mutate(team, db, rng, locks = [], opts = {}) {
 	const t = team.map(m => Object.assign({}, m, { moves: m.moves.slice(), evs: Object.assign({}, m.evs) }));
 	const locked = (i, what, val) => locks.some(l => l.species === t[i].species.replace(/-.*$/, '') && (l.slot === 'mon' || (l.slot === what && (!l.value || l.value === val))));
 	const pickW = arr => { const t2 = arr.reduce((a, x) => a + x.w, 0); let u = rng() * t2; for (const x of arr) { u -= x.w; if (u <= 0) return x.v; } return arr[0] && arr[0].v; };
@@ -77,21 +100,27 @@ function mutate(team, db, rng, locks = []) {
 		if (kind <= 1 && d) {                                             // move (twice as likely: most real changes are moves)
 			const j = Math.floor(rng() * 4); const old = t[i].moves[j]; if (locked(i, 'move', old)) continue;
 			const cand = d.moves.filter(x => !t[i].moves.includes(x.v)); if (!cand.length) continue;
-			t[i].moves[j] = pickW(cand); return { team: t, change: `${t[i].species}: ${old} → ${t[i].moves[j]}` };
+			t[i].moves[j] = pickW(cand); if (badMoves(t[i]).length) { t[i].moves[j] = old; continue; }
+			return { team: t, change: `${t[i].species}: ${old} → ${t[i].moves[j]}` };
 		}
 		if (kind === 2 && d) {                                            // item (Item Clause: not held by a teammate)
 			if (locked(i, 'item', t[i].item)) continue;
 			const cand = d.items.filter(x => x.v !== t[i].item && !t.some(o => o.item === x.v)); if (!cand.length) continue;
-			const old = t[i].item; t[i].item = pickW(cand); return { team: t, change: `${t[i].species}: ${old} → ${t[i].item}` };
+			const old = t[i].item, oldMoves = t[i].moves.slice(); t[i].item = pickW(cand);
+			if (!repair(t[i], db)) { t[i].item = old; t[i].moves = oldMoves; continue; }
+			const swapped = t[i].moves.filter(m => !oldMoves.includes(m));
+			return { team: t, change: `${t[i].species}: ${old} → ${t[i].item}${swapped.length ? ` (+ ${swapped.join(', ')} over ${oldMoves.filter(m => !t[i].moves.includes(m)).join(', ')})` : ''}` };
 		}
 		if (kind === 3 && d) {                                            // nature (spread re-fitted to the role)
 			if (locked(i, 'nature', t[i].nature)) continue;
 			const cand = d.natures.filter(x => x.v !== t[i].nature); if (!cand.length) continue;
-			const old = t[i].nature; t[i].nature = pickW(cand); t[i].evs = spreadFor(t[i].nature, t[i].moves);
+			const old = t[i].nature; t[i].nature = pickW(cand);
+			if (opts.keepSpreads) { const down = (NAT[t[i].nature] || [])[1]; if (down && t[i].evs[down] > 2) { t[i].nature = old; continue; } }
+			else t[i].evs = spreadFor(t[i].nature, t[i].moves);
 			return { team: t, change: `${t[i].species}: ${old} → ${t[i].nature} nature` };
 		}
 		if (kind === 4) {                                                 // spread template
-			if (locked(i, 'spread')) continue;
+			if (opts.keepSpreads || locked(i, 'spread')) continue;
 			const v = Math.floor(rng() * 5); t[i].evs = spreadFor(t[i].nature, t[i].moves, v);
 			return { team: t, change: `${t[i].species}: spread → ${STATS.filter(s => t[i].evs[s]).map(s => t[i].evs[s] + ' ' + s).join('/')}` };
 		}
@@ -101,6 +130,7 @@ function mutate(team, db, rng, locks = []) {
 			const cand = db.list.filter(s => !have.has(dex.species.get(s).baseSpecies)).map(s => ({ v: s, w: db.species[s].teams }));
 			const sp = pickW(cand); const set = standardSet(db, sp, rng); if (!set) continue;
 			if (t.some((o, k) => k !== i && o.item === set.item)) { const alt = db.species[sp].items.find(x => !t.some((o, k) => k !== i && o.item === x.v)); if (!alt) continue; set.item = alt.v; }
+			if (!repair(set, db)) continue;
 			const old = t[i].species; t[i] = set; return { team: t, change: `${old} → ${sp}` };
 		}
 	}
@@ -122,6 +152,32 @@ function winRate(packed, opponents, games, seedBase = 1) {
 	return n ? s / n : 0.5;
 }
 
+// confirmation with a smarter pilot: one-turn search (opponent modelled by what ladder humans click) on
+// BOTH sides. It always weighs Protect as a simultaneous-move option, so sets that only win because the
+// rules bot under-uses Protect get exposed here. Slow (~1 s/turn) — for the finalist only.
+let _search = null, _prior = null;
+function playSearch(packedA, packedB, aIsP1, seed, cfg) {
+	if (!_search) { _search = require('../search/search.js').searchTurn; _prior = require('../human/move-prior.json'); }
+	const c = Object.assign({ k: 3, kFoe: 3, perMon: 2, samples: 1, horizon: 2, prior: _prior }, cfg || {});
+	const b = newBattle(aIsP1 ? packedA : packedB, aIsP1 ? packedB : packedA, seed); let guard = 0;
+	while (!b.ended && guard++ < 400) {
+		const p = pending(b); if (!p.length) break;
+		const picks = p.map(s => {
+			const req = s.activeRequest; let ch = null;
+			const perish = s.active.some(m => m && m.volatiles && m.volatiles.perishsong && m.volatiles.perishsong.duration <= 1);
+			if (req.active && !req.forceSwitch && !req.teamPreview && !perish) { try { const r = _search(b, s.id, c); ch = r && r.best && r.best.choice; } catch (e) {} }
+			return [s.id, ch || policyChoice(b, s.id)];
+		});
+		for (const [id, ch] of picks) submit(b, id, ch);
+	}
+	if (!b.ended) return 0.5;
+	return (b.winner === b.sides[aIsP1 ? 0 : 1].name) ? 1 : 0;
+}
+function winRateSearch(packed, opponents, games, seedBase = 1, cfg) {
+	let s = 0, n = 0;
+	opponents.forEach((op, k) => { for (let g = 0; g < games; g++) { s += playSearch(packed, op, g % 2 === 0, [seedBase + k * 97 + g, 3, 5, 7], cfg); n++; } });
+	return n ? s / n : 0.5;
+}
 function mulberry(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-module.exports = { buildDB, standardSet, spreadFor, fromPaste, toPaste, pack, valid, mutate, play, winRate, mulberry, FORMAT };
+module.exports = { buildDB, standardSet, spreadFor, fromPaste, toPaste, pack, valid, coherent, repair, mutate, play, winRate, winRateSearch, mulberry, FORMAT };
