@@ -160,6 +160,11 @@ function play(packedA, packedB, aIsP1, seed) {
 	if (!b.ended) return 0.5;
 	return (b.winner === b.sides[aIsP1 ? 0 : 1].name) ? 1 : 0;
 }
+// per-opponent, per-game results (1 / 0.5 / 0); same seeds for every team at the same seedBase -> paired
+function winRateGames(packed, opponents, games, seedBase = 1, search = false) {
+	return opponents.map((op, k) => { const gk = Array.isArray(games) ? games[k] : games; const out = [];
+		for (let g = 0; g < gk; g++) out.push((search ? playSearch : play)(packed, op, g % 2 === 0, [seedBase + k * 97 + g, 3, 5, 7])); return out; });
+}
 // per-opponent win rates (same seeds for every team evaluated with the same seedBase -> paired comparisons)
 function winRateVec(packed, opponents, games, seedBase = 1, search = false) {
 	// games: a number, or one count per opponent (common archetypes get more games)
@@ -222,4 +227,4 @@ function winRateSearch(packed, opponents, games, seedBase = 1, cfg) {
 }
 function mulberry(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-module.exports = { buildDB, standardSet, spreadFor, fromPaste, toPaste, pack, valid, coherent, repair, mutate, crossover, archetypeWeight, play, winRate, winRateVec, winRateSearch, mulberry, FORMAT };
+module.exports = { buildDB, standardSet, spreadFor, fromPaste, toPaste, pack, valid, coherent, repair, mutate, crossover, archetypeWeight, play, winRate, winRateVec, winRateGames, winRateSearch, mulberry, FORMAT };
