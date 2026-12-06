@@ -198,9 +198,10 @@ function searchTurn(battle, sideId, opts = {}) {
 		temperature = 0, reserve = true } = opts;
 	const foeId = sideId === 'p1' ? 'p2' : 'p1';
 	// opponent shortlist ranked by the policy net (what strong players actually pick), ours by the rules
-	// opts.rankFoe === false: the net only WEIGHTS the opponent's options; the shortlist is built the plain way
-	// (rules scores + reserved Protect/switch), so a mispredicted real threat is never trimmed away
-	const rankFoe = net && opts.rankFoe !== false ? (js => netWeights(battle, foeId, js, net)) : null;
+	// The net only WEIGHTS the opponent's options; the shortlist is built the plain way (rules scores + reserved
+	// Protect/switch), so a mispredicted real threat is never trimmed away. Letting the net rank/trim the shortlist
+	// (opts.rankFoe === true) cost ~6 points: champion net 48% -> 54% vs the plain search once it stopped trimming.
+	const rankFoe = net && opts.rankFoe === true ? (js => netWeights(battle, foeId, js, net)) : null;
 	const ours = jointActions(battle, sideId, k, perMon, null, reserve);
 	const theirs = jointActions(battle, foeId, kFoe, perMon, reserve ? rankFoe : null, reserve);
 	const seeds = Array.from({ length: samples }, () => PRNG.generateSeed());
