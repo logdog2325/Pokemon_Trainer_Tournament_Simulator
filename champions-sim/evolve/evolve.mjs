@@ -167,7 +167,9 @@ if (!isMainThread) {
 					// at least as much with the search bot piloting both sides — paired games (same dice, sides swapped)
 					// vs the 24 most-faced archetypes.
 					const ops = top16.map(i => [].concat(opponents[i])[0]), ws = top16.map(i => W[i]);
-					const sd = await wr(core.pack(k.team), ops, 2, 9000 + r, true, ws) - await wr(core.pack(mem.best.team), ops, 2, 9000 + r, true, ws);
+					// the current team's smart-bot games are the same for every candidate this round: play them once
+					if (mem.smartR !== r) { mem.smartR = r; mem.smartBase = await wr(core.pack(mem.best.team), ops, 2, 9000 + r, true, ws); }
+					const sd = await wr(core.pack(k.team), ops, 2, 9000 + r, true, ws) - mem.smartBase;
 					if (sd < 0) { note = ` (${k.change}: fast bot +${(100 * dc).toFixed(1)} but smart bot ${(100 * sd).toFixed(1)} pts — not kept)`; detail(`   → smart bot: ${k.change}: ${(100 * sd).toFixed(1)} pts — rejected`); continue; }
 					detail(`   → smart bot: ${k.change}: +${(100 * sd).toFixed(1)} pts — confirmed`);
 					k.sd = sd;
