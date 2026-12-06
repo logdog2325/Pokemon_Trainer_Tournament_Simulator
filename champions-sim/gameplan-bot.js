@@ -422,6 +422,10 @@ class GameplanBot extends RandomPlayerAI {
 		const turn = this.battle ? this.battle.turn : 1;
 		const foes = this.foeActive();
 		let canMegaEvo = true;
+		// With two Mega stones, Mega Evolve the one that matters most in THIS matchup, not whichever
+		// happens to be on the field first: score each brought stone holder by its Mega's best hit on
+		// the foes' brought Pokémon. Hold the Mega for a much better one in the back (until turn 3).
+		const megaPick = this.bestMegaHolder();
 		const planned = {};              // foeSlot -> cumulative damage % planned this turn (focus-fire)
 		const switching = [];            // bench slots already claimed by a voluntary switch this turn
 		const choices = request.active.map((active, i) => {
@@ -463,7 +467,11 @@ class GameplanBot extends RandomPlayerAI {
 			}
 			let choice = `move ${pick.mv.slot}${suffix}`;
 			// --- Mega-evolution timing (one mega per battle) ---
-			if (canMegaEvo && active.canMegaEvo) {
+			if (canMegaEvo && active.canMegaEvo && megaPick && this.mySide.active[i] !== megaPick.mon
+				&& megaPick.value > (megaPick.scores.get(this.mySide.active[i]) || 0) * 1.25 && turn < 3
+				&& !(this._cfg && this._cfg.megaSpecies !== undefined)) {
+				// hold: a clearly better Mega is still to come (active one keeps its normal move)
+			} else if (canMegaEvo && active.canMegaEvo) {
 				const myMon = this.mySide ? this.mySide.active[i] : null;
 				const baseName = (myMon && myMon.species) ? (myMon.species.baseSpecies || myMon.species.name) : '';
 				const myWeather = this.megaWeatherOf(myMon);   // weather my mega would set, or null
@@ -486,6 +494,35 @@ class GameplanBot extends RandomPlayerAI {
 			return choice;
 		});
 		this.choose(choices.join(', '));
+	}
+
+	// value of Mega Evolving each brought stone holder: its Mega form's best estimated hit on the foes
+	bestMegaHolder() {
+		const b = this.battle; if (!b || !this.mySide) return null;
+		const foes = this.brought(this.foeSide); if (!foes.length) return null;
+		const scores = new Map(); let best = null;
+		for (const mon of this.brought(this.mySide)) {
+			if (!mon.item || /-Mega/.test(mon.species.name)) continue;
+			const it = b.dex.items.get(mon.item); if (!it.megaStone) continue;
+			const megaName = it.megaStone[mon.species.name] || Object.values(it.megaStone)[0];
+			const mega = b.dex.species.get(megaName); if (!mega.exists) continue;
+			const ratio = s => (mega.baseStats[s] || 1) / (mon.species.baseStats[s] || 1);
+			let v = 0;
+			for (const f of foes) {
+				let hit = 0;
+				for (const ms of (mon.moveSlots || [])) {
+					const m = b.dex.moves.get(ms.id); if (!m.basePower) continue;
+					const typeBoost = mega.types.includes(m.type) && !mon.hasType(m.type) ? 1.5 : 1;
+					hit = Math.max(hit, this.estPct(mon, m.id, f) * ratio(m.category === 'Physical' ? 'atk' : 'spa') * typeBoost);
+				}
+				v += Math.min(hit, 120);
+			}
+			v += (this.megaWeatherOf(mon) ? 25 : 0) + ratio('spe') * 10;
+			scores.set(mon, v);
+			if (!best || v > best.value) best = { mon, value: v };
+		}
+		if (best) best.scores = scores;
+		return best;
 	}
 
 	// best bench Pokémon to switch in (brought, healthy, not already claimed), by threat on current foes

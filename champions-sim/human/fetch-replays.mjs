@@ -1,17 +1,17 @@
 /*
- * Download public Reg M-C ladder replays from replay.pokemonshowdown.com for the
+ * Download public Champions ladder replays (default Reg M-D) from replay.pokemonshowdown.com for the
  * human-prediction model. Polite: one request per second, resumable (skips files
  * already on disk). Only public replays are listed by the search API.
  *
- *   node champions-sim/human/fetch-replays.mjs <outDir> [maxReplays=1500] [minRating=1300]
+ *   node champions-sim/human/fetch-replays.mjs <outDir> [maxReplays=1500] [minRating=1300] [format=gen9championsvgc2026regmd]
  */
 import fs from 'fs';
 import path from 'path';
 
-const [outDir, maxArg = '1500', minArg = '1300'] = process.argv.slice(2);
+const [outDir, maxArg = '1500', minArg = '1300', fmtArg] = process.argv.slice(2);
 if (!outDir) { console.error('usage: fetch-replays.mjs <outDir> [max] [minRating]'); process.exit(2); }
 const MAX = +maxArg, MIN_RATING = +minArg;
-const FORMAT = 'gen9championsvgc2026regmc';
+const FORMAT = fmtArg || 'gen9championsvgc2026regmd';
 const BASE = 'https://replay.pokemonshowdown.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 fs.mkdirSync(outDir, { recursive: true });
