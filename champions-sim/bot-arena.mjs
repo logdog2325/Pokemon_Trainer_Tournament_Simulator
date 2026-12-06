@@ -33,7 +33,7 @@ const nets = {}; const netAt = f => nets[f] || (nets[f] = PolicyNet.fromJSON(JSO
 // h1 / s6 / k5 (horizon, samples, k) — e.g. hybrid:h1:s6 vs hybrid
 const cfgOf = bot => {
 	const [head, ...flags] = bot.split(':'); const v = /\+v$/.test(head) ? { value } : {}; const [b0, file] = head.replace(/\+v$/, '').split('@');
-	const o = {}; for (const f of flags) { if (f === 'old') o.reserve = false; else if (f === 'halve') o.halving = true; else if (/^t[\d.]+$/.test(f)) o.temperature = +f.slice(1);
+	const o = {}; for (const f of flags) { if (f === 'old') o.reserve = false; else if (f === 'halve') o.halving = true; else if (f === 'pb') o.priorBonus = 0.025; else if (f === 'rob') o.robust = 0.15; else if (/^t[\d.]+$/.test(f)) o.temperature = +f.slice(1);
 		else if (/^h\d+$/.test(f)) o.horizon = +f.slice(1); else if (/^s\d+$/.test(f)) o.samples = +f.slice(1); else if (/^k\d+$/.test(f)) { o.k = +f.slice(1); o.kFoe = o.k; } }
 	return b0 === 'search' ? Object.assign({ prior }, base, v, o) : b0 === 'hybrid' ? Object.assign({ net: file ? netAt(file) : net }, base, v, o) : null; };
 const pack = p => Teams.pack(Teams.import(autospread(p)));

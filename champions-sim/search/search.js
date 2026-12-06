@@ -231,7 +231,12 @@ function searchTurn(battle, sideId, opts = {}) {
 		human = humanWeights(battle, foeId, theirs, prior, net);
 		const y = sol.y.map((q, j) => (1 - humanBlend) * q + humanBlend * human[j]);
 		vsHuman = M.map(row => row.reduce((a, v, j) => a + v * y[j], 0));
-		vsHuman.forEach((v, i) => { if (v > vsHuman[bi] + 1e-9) bi = i; });
+		// options from the Reg M-D bot by Nolelle: robust = weight each line's worst case, priorBonus =
+		// c * ln(p) of OUR line under the policy net, so the net breaks near-ties without overriding search
+		const score = vsHuman.slice();
+		if (opts.robust) score.forEach((v, i) => { score[i] = (1 - opts.robust) * v + opts.robust * worst[i]; });
+		if (opts.priorBonus && net) { const pw = netWeights(battle, sideId, ours, net); score.forEach((v, i) => { score[i] = v + opts.priorBonus * Math.log(Math.max(pw[i], 1e-4)); }); }
+		score.forEach((v, i) => { if (v > score[bi] + 1e-9) bi = i; });
 	} else {
 		// highest equilibrium weight; ties -> better worst case
 		sol.x.forEach((p, i) => { if (p > sol.x[bi] + 1e-9 || (Math.abs(p - sol.x[bi]) < 1e-9 && worst[i] > worst[bi])) bi = i; });
