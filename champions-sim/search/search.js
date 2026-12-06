@@ -42,6 +42,8 @@ function monOptions(battle, sideId, idx, perMon, withSwitch = true) {
 		const slot = j + 1;
 		const m = battle.dex.moves.get(mv.move);
 		const s = bot.scoreOption(idx, active, { slot, move: mv.move, target: mv.target }, foes, ally, battle.turn, {});
+		// a move aimed at my OWN partner on purpose (Beat Up into Justified): offer that line too
+		if (s.ally && s.suffix) opts.push({ choice: `move ${slot}${s.suffix}`, label: `${m.name} → own ${ally.species.name} (boost)`, score: s.score, protect: false, move: m.name });
 		if (bot.needsTarget(mv.target)) {
 			// one option per foe target, so the search can find "double into X" lines
 			for (const f of foes) {

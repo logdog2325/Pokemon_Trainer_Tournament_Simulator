@@ -280,6 +280,20 @@ class GameplanBot extends RandomPlayerAI {
 		const id = b ? b.toID(mv.move) : mv.move;
 		const target = mv.target;
 
+		// --- Beat Up into my own Justified partner: every hit (one per healthy party member) is a Dark hit, so
+		// each one triggers Justified: +1 Attack per hit, e.g. +4 in one turn for a Choice Band Terrakion.
+		// (Also Stamina: +1 Def per hit; Rattled: +1 Spe per hit.)
+		if (id === 'beatup' && ally && !ally.fainted && this.mySide) {
+			const ab = b.toID(ally.ability); const stat = { justified: 'atk', stamina: 'def', rattled: 'spe' }[ab];
+			if (stat) {
+				const hits = this.mySide.pokemon.filter(p => p && !p.fainted && !p.status && (this.brought(this.mySide).includes(p))).length;
+				const room = 6 - (ally.boosts[stat] || 0);
+				const gain = Math.min(hits, room);
+				const physical = Math.max(ally.getStat('atk', false, true), 1) >= ally.getStat('spa', false, true);
+				const healthy = ally.hp / ally.maxhp > 0.35;
+				if (gain >= 2 && healthy && (stat !== 'atk' || physical)) return { score: 40 + 18 * gain, suffix: ` -${(mIdx ^ 1) + 1}`, ally: true };
+			}
+		}
 		// --- game-plan / status moves ---
 		if (id === 'trickroom') {
 			// Judge the BROUGHT team, not the setter: compare how often my four move first now vs
