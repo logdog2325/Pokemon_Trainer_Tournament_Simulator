@@ -26,6 +26,10 @@ try { DEFAULT_NET = PolicyNet.fromJSON(require('./human/policy-net.json')); } ca
 const NET_WEIGHT = +((typeof process !== "undefined" && process.env && process.env.NET_WEIGHT) || 60);   // a move the net is sure a strong player clicks gains up to +60 (a KO is worth ~+60)
 
 const PROTECT_IDS = ['protect', 'detect', 'kingsshield', 'spikyshield', 'banefulbunker', 'silktrap', 'burningbulwark'];
+// closed team sheets: the bot may only know a foe's REVEALED moves; the rest are guessed from usage
+// (species -> most common move ids), like a human reading a ladder opponent. Set via setHiddenPrior().
+let HIDDEN_PRIOR = {};
+function setHiddenPrior(table) { HIDDEN_PRIOR = table || {}; }
 class GameplanBot extends RandomPlayerAI {
 	constructor(playerStream, opts = {}) {
 		super(playerStream, opts);
@@ -38,7 +42,8 @@ class GameplanBot extends RandomPlayerAI {
 		// Arena practice mode: pick a strong-but-varied bring each game so you get
 		// fresh reps instead of the same four every time. Never set for the matrix/
 		// optimizer (they need the deterministic heuristic for stable win rates).
-		this._vary = !!opts.vary;
+		this._vary = !!opts.vary || !!(this._cfg && this._cfg.vary);   // Bo3: the loser re-picks its bring
+		this._hidden = !!(this._cfg && this._cfg.hidden);              // closed team sheets (ladder)
 		// "humanize": behaviours measured from 24k real Showdown decisions (human-vs-bot-gaps.md) — Protect when
 		// double-targeted / facing Fake Out / to stall their Tailwind, voluntary switches out of a lost slot, and
 		// more spread moves. config.humanize === false restores the old rules (for A/B tests).
@@ -54,6 +59,17 @@ class GameplanBot extends RandomPlayerAI {
 	}
 
 	get battle() { return this._bs && this._bs.battle; }
+	// a foe's move slots as THIS bot may know them: everything (open team sheets / omniscient), or with
+	// config.hidden only moves it has used, topped up with the species' most common moves
+	foeSlots(f) {
+		if (!f) return [];
+		const all = f.moveSlots || [];
+		if (!this._hidden || (this.mySide && f.side === this.mySide)) return all;
+		const used = all.filter(ms => ms.used);
+		const sp = (f.baseSpecies && f.baseSpecies.baseSpecies) || f.species.name;
+		const guess = (HIDDEN_PRIOR[sp] || HIDDEN_PRIOR[f.species.name] || []).filter(id => !used.some(ms => ms.id === id)).slice(0, 4 - used.length).map(id => ({ id, move: id, used: false, guessed: true }));
+		return used.concat(guess);
+	}
 	get mySide() { return this.battle && this.battle.sides.find(s => s.id === this._sideId); }
 	get foeSide() { return this.battle && this.battle.sides.find(s => s.id !== this._sideId); }
 	// targetable foes: a commanding Tatsugiri (inside Dondozo) can't be hit, so it never counts
@@ -65,7 +81,7 @@ class GameplanBot extends RandomPlayerAI {
 	// inspect the foes' known moves (fair in symmetric AI-vs-AI) for guard/status logic
 	foeMoves() {
 		const b = this.battle; if (!b) return [];
-		return this.foeActive().flatMap(f => (f.moveSlots || []).map(ms => b.dex.moves.get(ms.id)));
+		return this.foeActive().flatMap(f => this.foeSlots(f).map(ms => b.dex.moves.get(ms.id)));
 	}
 	foeHasSpread() { return this.foeMoves().some(m => ['allAdjacentFoes', 'allAdjacent'].includes(m.target) && m.basePower); }
 	foeHasPriority() { return this.foeMoves().some(m => (m.priority || 0) > 0 && m.category !== 'Status'); }
@@ -84,7 +100,7 @@ class GameplanBot extends RandomPlayerAI {
 	foeTRSetters() {
 		if (this.trActive()) return [];                        // TR already up — too late to prevent
 		const b = this.battle; if (!b) return [];
-		return this.foeActive().filter(f => (f.moveSlots || []).some(ms => b.toID(ms.id) === 'trickroom'));
+		return this.foeActive().filter(f => this.foeSlots(f).some(ms => b.toID(ms.id) === 'trickroom'));
 	}
 	// is Trick Room hurting ME right now? (enemy TR up AND I'm faster -> I move last). My own TR is fine.
 	trHurtsMe(me) {
@@ -127,7 +143,7 @@ class GameplanBot extends RandomPlayerAI {
 	bestHitOn(f, me) {
 		const b = this.battle; let best = { pct: 0, moveId: null };
 		if (!b || !f || !me || (f.volatiles && f.volatiles.commanding)) return best;
-		for (const ms of (f.moveSlots || [])) {
+		for (const ms of this.foeSlots(f)) {
 			const m = b.dex.moves.get(ms.id); if (!m.basePower || ms.disabled) continue;
 			let pct = this.estPct(f, m.id, me);
 			if (['allAdjacentFoes', 'allAdjacent'].includes(m.target)) pct *= 0.75;
@@ -293,8 +309,8 @@ class GameplanBot extends RandomPlayerAI {
 			// user with Imprison stops the opponent's Trick Room for as long as it stays in.
 			const myMoves = me ? (me.moveSlots || []).map(ms => b.toID(ms.id)) : [];
 			const foeAll = this.foeSide ? this.foeSide.pokemon.filter(p => p && !p.fainted) : [];
-			const blocks = foeAll.some(f => (f.moveSlots || []).some(ms => myMoves.includes(b.toID(ms.id)) && b.toID(ms.id) !== 'imprison'));
-			const blocksTR = myMoves.includes('trickroom') && foeAll.some(f => (f.moveSlots || []).some(ms => b.toID(ms.id) === 'trickroom'));
+			const blocks = foeAll.some(f => this.foeSlots(f).some(ms => myMoves.includes(b.toID(ms.id)) && b.toID(ms.id) !== 'imprison'));
+			const blocksTR = myMoves.includes('trickroom') && foeAll.some(f => this.foeSlots(f).some(ms => b.toID(ms.id) === 'trickroom'));
 			if (me && me.volatiles && me.volatiles['imprison']) return { score: -40 };
 			return { score: blocksTR ? (this.trActive() ? 10 : 95) : blocks ? 20 : -20 };
 		}
@@ -331,7 +347,7 @@ class GameplanBot extends RandomPlayerAI {
 				// their Tailwind: stall a turn when both foes now outspeed me
 				if (foeTW && !this.trActive() && foes.length && foes.every(f => this.actsFirst(f, 'tackle', me, 'tackle'))) return { score: 30 };
 				// turn 1 vs a Fake Out user: shield the Mega / the mon that matters
-				const fakeOut = turn <= 1 && foes.some(f => (f.moveSlots || []).some(ms => b.toID(ms.id) === 'fakeout'));
+				const fakeOut = turn <= 1 && foes.some(f => this.foeSlots(f).some(ms => b.toID(ms.id) === 'fakeout'));
 				const megaPick = this.bestMegaHolder();
 				if (fakeOut && megaPick && megaPick.mon === me) return { score: 30 };
 				// double-targeted: both foes together take me out this turn even if I move first
@@ -629,7 +645,7 @@ class GameplanBot extends RandomPlayerAI {
 				let best = 0;
 				for (const mid of moves) { const d = this.estPct(mon, mid, f); if (d > best) best = d; }
 				pressure += Math.min(best, 110);                                  // how hard I hit each of their mons
-				const fmoves = (f.moveSlots || []).map(ms => b.toID(ms.id));
+				const fmoves = this.foeSlots(f).map(ms => b.toID(ms.id));
 				for (const mid of fmoves) { const d = this.estPct(f, mid, mon); if (d > threat) threat = d; }  // their best hit on me
 			}
 			pressure /= foe6.length;
@@ -756,4 +772,4 @@ class GameplanBot extends RandomPlayerAI {
 	}
 }
 
-module.exports = { GameplanBot, DEFAULT_NET };
+module.exports = { GameplanBot, DEFAULT_NET, setHiddenPrior };

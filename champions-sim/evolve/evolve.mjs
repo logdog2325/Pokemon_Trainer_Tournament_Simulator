@@ -1,7 +1,7 @@
 /*
  * Evolve teams against the real Reg M-D tournament meta (see evolve-core.js for the method).
  *
- *   node champions-sim/evolve/evolve.mjs team <paste.txt> [rounds=12] [children=24] [opponents=40] [games=4] [--lock "Heatran:move:Flash Cannon"]...
+ *   node champions-sim/evolve/evolve.mjs team <paste.txt> [rounds=12] [children=24] [opponents=all] [games=4] [--format ots|bo3|ladder] [--lock "Heatran:move:Flash Cannon"]...
  *       improve ONE team (yours) against the top real teams; a change is kept only if it beats its parent's
  *       win rate by >= 2 points AND holds up on a re-test with twice the games (noise guard). Your stat
  *       spreads are kept (they're calculated benchmarks) unless you pass --spreads. The finalist is re-played
@@ -34,6 +34,10 @@ if (!isMainThread) {
 	for (let i = args.indexOf('--lock'); i >= 0; i = args.indexOf('--lock')) { const [species, slot, value] = args.splice(i, 2)[1].split(':'); locks.push({ species, slot, value }); }
 	const spreadsIdx = args.indexOf('--spreads'); const keepSpreads = spreadsIdx < 0; if (spreadsIdx >= 0) args.splice(spreadsIdx, 1);
 	const confIdx = args.indexOf('--no-confirm'); const confirm = confIdx < 0; if (confIdx >= 0) args.splice(confIdx, 1);
+	// --format ots (open sheets, Bo1; default) | bo3 (open sheets, best of 3 series) | ladder (closed sheets,
+	// Bo1, field = real ladder teams from Showdown replays, bots only know revealed moves)
+	const fi = args.indexOf('--format'); const FORMAT_MODE = fi >= 0 ? args.splice(fi, 2)[1] : 'ots';
+	process.env.EVO_MODE = FORMAT_MODE;          // workers inherit it
 	const mode = args[0];
 	const { META } = await import('../meta-teams.mjs');
 	const { autospread } = await import('../autospread.mjs');
@@ -80,7 +84,8 @@ if (!isMainThread) {
 	}
 	const wavg = (vec, w) => { let a = 0, t = 0; vec.forEach((v, i) => { a += v * (w ? w[i] : 1); t += w ? w[i] : 1; }); return t ? a / t : 0.5; };
 	async function wr(packed, opponents, games, seed, search = false, w = null) { return wavg(await wrVec(packed, opponents, games, seed, search), w); }
-	const metaTeams = Object.entries(META).map(([name, p]) => ({ name, team: core.fromPaste(autospread(p)) })).filter(x => core.valid(x.team));
+	const metaTeams = (FORMAT_MODE === 'ladder' ? core.ladderField().map(x => ({ name: x.name, p: x.paste, w: x.w })) : Object.entries(META).map(([name, p]) => ({ name, p })))
+		.map(x => { try { return { name: x.name, w: x.w, team: core.fromPaste(autospread(x.p)) }; } catch (e) { return null; } }).filter(x => x && core.valid(x.team));
 	const log = []; const say = s => { console.log(s); log.push(s); };
 	const t0 = Date.now();
 
@@ -97,7 +102,7 @@ if (!isMainThread) {
 		const smart = !args.includes('--no-smart');
 		const field = oppA === 'all' ? metaTeams : metaTeams.slice(0, +oppA);
 		const opponents = field.map(x => core.pack(x.team));
-		const W = field.map(x => core.archetypeWeight(x.name, w.RESULTS));
+		const W = field.map(x => x.w != null ? x.w : core.archetypeWeight(x.name, w.RESULTS));   // ladder: times seen
 		const tier = W.map(x => oppA !== 'all' ? +gamesA : Math.max(2, Math.round((x >= 50 ? 6 : x >= 12 ? 4 : 2) * +gamesA / 4)));
 		const G = tier, G2 = tier.map(g => g * 2);
 		const top16 = W.map((x, i) => [x, i]).sort((a, b) => b[0] - a[0]).slice(0, 16).map(x => x[1]);   // most-faced archetypes
@@ -107,7 +112,7 @@ if (!isMainThread) {
 		if (!core.valid(best.team)) { console.error('your team does not validate'); process.exit(1); }
 		const start = best.team;
 		best.wr = await wr(core.pack(best.team), opponents, G2, 1, false, W);
-		say(`# Evolving ${path.basename(file)} vs ${oppA === 'all' ? 'all' : 'the top'} ${opponents.length} real Reg M-D archetypes (weighted by how often they show up; ${G.reduce((a, b) => a + b, 0)} games per candidate)\nstart: ${(100 * best.wr).toFixed(1)}%  (locks: ${locks.map(l => `${l.species} ${l.slot} ${l.value || ''}`).join(', ') || 'none'}; spreads ${threats ? 'change only to calculated benchmarks' : keepSpreads ? 'kept as calculated' : 'mutable'}; ${smart ? 'search-pilot check each round' : 'rules bot only'})`);
+		say(`# Evolving ${path.basename(file)} [${FORMAT_MODE === 'ladder' ? 'CLOSED team sheets, Bo1 ladder — field from Showdown replays' : FORMAT_MODE === 'bo3' ? 'OPEN team sheets, best of 3 — Limitless field' : 'open team sheets, Bo1 — Limitless field'}] vs ${oppA === 'all' ? 'all' : 'the top'} ${opponents.length} real Reg M-D archetypes (weighted by how often they show up; ${G.reduce((a, b) => a + b, 0)} games per candidate)\nstart: ${(100 * best.wr).toFixed(1)}%  (locks: ${locks.map(l => `${l.species} ${l.slot} ${l.value || ''}`).join(', ') || 'none'}; spreads ${threats ? 'change only to calculated benchmarks' : keepSpreads ? 'kept as calculated' : 'mutable'}; ${smart ? 'search-pilot check each round' : 'rules bot only'})`);
 		// GA v3: significance-based acceptance, near-miss memory, and bigger jumps when stuck
 		let stale = 0; let nearMiss = [];      // patches: [{ i, base (JSON of the parent's mon), mon }] + change + d
 		const patchOf = (kid, parent) => kid.team.map((m, i) => JSON.stringify(m) !== JSON.stringify(parent[i]) ? { i, base: JSON.stringify(parent[i]), mon: m } : null).filter(Boolean);

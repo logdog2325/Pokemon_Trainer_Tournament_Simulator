@@ -153,12 +153,51 @@ function mutate(team, db, rng, locks = [], opts = {}) {
 }
 
 // ---- fitness: real Champions games, GameplanBot on both sides, sides swapped ---------------------
-function play(packedA, packedB, aIsP1, seed) {
+// Modes (EVO_MODE, set before workers start):
+//   'ots'    open team sheets, best of 1 (default, the original behaviour)
+//   'bo3'    open team sheets, BEST OF 3: a "game" is a whole series; the loser of each game re-picks its bring
+//   'ladder' closed team sheets, best of 1: both bots only know the moves a foe has REVEALED (rest guessed
+//            from ladder usage), and bring/leads are picked without seeing the opponent's sets
+const MODE = () => (typeof process !== 'undefined' && process.env && process.env.EVO_MODE) || 'ots';
+let _hidden = false;
+function ensureHiddenPrior() {
+	if (_hidden) return; _hidden = true;
+	let lt = null; try { lt = require('../human/ladder-teams.json'); } catch (e) { return; }
+	const cnt = {};
+	for (const t of lt.teams) for (const set of Teams.import(t.paste) || []) {
+		const sp = dex.species.get(set.species); const k = sp.baseSpecies || sp.name; const c = cnt[k] || (cnt[k] = {});
+		for (const m of set.moves) { const id = dex.moves.get(m).id; c[id] = (c[id] || 0) + t.seen; }
+	}
+	const table = {}; for (const [k, c] of Object.entries(cnt)) table[k] = Object.entries(c).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+	require('../gameplan-bot.js').setHiddenPrior(table);
+}
+function play1(packedA, packedB, aIsP1, seed, cfgA, cfgB) {
 	const b = newBattle(aIsP1 ? packedA : packedB, aIsP1 ? packedB : packedA, seed);
 	let guard = 0;
-	while (!b.ended && guard++ < 400) { const p = pending(b); if (!p.length) break; const picks = p.map(s => [s.id, policyChoice(b, s.id)]); for (const [id, c] of picks) submit(b, id, c); }
+	while (!b.ended && guard++ < 400) { const p = pending(b); if (!p.length) break; const picks = p.map(s => [s.id, policyChoice(b, s.id, (s.id === 'p1') === aIsP1 ? cfgA : cfgB)]); for (const [id, c] of picks) submit(b, id, c); }
 	if (!b.ended) return 0.5;
 	return (b.winner === b.sides[aIsP1 ? 0 : 1].name) ? 1 : 0;
+}
+function play(packedA, packedB, aIsP1, seed) {
+	const mode = MODE();
+	if (mode === 'ladder') { ensureHiddenPrior(); return play1(packedA, packedB, aIsP1, seed, { hidden: true }, { hidden: true }); }
+	if (mode === 'bo3') {
+		let wa = 0, wb = 0, lost = null;
+		for (let g = 0; g < 3 && wa < 2 && wb < 2; g++) {
+			const r = play1(packedA, packedB, g % 2 === 0 ? aIsP1 : !aIsP1, [seed[0] + 7919 * g, seed[1], seed[2], seed[3]], lost === 'A' ? { vary: true } : null, lost === 'B' ? { vary: true } : null);
+			if (r === 1) { wa++; lost = 'B'; } else if (r === 0) { wb++; lost = 'A'; } else lost = null;
+		}
+		return wa > wb ? 1 : wb > wa ? 0 : 0.5;
+	}
+	return play1(packedA, packedB, aIsP1, seed, null, null);
+}
+// the ladder field from replays (human/ladder-teams.json): one representative team per archetype
+// (most seen, complete sheets first), weighted by how often that archetype was seen on ladder
+function ladderField(minSeen = 3) {
+	const lt = require('../human/ladder-teams.json'); const by = {};
+	for (const t of lt.teams) { const a = by[t.archetype] || (by[t.archetype] = { name: t.archetype, seen: 0, best: null }); a.seen += t.seen;
+		if (!a.best || (t.complete && !a.best.complete) || (t.complete === a.best.complete && t.seen > a.best.seen)) a.best = t; }
+	return Object.values(by).filter(a => a.seen >= minSeen).sort((a, b) => b.seen - a.seen).map(a => ({ name: a.name, paste: a.best.paste, w: a.seen }));
 }
 // per-opponent, per-game results (1 / 0.5 / 0); same seeds for every team at the same seedBase -> paired
 function winRateGames(packed, opponents, games, seedBase = 1, search = false) {
@@ -227,4 +266,4 @@ function winRateSearch(packed, opponents, games, seedBase = 1, cfg) {
 }
 function mulberry(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-module.exports = { buildDB, standardSet, spreadFor, fromPaste, toPaste, pack, valid, coherent, repair, mutate, crossover, archetypeWeight, play, winRate, winRateVec, winRateGames, winRateSearch, mulberry, FORMAT };
+module.exports = { ladderField, MODE, buildDB, standardSet, spreadFor, fromPaste, toPaste, pack, valid, coherent, repair, mutate, crossover, archetypeWeight, play, winRate, winRateVec, winRateGames, winRateSearch, mulberry, FORMAT };
