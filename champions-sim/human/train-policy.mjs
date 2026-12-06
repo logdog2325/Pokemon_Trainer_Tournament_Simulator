@@ -50,9 +50,12 @@ function parse(log) {
 	const side = s => s.slice(0, 2);
 	const view = (k) => {
 		const sd = side(k), other = sd === 'p1' ? 'p2' : 'p1', ally = sd + (k[2] === 'a' ? 'b' : 'a');
+		const left = s => { const ms = Object.values(seen[s]); return ms.filter(m => m.hp > 0).length + Math.max(0, 4 - ms.length); };
 		return { species: slot[k], ally: slot[ally] || '', foes: [slot[other + 'a'] || '', slot[other + 'b'] || ''], hp: hp[k] ?? 100,
 			foeHp: [hp[other + 'a'] ?? 100, hp[other + 'b'] ?? 100], turn, tr, twMine: tw[sd], twFoe: tw[other], weather, terrain,
-			lastMove: last[k] || '', megaUsed: mega[sd] };
+			lastMove: last[k] || '', megaUsed: mega[sd],
+			foeLast: [last[other + 'a'] || '', last[other + 'b'] || ''], allyHp: slot[ally] ? (hp[ally] ?? 100) : 0, allyLast: last[ally] || '',
+			left: [left(sd), left(other)] };
 	};
 	for (const l of lines) {
 		const p = l.split('|'); const t = p[1];

@@ -7,7 +7,11 @@
  * gives click probabilities. Small (hash 2^16 x 16) and dependency-free, so it trains in Node and runs in the app.
  *
  * view = { species, ally, foes: [sp, sp], hp (0-100), foeHp: [..], turn, tr, twMine, twFoe, weather, terrain,
- *          lastMove, megaUsed }
+ *          lastMove, megaUsed, foeLast: [m, m], allyHp, allyLast, left: [mine, theirs] }
+ * Context features give the WHY, not just the what: is this mon threatened (foes with a super-effective STAB on
+ * it), how many foes outspeed it right now (Tailwind / Trick Room aware), is this move super-effective /
+ * resisted / immune on each foe, did that foe just Protect, partner HP and last move, Pokémon left per side —
+ * and their combinations (e.g. Protect when low + threatened + outsped).
  */
 const DIM = 16, HASH = 1 << 16;
 
@@ -16,8 +20,37 @@ const bucketHp = h => h > 75 ? 'hi' : h > 40 ? 'mid' : 'lo';
 const bucketTurn = t => t <= 1 ? 't1' : t <= 3 ? 't23' : 't4+';
 const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
+// ---- context: WHY a move is right here (threat, speed, effectiveness), from dex data -------------------
+let _dex = null;
+const dexOf = () => _dex || (_dex = require('../../pokemon-showdown/dist/sim').Dex.mod('championsregmd'));
+const _sp = {}; const spOf = n => _sp[n] || (_sp[n] = dexOf().species.get(n));
+// does `att` have a super-effective STAB vs `def`? (the classic "I'm threatened" read)
+function seStab(att, def) {
+	const A = spOf(att), D = spOf(def); if (!A.exists || !D.exists) return false;
+	return A.types.some(t => dexOf().getImmunity(t, D.types) && dexOf().getEffectiveness(t, D.types) > 0);
+}
+function effBucket(move, foe) {
+	const M = dexOf().moves.get(move), F = spOf(foe); if (!M.exists || !F.exists || !M.basePower) return 'na';
+	if (!dexOf().getImmunity(M.type, F.types)) return 'immune';
+	const e = dexOf().getEffectiveness(M.type, F.types); return e > 0 ? 'se' : e < 0 ? 'res' : 'neu';
+}
+// how many foes act before me this turn (base Speed, Tailwind doubles, Trick Room flips)
+function fasterFoes(v) {
+	const me = spOf(v.species); if (!me.exists) return 'u';
+	const mine = me.baseStats.spe * (v.twMine ? 2 : 1);
+	return String((v.foes || []).filter(f => { if (!f) return false; const F = spOf(f); if (!F.exists) return false;
+		const theirs = F.baseStats.spe * (v.twFoe ? 2 : 1); return v.tr ? theirs < mine : theirs > mine; }).length);
+}
+function context(v) {
+	const foes = (v.foes || []).filter(Boolean);
+	const thr = foes.filter(f => seStab(f, v.species)).length;             // foes with a super-effective STAB on me
+	return { thr: String(thr), spd: fasterFoes(v), hp: bucketHp(v.hp) };
+}
+
 function features(v, move) {
 	const m = norm(move), sp = norm(v.species);
+	const noCtx = typeof process !== 'undefined' && process.env && process.env.CTX === '0';   // A/B: old feature set
+	const c = noCtx ? null : context(v);
 	const f = [`m:${m}`, `s:${sp}|m:${m}`, `t:${bucketTurn(v.turn)}|m:${m}`, `hp:${bucketHp(v.hp)}|m:${m}`,
 		`tr:${v.tr ? 1 : 0}|m:${m}`, `tw:${v.twMine ? 1 : 0}${v.twFoe ? 1 : 0}|m:${m}`, `w:${norm(v.weather)}|m:${m}`,
 		`ter:${norm(v.terrain)}|m:${m}`, `last:${norm(v.lastMove) === m ? 'same' : norm(v.lastMove) ? 'diff' : 'none'}|m:${m}`,
@@ -26,7 +59,20 @@ function features(v, move) {
 	(v.foes || []).forEach((fo, i) => {
 		if (!fo) return; const fn = norm(fo);
 		f.push(`f:${fn}|m:${m}`, `s:${sp}|f:${fn}|m:${m}`, `fhp:${bucketHp((v.foeHp || [])[i] ?? 100)}|m:${m}`);
+		if (noCtx) return;
+		// this move vs this foe: super-effective / resisted / immune, and whether that foe just Protected
+		const eb = effBucket(move, fo); const fl = (v.foeLast || [])[i] || '';
+		const fprot = /protect|detect|shield|bunker|silktrap/.test(norm(fl)) ? 1 : 0;
+		f.push(`eff:${eb}|m:${m}`, `eff:${eb}|fhp:${bucketHp((v.foeHp || [])[i] ?? 100)}|m:${m}`, `fprot:${fprot}|m:${m}`, `fprot:${fprot}|eff:${eb}|m:${m}`);
 	});
+	if (noCtx) return f.map(hash);
+	// the "why": threatened? outsped? low? — and their combinations (Protect when low + threatened + slower, etc.)
+	f.push(`thr:${c.thr}|m:${m}`, `spd:${c.spd}|m:${m}`, `thr:${c.thr}|spd:${c.spd}|m:${m}`, `thr:${c.thr}|hp:${c.hp}|m:${m}`,
+		`thr:${c.thr}|spd:${c.spd}|hp:${c.hp}|m:${m}`, `s:${sp}|thr:${c.thr}|m:${m}`, `s:${sp}|spd:${c.spd}|m:${m}`,
+		`thr:${c.thr}|lastp:${/protect|detect|shield|bunker/.test(norm(v.lastMove)) ? 1 : 0}|m:${m}`);
+	if (v.allyHp != null) f.push(`ahp:${v.ally ? bucketHp(v.allyHp) : 'none'}|m:${m}`);
+	if (v.allyLast != null) { const al = norm(v.allyLast); f.push(`alast:${/fakeout/.test(al) ? 'fo' : /followme|ragepowder/.test(al) ? 'redir' : /protect|detect/.test(al) ? 'prot' : al ? 'x' : 'none'}|m:${m}`); }
+	if (v.left) f.push(`left:${v.left[0]}v${v.left[1]}|m:${m}`, `left:${v.left[0]}v${v.left[1]}|thr:${c.thr}|m:${m}`);
 	return f.map(hash);
 }
 
@@ -88,6 +134,9 @@ function viewFromBattle(battle, side, idx) {
 		foeHp: foes.map(f => f ? 100 * f.hp / f.maxhp : 0), turn: battle.turn, tr: !!battle.field.getPseudoWeather('trickroom'),
 		twMine: !!side.sideConditions.tailwind, twFoe: !!foeSide.sideConditions.tailwind, weather: battle.field.weather || '',
 		terrain: battle.field.terrain || '', lastMove: me.lastMove ? me.lastMove.name : '', megaUsed: !!side.megaEvolved || false,
+		foeLast: foes.map(f => f && f.lastMove ? f.lastMove.name : ''), allyHp: ally && !ally.fainted ? 100 * ally.hp / ally.maxhp : 0,
+		allyLast: ally && !ally.fainted && ally.lastMove ? ally.lastMove.name : '',
+		left: [side, foeSide].map(sd => sd.pokemon.slice(0, 4).filter(p => !p.fainted).length),
 	};
 }
 
