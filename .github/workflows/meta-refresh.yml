@@ -1,8 +1,14 @@
-name: Weekly meta refresh (Pikalytics usage)
+name: Weekly meta refresh (Limitless tournaments only)
 
-# Pulls the latest Champions Reg M-B (doubles) usage from Pikalytics, regenerates usage-data.js,
-# writes a "meta shifts" report diffing it against the previous week, and commits — but ONLY if the
-# scrape produced a sane dataset (the scraper's guard aborts otherwise, so a bad scrape never commits).
+# Every week, rebuilds ALL meta data from completed Limitless tournaments (current regulation, Reg M-D) —
+# no ladder/usage sites:
+#   1. results-data.js       real tournament usage / win rate / top-cut per species, Mega and Mega pairing
+#   2. top-teams-deduped.md  the best real team for every Mega and Mega pairing (Wilson-ranked)
+#   3. meta-teams.mjs        that library validated against the engine = the Battle Lab / Arena opponents
+#   4. usage-data.js         the app's set suggestions (moves / items / abilities / natures / teammates)
+#   5. engine.web.js         the in-app sim bundle, rebuilt so the app battles the new opponents
+# plus a meta-shifts report diffing this week's sets against last week's. Every scraper has a guard that
+# exits non-zero on a thin pull, so a bad week fails the job and NOTHING is committed.
 #
 # NOTE: GitHub only fires `schedule` triggers from the workflow file on the DEFAULT branch. For the weekly
 # run to fire, this file must exist on `main`. `workflow_dispatch` works from any branch via the Actions UI.
@@ -31,34 +37,43 @@ jobs:
         with:
           node-version: "20"
 
-      # If this step exits non-zero (the scraper's guard tripped), the job fails here and nothing is committed.
-      - name: Scrape latest usage → /tmp/new-usage.js
-        run: node champions-team-building/tools/refresh-usage.mjs /tmp/new-usage.js --debug
+      # The offline Champions engine (needed to validate the opponent teams and rebuild the app bundle).
+      - name: Build the Champions engine
+        run: bash champions-sim/setup-champions-engine.sh
 
-      # Pull real tournament results (usage / win rate / top-cut) from Limitless. Its own guard aborts
-      # (non-zero) on a thin scrape, so a bad pull fails the job and nothing is committed.
-      - name: Scrape Limitless tournament results → results-data.js
-        run: node champions-team-building/tools/refresh-limitless.mjs champions-team-building/app/results-data.js --debug
+      - name: Limitless tournament results → results-data.js
+        run: node champions-team-building/tools/refresh-limitless.mjs champions-team-building/app/results-data.js --cache-dir /tmp/standings --debug
 
-      - name: Build meta-shifts report (previous vs new)
+      - name: Limitless best team per Mega / pairing → top-teams-deduped.md
+        run: node champions-team-building/tools/refresh-top-teams.mjs champions-team-building/top-teams-deduped.md --cache-dir /tmp/standings --debug
+
+      - name: Validate opponent library → meta-teams.mjs
+        run: node champions-sim/gen-meta.mjs
+
+      - name: Tournament usage sets → usage-data.js (+ meta-shifts report)
         run: |
+          cp champions-team-building/app/usage-data.js /tmp/old-usage.js
+          node champions-team-building/tools/usage-from-limitless.mjs
           node champions-team-building/tools/meta-shifts.mjs \
-            champions-team-building/app/usage-data.js /tmp/new-usage.js \
+            /tmp/old-usage.js champions-team-building/app/usage-data.js \
             champions-team-building/meta-shifts.md | tee -a "$GITHUB_STEP_SUMMARY"
 
-      - name: Install new usage data + bump service-worker cache
+      - name: Rebuild the in-app sim + bump service-worker cache
         run: |
-          cp /tmp/new-usage.js champions-team-building/app/usage-data.js
+          bash champions-sim/web/build-web-engine.sh
           node -e "const f='champions-team-building/app/sw.js',fs=require('fs');let s=fs.readFileSync(f,'utf8');s=s.replace(/ctb-v(\d+)/,(m,n)=>'ctb-v'+(+n+1));fs.writeFileSync(f,s);"
 
       - name: Commit & push if anything changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add champions-team-building/app/usage-data.js champions-team-building/app/results-data.js champions-team-building/app/sw.js champions-team-building/meta-shifts.md
+          git add champions-team-building/app/results-data.js champions-team-building/app/usage-data.js \
+            champions-team-building/top-teams-deduped.md champions-sim/meta-teams.mjs \
+            champions-team-building/app/sim/engine.web.js champions-team-building/app/sw.js \
+            champions-team-building/meta-shifts.md
           if git diff --cached --quiet; then
-            echo "No usage changes this week — nothing to commit."
+            echo "No meta changes this week — nothing to commit."
             exit 0
           fi
-          git commit -m "Weekly meta refresh: update Pikalytics usage + Limitless results + meta-shifts report"
+          git commit -m "Weekly meta refresh: Limitless tournaments (results, team library, opponents, usage sets)"
           git push origin HEAD:${{ github.ref_name }}

@@ -1,70 +1,231 @@
 CHAMPIONS REG M-D — TOP TOURNAMENT TEAMS (deduplicated)
 ======================================================================
 
-Built from 13 completed Limitless M-D tournaments (669 teams), updated 2026-12-04.
+Built from 40 completed Limitless M-D tournaments (2011 teams), updated 2026-12-06.
 Each unique team is listed once, tagged with every Mega and pairing it is the most effective team for.
 "Most effective" = highest win rate against the most opponents (Wilson lower-bound on W/L, so a strong record over many games beats a tiny undefeated run).
-118 unique teams cover 58 of 58 Megas + all 78 pairings. Sorted by how many they top.
+108 unique teams cover 73 of 73 Megas + all 53 pairings. Sorted by how many they top.
 NOTE: Limitless doesn't publish EV/point spreads — pastes have exact moves/item/ability/nature only.
 
 ######################################################################
-TEAM 1 — magic_rana · #1 at Alpensee Tour (Reg M-D) #86 (116 teams) · 10-2
+TEAM 1 — sammyyyyy · #1 at ⛩️Chadweezy95 VGC | Battle of Mega Heatran TM43!⛩️ (23 teams) · 9-1
 ######################################################################
-Best team for Megas: Raichu-Y, Floette
-Best team for Pairings: Floette + Raichu-Y
+Best team for Megas: Heatran
+Best team for Pairings: Heatran + Staraptor, Floette + Staraptor, Floette + Heatran
 
-Regirock @ Grassy Seed
-Ability: Clear Body
-Impish Nature
-- Rock Slide
-- Body Press
+Whimsicott @ Focus Sash
+Ability: Prankster
+Timid Nature
 - Protect
-- Iron Defense
+- Moonblast
+- Tailwind
+- Encore
+
+Heatran @ Heatranite
+Ability: Flash Fire
+Modest Nature
+- Protect
+- Flash Cannon
+- Heat Wave
+- Earth Power
+
+Indeedee ♀ @ Psychic Seed
+Ability: Psychic Surge
+Relaxed Nature
+- Follow Me
+- Helping Hand
+- Trick Room
+- Terrain Pulse
 
 Rillaboom @ Assault Vest
 Ability: Grassy Surge
 Adamant Nature
 - Fake Out
-- U-turn
 - Grassy Glide
 - Wood Hammer
+- High Horsepower
 
 Floette @ Floettite
 Ability: Flower Veil
 Modest Nature
+- Protect
+- Dazzling Gleam
 - Moonblast
-- Draining Kiss
 - Calm Mind
-- Protect
 
-Incineroar @ Sitrus Berry
+Staraptor @ Staraptite
 Ability: Intimidate
-Careful Nature
-- Fake Out
-- Flare Blitz
-- Parting Shot
-- Throat Chop
-
-Basculegion-Male @ Focus Sash
-Ability: Adaptability
-Adamant Nature
-- Last Respects
-- Liquidation
-- Aqua Jet
+Timid Nature
 - Protect
+- Brave Bird
+- Roost
+- Close Combat
+
+######################################################################
+TEAM 2 — shishio_ax · #3 at 🏰Fort Tournaments🏰REGULATION M-D $20+ SHINY (62 teams) · 10-1
+######################################################################
+Best team for Megas: Raichu-Y, Salamence
+Best team for Pairings: Raichu-Y + Salamence
 
 Raichu @ Raichunite Y
 Ability: Lightning Rod
 Timid Nature
 - Zap Cannon
-- Fake Out
 - Focus Blast
+- Fake Out
+- Protect
+
+Salamence @ Salamencite
+Ability: Intimidate
+Timid Nature
+- Hyper Voice
+- Draco Meteor
+- Tailwind
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Wood Hammer
+- Grassy Glide
+- Fake Out
+- High Horsepower
+
+Heatran @ Life Orb
+Ability: Flash Fire
+Modest Nature
+- Heat Wave
+- Flash Cannon
+- Earth Power
+- Protect
+
+Sneasler @ Grassy Seed
+Ability: Unburden
+Adamant Nature
+- Dire Claw
+- Close Combat
+- Rock Slide
+- Protect
+
+Basculegion-Male @ Choice Scarf
+Ability: Adaptability
+Jolly Nature
+- Wave Crash
+- Last Respects
+- Aqua Jet
+- Flip Turn
+
+######################################################################
+TEAM 3 — averagememer57 · #1 at Metal's Meteor Mash-Up #10 (REG M-D) (34 teams) · 8-0
+######################################################################
+Best team for Megas: Staraptor, Gardevoir
+
+Regidrago @ Life Orb
+Ability: Dragon's Maw
+Timid Nature
+- Dragon Energy
+- Draco Meteor
+- Earth Power
+- Protect
+
+Whimsicott @ Focus Sash
+Ability: Prankster
+Timid Nature
+- Moonblast
+- Tailwind
+- Encore
+- Charm
+
+Staraptor @ Staraptite
+Ability: Intimidate
+Jolly Nature
+- Close Combat
+- Brave Bird
+- Roost
+- Protect
+
+Indeedee ♀ @ Rocky Helmet
+Ability: Psychic Surge
+Bold Nature
+- Follow Me
+- Helping Hand
+- Trick Room
+- Psychic
+
+Gardevoir @ Gardevoirite
+Ability: Synchronize
+Modest Nature
+- Hyper Voice
+- Expanding Force
+- Thunderbolt
+- Protect
+
+Heatran @ Assault Vest
+Ability: Flash Fire
+Modest Nature
+- Heat Wave
+- Flash Cannon
+- Earth Power
+- Power Gem
+
+######################################################################
+TEAM 4 — rusticolus · #2 at VGC Indigo League #9 (Prize: Shiny Heatran) (60 teams) · 9-1
+######################################################################
+Best team for Megas: Tyranitar
+Best team for Pairings: Salamence + Tyranitar
+
+Tyranitar @ Tyranitarite
+Ability: Sand Stream
+Jolly Nature
+- Rock Slide
+- Knock Off
+- Dragon Dance
+- Protect
+
+Excadrill @ Focus Sash
+Ability: Sand Rush
+Jolly Nature
+- High Horsepower
+- Iron Head
+- Rock Slide
+- Protect
+
+Milotic @ Sitrus Berry
+Ability: Competitive
+Calm Nature
+- Scald
+- Ice Beam
+- Haze
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Wood Hammer
+- Grassy Glide
+- Fake Out
+- High Horsepower
+
+Heatran @ Shuca Berry
+Ability: Flash Fire
+Modest Nature
+- Heat Wave
+- Earth Power
+- Flash Cannon
+- Protect
+
+Salamence @ Salamencite
+Ability: Intimidate
+Timid Nature
+- Hyper Voice
+- Draco Meteor
+- Tailwind
 - Protect
 
 ######################################################################
-TEAM 2 — ziriux · #2 at VGC: 1er Torneo Express Reg M-D (23 teams) · 7-1
+TEAM 5 — ziriux · #2 at VGC: 1er Torneo Express Reg M-D (23 teams) · 7-1
 ######################################################################
-Best team for Megas: Salamence
+Best team for Megas: Froslass
 Best team for Pairings: Froslass + Salamence
 
 Froslass @ Froslassite
@@ -116,868 +277,10 @@ Adamant Nature
 - Flip Turn
 
 ######################################################################
-TEAM 3 — westyliam · #1 at 𝗡𝗲𝗺𝗲 𝗪𝗲𝗲𝗸𝗹𝘆 𝗠-𝐃 𝗧𝗼𝘂𝗿 🏆 #𝟕𝟖 (41 teams) · 7-1
-######################################################################
-Best team for Megas: Garchomp
-Best team for Pairings: Floette + Garchomp
-
-Incineroar @ Sitrus Berry
-Ability: Intimidate
-Careful Nature
-- Fake Out
-- Flare Blitz
-- Snarl
-- Parting Shot
-
-Kingambit @ Life Orb
-Ability: Defiant
-Adamant Nature
-- Kowtow Cleave
-- Sucker Punch
-- Swords Dance
-- Protect
-
-Sneasler @ Focus Sash
-Ability: Poison Touch
-Jolly Nature
-- Fake Out
-- Dire Claw
-- Close Combat
-- Coaching
-
-Floette @ Floettite
-Ability: Flower Veil
-Modest Nature
-- Draining Kiss
-- Moonblast
-- Protect
-- Calm Mind
-
-Garchomp @ Garchompite
-Ability: Rough Skin
-Adamant Nature
-- Scale Shot
-- Stomping Tantrum
-- Rock Slide
-- Protect
-
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Adamant Nature
-- Wood Hammer
-- Grassy Glide
-- High Horsepower
-- Fake Out
-
-######################################################################
-TEAM 4 — ash · #3 at 🍋Sitrus-Series🍋|Champions-MD|#85 (150 teams) · 9-2
-######################################################################
-Best team for Megas: Heatran, Staraptor
-
-Staraptor @ Staraptite
-Ability: Intimidate
-Jolly Nature
-- Close Combat
-- Brave Bird
-- Tailwind
-- Protect
-
-Heatran @ Heatranite
-Ability: Flash Fire
-Modest Nature
-- Flash Cannon
-- Earth Power
-- Heat Wave
-- Protect
-
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Adamant Nature
-- Fake Out
-- Wood Hammer
-- U-turn
-- Grassy Glide
-
-Primarina @ Life Orb
-Ability: Liquid Voice
-Modest Nature
-- Protect
-- Hyper Voice
-- Moonblast
-- Aqua Jet
-
-Regidrago @ Dragon Fang
-Ability: Dragon's Maw
-Modest Nature
-- Protect
-- Earth Power
-- Dragon Energy
-- Draco Meteor
-
-Farigiraf @ Sitrus Berry
-Ability: Armor Tail
-Calm Nature
-- Psychic
-- Protect
-- Trick Room
-- Helping Hand
-
-######################################################################
-TEAM 5 — peppe · #2 at Tenki's Cart Weekly #129 - Reg M-D (66 teams) · 8-2
-######################################################################
-Best team for Megas: Camerupt
-Best team for Pairings: Camerupt + Raichu-Y
-
-Farigiraf @ Sitrus Berry
-Ability: Armor Tail
-Bold Nature
-- Psychic
-- Helping Hand
-- Trick Room
-- Protect
-
-Zangoose @ Toxic Orb
-Ability: Toxic Boost
-Adamant Nature
-- Fake Out
-- Facade
-- Knock Off
-- Protect
-
-Camerupt @ Cameruptite
-Ability: Magma Armor
-Modest Nature
-- Heat Wave
-- Earth Power
-- Ancient Power
-- Protect
-
-Sylveon @ Fairy Feather
-Ability: Pixilate
-Modest Nature
-- Hyper Voice
-- Moonblast
-- Quick Attack
-- Protect
-
-Raichu @ Raichunite Y
-Ability: Lightning Rod
-Timid Nature
-- Fake Out
-- Zap Cannon
-- Focus Blast
-- Protect
-
-Kingambit @ Life Orb
-Ability: Defiant
-Adamant Nature
-- Kowtow Cleave
-- Sucker Punch
-- Iron Head
-- Protect
-
-######################################################################
-TEAM 6 — darthglacies · #5 at Alpensee Tour (Reg M-D) #86 (116 teams) · 8-2
-######################################################################
-Best team for Megas: Tatsugiri, Metagross
-
-Pelipper @ Choice Scarf
-Ability: Drizzle
-Timid Nature
-- Weather Ball
-- Hurricane
-- Surf
-- Icy Wind
-
-Tatsugiri @ Tatsugirinite
-Ability:  Storm Drain
-Timid Nature
-- Muddy Water
-- Draco Meteor
-- Dragon Pulse
-- Protect
-
-Whimsicott @ Focus Sash
-Ability: Prankster
-Timid Nature
-- Moonblast
-- Encore
-- Tailwind
-- Protect
-
-Basculegion-Male @ Choice Band
-Ability: Swift Swim
-Adamant Nature
-- Wave Crash
-- Last Respects
-- Flip Turn
-- Aqua Jet
-
-Garchomp @ Life Orb
-Ability: Rough Skin
-Jolly Nature
-- Stomping Tantrum
-- Rock Slide
-- Dragon Claw
-- Protect
-
-Metagross @ Metagrossite
-Ability: Clear Body
-Adamant Nature
-- Iron Head
-- Psychic Fangs
-- Ice Punch
-- Protect
-
-######################################################################
-TEAM 7 — frogo · #1 at Tenki's Cart Weekly #129 - Reg M-D (66 teams) · 8-2
-######################################################################
-Best team for Megas: Garchomp-Z
-Best team for Pairings: Froslass + Garchomp-Z
-
-Froslass @ Froslassite
-Ability: Cursed Body
-Timid Nature
-- Blizzard
-- Shadow Ball
-- Aurora Veil
-- Protect
-
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Adamant Nature
-- Wood Hammer
-- Grassy Glide
-- High Horsepower
-- Fake Out
-
-Heatran @ Life Orb
-Ability: Flash Fire
-Modest Nature
-- Heat Wave
-- Flash Cannon
-- Earth Power
-- Protect
-
-Sneasler @ White Herb
-Ability: Unburden
-Jolly Nature
-- Dire Claw
-- Close Combat
-- Fake Out
-- Protect
-
-Garchomp @ Garchompite Z
-Ability: Rough Skin
-Modest Nature
-- Draco Meteor
-- Power Gem
-- Earth Power
-- Protect
-
-Toxapex @ Leftovers
-Ability: Regenerator
-Relaxed Nature
-- Infestation
-- Toxic
-- Wide Guard
-- Baneful Bunker
-
-######################################################################
-TEAM 8 — sleepysilvervgc · #2 at London Corviknights VGC Weekly Tour 24! (Reg M-D) (38 teams) · 6-1
-######################################################################
-Best team for Megas: Raichu-X, Blastoise
-
-Blastoise @ Blastoisinite
-Ability: Rain Dish
-Quiet Nature
-- Water Spout
-- Aura Sphere
-- Dark Pulse
-- Fake Out
-
-Farigiraf @ Sitrus Berry
-Ability: Armor Tail
-Sassy Nature
-- Psychic
-- Helping Hand
-- Rain Dance
-- Trick Room
-
-Kingambit @ Chople Berry
-Ability: Defiant
-Brave Nature
-- Kowtow Cleave
-- Sucker Punch
-- Iron Head
-- Swords Dance
-
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Adamant Nature
-- Wood Hammer
-- Grassy Glide
-- U-turn
-- Fake Out
-
-Raichu @ Raichunite X
-Ability: Lightning Rod
-Jolly Nature
-- Volt Tackle
-- Volt Switch
-- Fake Out
-- Feint
-
-Dragonite @ Choice Band
-Ability: Inner Focus
-Adamant Nature
-- Dragon Claw
-- Extreme Speed
-- Aerial Ace
-- Stomping Tantrum
-
-######################################################################
-TEAM 9 — juliiihd · #3 at 𝗡𝗲𝗺𝗲 𝗪𝗲𝗲𝗸𝗹𝘆 𝗠-𝐃 𝗧𝗼𝘂𝗿 🏆 #𝟕𝟖 (41 teams) · 6-1
-######################################################################
-Best team for Megas: Dragonite
-Best team for Pairings: Dragonite + Raichu-Y
-
-Raichu @ Raichunite Y
-Ability: Lightning Rod
-Timid Nature
-- Protect
-- Zap Cannon
-- Focus Blast
-- Fake Out
-
-Dragonite @ Dragoninite
-Ability: Inner Focus
-Modest Nature
-- Protect
-- Dragon Pulse
-- Flamethrower
-- Tailwind
-
-Heatran @ Shuca Berry
-Ability: Flash Fire
-Modest Nature
-- Protect
-- Flash Cannon
-- Heat Wave
-- Earth Power
-
-Flamigo @ Focus Sash
-Ability: Scrappy
-Jolly Nature
-- Detect
-- Close Combat
-- Dual Wingbeat
-- Wide Guard
-
-Sylveon @ Fairy Feather
-Ability: Pixilate
-Modest Nature
-- Detect
-- Hyper Voice
-- Quick Attack
-- Hyper Beam
-
-Basculegion-Male @ Life Orb
-Ability: Adaptability
-Adamant Nature
-- Protect
-- Wave Crash
-- Last Respects
-- Aqua Jet
-
-######################################################################
-TEAM 10 — testing444 · #5 at Mons at Noon - #1 - $10 Prize! (51 teams) · 6-1
-######################################################################
-Best team for Megas: Swampert
-Best team for Pairings: Charizard-Y + Swampert
-
-Pelipper @ Sitrus Berry
-Ability: Drizzle
-Modest Nature
-- Weather Ball
-- Hurricane
-- Tailwind
-- Wide Guard
-
-Venusaur @ Focus Sash
-Ability: Chlorophyll
-Modest Nature
-- Sludge Bomb
-- Earth Power
-- Sleep Powder
-- Protect
-
-Archaludon @ Assault Vest
-Ability: Stamina
-Bold Nature
-- Draco Meteor
-- Electro Shot
-- Snarl
-- Flash Cannon
-
-Charizard @ Charizardite Y
-Ability: Blaze
-Modest Nature
-- Heat Wave
-- Weather Ball
-- Solar Beam
-- Protect
-
-Swampert @ Swampertite
-Ability: Torrent
-Adamant Nature
-- Wave Crash
-- High Horsepower
-- Ice Punch
-- Protect
-
-Grimmsnarl @ Light Clay
-Ability: Prankster
-Sassy Nature
-- Spirit Break
-- Parting Shot
-- Reflect
-- Light Screen
-
-######################################################################
-TEAM 11 — jaywarwick · #2 at Chilled Beans - M-D VGC Testfire 4x Heatran Prizes (20 teams) · 4-1
-######################################################################
-Best team for Megas: Delphox
-Best team for Pairings: Delphox + Staraptor
-
-Delphox @ Delphoxite
-Ability: Blaze
-Timid Nature
-- Heat Wave
-- Psyshock
-- Nasty Plot
-- Protect
-
-Staraptor @ Staraptite
-Ability: Intimidate
-Jolly Nature
-- Brave Bird
-- Close Combat
-- Roost
-- Protect
-
-Regidrago @ Dragon Fang
-Ability: Dragon's Maw
-Timid Nature
-- Dragon Energy
-- Draco Meteor
-- Earth Power
-- Protect
-
-Gholdengo @ Life Orb
-Ability: Good as Gold
-Timid Nature
-- Make It Rain
-- Shadow Ball
-- Nasty Plot
-- Protect
-
-Whimsicott @ Focus Sash
-Ability: Prankster
-Timid Nature
-- Moonblast
-- Tailwind
-- Light Screen
-- Fake Tears
-
-Farigiraf @ Sitrus Berry
-Ability: Armor Tail
-Bold Nature
-- Psychic
-- Thunderbolt
-- Helping Hand
-- Trick Room
-
-######################################################################
-TEAM 12 — flaneurx · #3 at Off Meta Fight Club #13 (No restrictions) M-D (59 teams) · 5-2
-######################################################################
-Best team for Megas: Tyranitar
-Best team for Pairings: Salamence + Tyranitar
-
-Heatran @ Leftovers
-Ability: Flash Fire
-Calm Nature
-- Earth Power
-- Heat Wave
-- Protect
-- Flash Cannon
-
-Tyranitar @ Tyranitarite
-Ability: Sand Stream
-Adamant Nature
-- Knock Off
-- Rock Slide
-- Protect
-- Low Kick
-
-Sinistcha @ Rocky Helmet
-Ability: Hospitality
-Bold Nature
-- Matcha Gotcha
-- Trick Room
-- Rage Powder
-- Protect
-
-Excadrill @ Focus Sash
-Ability: Sand Rush
-Adamant Nature
-- High Horsepower
-- Rock Slide
-- Protect
-- Iron Head
-
-Salamence @ Salamencite
-Ability: Intimidate
-Timid Nature
-- Tailwind
-- Draco Meteor
-- Hyper Voice
-- Protect
-
-Primarina @ Mystic Water
-Ability: Liquid Voice
-Modest Nature
-- Moonblast
-- Hyper Voice
-- Protect
-- Calm Mind
-
-######################################################################
-TEAM 13 — pscl · #14 at Alpensee Tour (Reg M-D) #86 (116 teams) · 6-3
-######################################################################
-Best team for Megas: Golisopod
-Best team for Pairings: Golisopod + Raichu-Y
-
-Pelipper @ Damp Rock
-Ability: Drizzle
-Bold Nature
-- Weather Ball
-- Hurricane
-- Wide Guard
-- Tailwind
-
-Golisopod @ Golisopite
-Ability: Emergency Exit
-Adamant Nature
-- Leech Life
-- Iron Head
-- Sucker Punch
-- Protect
-
-Basculegion-Female @ Focus Sash
-Ability: Swift Swim
-Timid Nature
-- Shadow Ball
-- Muddy Water
-- Ice Beam
-- Protect
-
-Archaludon @ Assault Vest
-Ability: Stamina
-Calm Nature
-- Dragon Pulse
-- Electro Shot
-- Snarl
-- Aura Sphere
-
-Rillaboom @ Life Orb
-Ability: Grassy Surge
-Adamant Nature
-- Fake Out
-- Grassy Glide
-- Wood Hammer
-- U-turn
-
-Raichu @ Raichunite Y
-Ability: Lightning Rod
-Timid Nature
-- Fake Out
-- Zap Cannon
-- Focus Blast
-- Protect
-
-######################################################################
-TEAM 14 — nickmint · #11 at Mons at Noon - #1 - $10 Prize! (51 teams) · 4-2
-######################################################################
-Best team for Megas: Scovillain
-Best team for Pairings: Froslass + Scovillain
-
-Scovillain @ Scovillainite
-Ability: Moody
-Calm Nature
-- Overheat
-- Giga Drain
-- Rage Powder
-- Protect
-
-Froslass @ Froslassite
-Ability: Cursed Body
-Modest Nature
-- Blizzard
-- Shadow Ball
-- Aurora Veil
-- Protect
-
-Regieleki @ Focus Sash
-Ability: Transistor
-Modest Nature
-- Thunderbolt
-- Electroweb
-- Volt Switch
-- Protect
-
-Heatran @ Life Orb
-Ability: Flash Fire
-Modest Nature
-- Heat Wave
-- Flash Cannon
-- Earth Power
-- Protect
-
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Adamant Nature
-- Wood Hammer
-- Grassy Glide
-- High Horsepower
-- Fake Out
-
-Sneasler @ White Herb
-Ability: Unburden
-Adamant Nature
-- Fake Out
-- Close Combat
-- Dire Claw
-- Protect
-
-######################################################################
-TEAM 15 — xbro1441 · #16 at Tenki's Cart Weekly #129 - Reg M-D (66 teams) · 3-2
-######################################################################
-Best team for Megas: Pyroar
-Best team for Pairings: Gardevoir + Pyroar
-
-Regidrago @ Dragon Fang
-Ability: Dragon's Maw
-Modest Nature
-- Dragon Energy
-- Draco Meteor
-- Earth Power
-- Protect
-
-Whimsicott @ Focus Sash
-Ability: Prankster
-Timid Nature
-- Tailwind
-- Sunny Day
-- Moonblast
-- Protect
-
-Pyroar @ Pyroarite
-Ability: Unnerve
-Timid Nature
-- Fire Blast
-- Heat Wave
-- Scorching Sands
-- Protect
-
-Gardevoir @ Gardevoirite
-Ability: Synchronize
-Timid Nature
-- Hyper Voice
-- Expanding Force
-- Thunderbolt
-- Protect
-
-Indeedee ♀ @ Rocky Helmet
-Ability: Psychic Surge
-Bold Nature
-- Psychic
-- Follow Me
-- Helping Hand
-- Protect
-
-Basculegion-Male @ Mystic Water
-Ability: Adaptability
-Adamant Nature
-- Wave Crash
-- Last Respects
-- Aqua Jet
-- Protect
-
-######################################################################
-TEAM 16 — sammyc · #19 at Off Meta Fight Club #13 (No restrictions) M-D (59 teams) · 2-2
-######################################################################
-Best team for Megas: Drampa
-Best team for Pairings: Drampa + Golisopod
-
-Drampa @ Drampanite
-Ability: Cloud Nine
-Quiet Nature
-- Protect
-- Flamethrower
-- Dragon Pulse
-- Earth Power
-
-Registeel @ Psychic Seed
-Ability: Clear Body
-Impish Nature
-- Heavy Slam
-- Body Press
-- Iron Defense
-- Protect
-
-Squawkabilly @ Flame Orb
-Ability: Guts
-Jolly Nature
-- Brave Bird
-- Protect
-- Facade
-- Quick Attack
-
-Incineroar @ Sitrus Berry
-Ability: Intimidate
-Careful Nature
-- Parting Shot
-- Fake Out
-- Darkest Lariat
-- Flare Blitz
-
-Golisopod @ Golisopite
-Ability: Emergency Exit
-Brave Nature
-- Leech Life
-- Iron Head
-- Protect
-- Liquidation
-
-Indeedee ♀ @ Colbur Berry
-Ability: Psychic Surge
-Modest Nature
-- Terrain Pulse
-- Follow Me
-- Trick Room
-- Protect
-
-######################################################################
-TEAM 17 — nehek · #64 at 🍋Sitrus-Series🍋|Champions-MD|#85 (150 teams) · 2-3
-######################################################################
-Best team for Megas: Victreebel, Pidgeot
-
-Victreebel @ Victreebelite
-Ability: Chlorophyll
-Rash Nature
-- Giga Drain
-- Sucker Punch
-- Sludge Bomb
-- Strength Sap
-
-Machamp @ Sitrus Berry
-Ability: Guts
-Impish Nature
-- Storm Throw
-- Knock Off
-- Wide Guard
-- Bullet Punch
-
-Mr. Mime @ Focus Sash
-Ability: Soundproof
-Timid Nature
-- Fake Out
-- Dazzling Gleam
-- Taunt
-- Mystical Fire
-
-Pidgeot @ Pidgeotite
-Ability: Keen Eye
-Timid Nature
-- Heat Wave
-- Hurricane
-- Tailwind
-- Protect
-
-Krookodile @ Choice Scarf
-Ability: Intimidate
-Jolly Nature
-- Bulldoze
-- High Horsepower
-- Knock Off
-- Rock Slide
-
-Metagross @ Weakness Policy
-Ability: Clear Body
-Jolly Nature
-- Psychic Fangs
-- Meteor Mash
-- Ice Punch
-- Protect
-
-######################################################################
-TEAM 18 — yamhvgc · #1 at 🍋Sitrus-Series🍋|Champions-MD|#85 (150 teams) · 10-2
-######################################################################
-Best team for Megas: Froslass
-
-Regieleki @ Life Orb
-Ability: Transistor
-Modest Nature
-- Electroweb
-- Volt Switch
-- Thunderbolt
-- Protect
-
-Froslass @ Froslassite
-Ability: Snow Warning
-Timid Nature
-- Blizzard
-- Shadow Ball
-- Protect
-- Aurora Veil
-
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Adamant Nature
-- Fake Out
-- Grassy Glide
-- High Horsepower
-- Wood Hammer
-
-Sneasler @ Grassy Seed
-Ability: Unburden
-Adamant Nature
-- Rock Tomb
-- Fake Out
-- Close Combat
-- Dire Claw
-
-Heatran @ Leftovers
-Ability: Flash Fire
-Modest Nature
-- Magma Storm
-- Earth Power
-- Substitute
-- Protect
-
-Garchomp @ Choice Scarf
-Ability: Rough Skin
-Adamant Nature
-- Poison Jab
-- Stomping Tantrum
-- Dragon Claw
-- Rock Slide
-
-######################################################################
-TEAM 19 — cueshissj · #1 at Chilled Beans - M-D VGC Testfire 4x Heatran Prizes (20 teams) · 5-0
+TEAM 6 — cueshissj · #1 at Chilled Beans - M-D VGC Testfire 4x Heatran Prizes (20 teams) · 5-0
 ######################################################################
 Best team for Megas: Latias
+Best team for Pairings: Floette + Latias
 
 Latias @ Latiasite
 Ability: Levitate
@@ -1028,7 +331,491 @@ Jolly Nature
 - Protect
 
 ######################################################################
-TEAM 20 — dialghite · #6 at Alpensee Tour (Reg M-D) #86 (116 teams) · 8-2
+TEAM 7 — minamidid · #2 at 제5회 너클시티 챌린저스 [Hammerlocke Challengers] (21 teams) · 5-3
+######################################################################
+Best team for Megas: Swampert
+Best team for Pairings: Charizard-Y + Swampert
+
+Pelipper @ Sitrus Berry
+Ability: Drizzle
+Modest Nature
+- Weather Ball
+- Hurricane
+- Tailwind
+- Wide Guard
+
+Venusaur @ Focus Sash
+Ability: Chlorophyll
+Modest Nature
+- Sludge Bomb
+- Earth Power
+- Sleep Powder
+- Protect
+
+Archaludon @ Assault Vest
+Ability: Stamina
+Bold Nature
+- Draco Meteor
+- Electro Shot
+- Aura Sphere
+- Flash Cannon
+
+Charizard @ Charizardite Y
+Ability: Blaze
+Modest Nature
+- Heat Wave
+- Weather Ball
+- Solar Beam
+- Protect
+
+Swampert @ Swampertite
+Ability: Torrent
+Adamant Nature
+- Wave Crash
+- High Horsepower
+- Ice Punch
+- Protect
+
+Grimmsnarl @ Light Clay
+Ability: Prankster
+Sassy Nature
+- Spirit Break
+- Parting Shot
+- Reflect
+- Light Screen
+
+######################################################################
+TEAM 8 — everett98 · #2 at Sunday Showdown #8 (60 teams) · 6-1
+######################################################################
+Best team for Megas: Delphox
+Best team for Pairings: Delphox + Staraptor
+
+Delphox @ Delphoxite
+Ability: Blaze
+Timid Nature
+- Heat Wave
+- Psychic
+- Nasty Plot
+- Protect
+
+Staraptor @ Staraptite
+Ability: Intimidate
+Jolly Nature
+- Brave Bird
+- Close Combat
+- Roost
+- Protect
+
+Regidrago @ Dragon Fang
+Ability: Dragon's Maw
+Timid Nature
+- Dragon Energy
+- Draco Meteor
+- Earth Power
+- Protect
+
+Gholdengo @ Life Orb
+Ability: Good as Gold
+Timid Nature
+- Make It Rain
+- Shadow Ball
+- Nasty Plot
+- Protect
+
+Whimsicott @ Focus Sash
+Ability: Prankster
+Timid Nature
+- Moonblast
+- Tailwind
+- Light Screen
+- Fake Tears
+
+Farigiraf @ Sitrus Berry
+Ability: Armor Tail
+Relaxed Nature
+- Expanding Force
+- Helping Hand
+- Imprison
+- Trick Room
+
+######################################################################
+TEAM 9 — westyliam · #1 at 𝗡𝗲𝗺𝗲 𝗪𝗲𝗲𝗸𝗹𝘆 𝗠-𝐃 𝗧𝗼𝘂𝗿 🏆 #𝟕𝟖 (41 teams) · 7-1
+######################################################################
+Best team for Megas: Garchomp
+Best team for Pairings: Floette + Garchomp
+
+Floette @ Floettite
+Ability: Flower Veil
+Modest Nature
+- Calm Mind
+- Dazzling Gleam
+- Draining Kiss
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Fake Out
+- Grassy Glide
+- Wood Hammer
+- High Horsepower
+
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+Careful Nature
+- Fake Out
+- Parting Shot
+- Flare Blitz
+- Helping Hand
+
+Garchomp @ Garchompite
+Ability: Rough Skin
+Adamant Nature
+- Stomping Tantrum
+- Scale Shot
+- Rock Slide
+- Protect
+
+Sneasler @ Focus Sash
+Ability: Unburden
+Jolly Nature
+- Fake Out
+- Poison Jab
+- Close Combat
+- Coaching
+
+Kingambit @ Life Orb
+Ability: Defiant
+Adamant Nature
+- Swords Dance
+- Sucker Punch
+- Kowtow Cleave
+- Protect
+
+######################################################################
+TEAM 10 — xbro1441 · #5 at [MD Shiny Tatsu to 1st] The Grim Challenge #14 (45 teams) · 7-1
+######################################################################
+Best team for Megas: Metagross, Gengar
+
+Gengar @ Gengarite
+Ability: Cursed Body
+Calm Nature
+- Shadow Ball
+- Disable
+- Perish Song
+- Protect
+
+Maushold @ Chople Berry
+Ability: Friend Guard
+Careful Nature
+- Follow Me
+- Encore
+- Helping Hand
+- Protect
+
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+Sassy Nature
+- Fake Out
+- Flare Blitz
+- Parting Shot
+- Protect
+
+Swampert @ Leftovers
+Ability: Damp
+Sassy Nature
+- Flip Turn
+- High Horsepower
+- Yawn
+- Protect
+
+Rillaboom @ Occa Berry
+Ability: Grassy Surge
+Sassy Nature
+- Fake Out
+- Grassy Glide
+- U-turn
+- Protect
+
+Metagross @ Metagrossite
+Ability: Clear Body
+Jolly Nature
+- Iron Head
+- Stomping Tantrum
+- Psychic Fangs
+- Protect
+
+######################################################################
+TEAM 11 — fatherof7 · #1 at REG. M-D|👑CROWN FIGHT Bo3 TOUR #93👑 (77 teams) · 8-1
+######################################################################
+Best team for Megas: Golisopod
+Best team for Pairings: Golisopod + Raichu-Y
+
+Sneasler @ Focus Sash
+Ability: Poison Touch
+Jolly Nature
+- Fake Out
+- Close Combat
+- Dire Claw
+- Coaching
+
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+Timid Nature
+- Fake Out
+- Protect
+- Zap Cannon
+- Focus Blast
+
+Golisopod @ Golisopite
+Ability: Emergency Exit
+Adamant Nature
+- Protect
+- Drill Run
+- Leech Life
+- Iron Head
+
+Arcanine @ Mirror Herb
+Ability: Intimidate
+Adamant Nature
+- Protect
+- Extreme Speed
+- Will-O-Wisp
+- Flare Blitz
+
+Farigiraf @ Sitrus Berry
+Ability: Armor Tail
+Calm Nature
+- Protect
+- Psychic
+- Thunderbolt
+- Trick Room
+
+Primarina @ Leftovers
+Ability: Liquid Voice
+Modest Nature
+- Protect
+- Calm Mind
+- Hyper Voice
+- Moonblast
+
+######################################################################
+TEAM 12 — gotou · #9 at RookideeVGC Qualifier| Prize Shiny Tyranitar (33 teams) · 4-3
+######################################################################
+Best team for Megas: Glimmora
+Best team for Pairings: Floette + Glimmora
+
+Floette @ Floettite
+Ability: Flower Veil
+Modest Nature
+- Moonblast
+- Dazzling Gleam
+- Calm Mind
+- Protect
+
+Sinistcha @ Sitrus Berry
+Ability: Hospitality
+Calm Nature
+- Matcha Gotcha
+- Life Dew
+- Rage Powder
+- Trick Room
+
+Sneasler @ White Herb
+Ability: Unburden
+Adamant Nature
+- Close Combat
+- Dire Claw
+- Rock Slide
+- Fake Out
+
+Heatran @ Shuca Berry
+Ability: Flash Fire
+Modest Nature
+- Heat Wave
+- Earth Power
+- Substitute
+- Protect
+
+Kingambit @ Focus Sash
+Ability: Defiant
+Adamant Nature
+- Kowtow Cleave
+- Sucker Punch
+- Iron Head
+- Low Kick
+
+Glimmora @ Glimmoranite
+Ability: Toxic Debris
+Timid Nature
+- Sludge Bomb
+- Earth Power
+- Power Gem
+- Spiky Shield
+
+######################################################################
+TEAM 13 — grismoser · #3 at Meta Test Unlocked 🔓 ครั้งที่ 1 M-D (17 teams) · 3-1
+######################################################################
+Best team for Megas: Tatsugiri-Stretchy, Gallade
+
+Tatsugiri-Stretchy @ Tatsugirinite
+Ability: Storm Drain
+Timid Nature
+- Muddy Water
+- Icy Wind
+- Protect
+- Draco Meteor
+
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+Impish Nature
+- Fake Out
+- Parting Shot
+- Throat Chop
+- Flare Blitz
+
+Gholdengo @ Life Orb
+Ability: Good as Gold
+Modest Nature
+- Nasty Plot
+- Make It Rain
+- Protect
+- Shadow Ball
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Grassy Glide
+- Wood Hammer
+- High Horsepower
+- Fake Out
+
+Farigiraf @ Grassy Seed
+Ability: Armor Tail
+Bold Nature
+- Psychic
+- Protect
+- Trick Room
+- Helping Hand
+
+Gallade @ Galladite
+Ability: Justified
+Impish Nature
+- Close Combat
+- Psycho Cut
+- Wide Guard
+- Bulk Up
+
+######################################################################
+TEAM 14 — vortex_bhai · #5 at Amyverse VGC Arena Reg. M-D Special ⭐ (26 teams) · 3-2
+######################################################################
+Best team for Megas: Aggron
+Best team for Pairings: Aggron + Meganium
+
+Pelipper @ Assault Vest
+Ability: Drizzle
+Quiet Nature
+- Quick Attack
+- Hurricane
+- Weather Ball
+- Ice Beam
+
+Overqwil @ Choice Band
+Ability: Swift Swim
+Jolly Nature
+- Throat Chop
+- Barb Barrage
+- Liquidation
+- Poison Jab
+
+Aggron @ Aggronite
+Ability: Sturdy
+Careful Nature
+- Body Press
+- Iron Defense
+- Heavy Slam
+- Protect
+
+Alakazam @ Focus Sash
+Ability: Inner Focus
+Timid Nature
+- Ally Switch
+- Speed Swap
+- Expanding Force
+- Dazzling Gleam
+
+Meganium @ Meganiumite
+Ability: Leaf Guard
+Modest Nature
+- Weather Ball
+- Dazzling Gleam
+- Solar Beam
+- Protect
+
+Farigiraf @ Sitrus Berry
+Ability: Armor Tail
+Relaxed Nature
+- Protect
+- Trick Room
+- Psychic
+- Rain Dance
+
+######################################################################
+TEAM 15 — vitigoleiro · #45 at Tenki's Cart Weekly #129 - Reg M-D (66 teams) · 1-1
+######################################################################
+Best team for Megas: Aerodactyl
+Best team for Pairings: Aerodactyl + Charizard-Y
+
+Regieleki @ Magnet
+Ability: Transistor
+Hasty Nature
+- Thunderbolt
+- Extreme Speed
+- Electroweb
+- Protect
+
+Regidrago @ Choice Scarf
+Ability: Dragon's Maw
+Timid Nature
+- Dragon Energy
+- Draco Meteor
+- Earth Power
+- Ancient Power
+
+Aerodactyl @ Aerodactylite
+Ability: Unnerve
+Jolly Nature
+- Rock Slide
+- Dual Wingbeat
+- Tailwind
+- Ice Fang
+
+Charizard @ Charizardite Y
+Ability: Blaze
+Timid Nature
+- Protect
+- Heat Wave
+- Scorching Sands
+- Solar Beam
+
+Sneasler @ White Herb
+Ability: Unburden
+Jolly Nature
+- Fake Out
+- Close Combat
+- Dire Claw
+- Protect
+
+Farigiraf @ Sitrus Berry
+Ability: Armor Tail
+Calm Nature
+- Trick Room
+- Imprison
+- Protect
+- Psychic
+
+######################################################################
+TEAM 16 — exdeath10 · #1 at Meta Test Unlocked 🔓 ครั้งที่ 1 M-D (17 teams) · 5-0
 ######################################################################
 Best team for Megas: Charizard-Y
 
@@ -1081,9 +868,176 @@ Jolly Nature
 - High Horsepower
 
 ######################################################################
-TEAM 21 — sopheon · #2 at 🍋Sitrus-Series🍋|Champions-MD|#85 (150 teams) · 10-2
+TEAM 17 — my_7rix_22 · #1 at Reg M-D CTS Tournament (14 teams) · 6-0
 ######################################################################
-Best team for Megas: Glimmora
+Best team for Megas: Floette
+
+Floette @ Floettite
+Ability: Flower Veil
+Modest Nature
+- Dazzling Gleam
+- Protect
+- Calm Mind
+- Draining Kiss
+
+Sableye @ Wide Lens
+Ability: Prankster
+Calm Nature
+- Fake Out
+- Rain Dance
+- Will-O-Wisp
+- Snarl
+
+Overqwil @ Life Orb
+Ability: Swift Swim
+Adamant Nature
+- Protect
+- Gunk Shot
+- Throat Chop
+- Liquidation
+
+Pelipper @ Choice Scarf
+Ability: Drizzle
+Timid Nature
+- Tailwind
+- Hurricane
+- Weather Ball
+- Muddy Water
+
+Archaludon @ Leftovers
+Ability: Stamina
+Modest Nature
+- Dragon Pulse
+- Aura Sphere
+- Electro Shot
+- Protect
+
+Basculegion-Female @ Focus Sash
+Ability: Swift Swim
+Modest Nature
+- Muddy Water
+- Ice Beam
+- Shadow Ball
+- Protect
+
+######################################################################
+TEAM 18 — fardeen_003x · #1 at Sunday Showdown #8 (60 teams) · 7-0
+######################################################################
+Best team for Megas: Garchomp-Z
+
+Regieleki @ Focus Sash
+Ability: Transistor
+Timid Nature
+- Thunderbolt
+- Round
+- Electroweb
+- Protect
+
+Sylveon @ Fairy Feather
+Ability: Pixilate
+Modest Nature
+- Hyper Voice
+- Quick Attack
+- Round
+- Protect
+
+Sneasler @ White Herb
+Ability: Unburden
+Jolly Nature
+- Fake Out
+- Close Combat
+- Dire Claw
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Jolly Nature
+- Fake Out
+- Grassy Glide
+- Wood Hammer
+- U-turn
+
+Garchomp @ Garchompite Z
+Ability: Rough Skin
+Modest Nature
+- Draco Meteor
+- Flamethrower
+- Earth Power
+- Protect
+
+Kingambit @ Life Orb
+Ability: Defiant
+Adamant Nature
+- Swords Dance
+- Protect
+- Sucker Punch
+- Kowtow Cleave
+
+######################################################################
+TEAM 19 — joethefenix · #2 at Metal's Meteor Mash-Up #10 (REG M-D) (34 teams) · 6-2
+######################################################################
+Best team for Pairings: Heatran + Raichu-Y
+
+Latios @ Life Orb
+Ability: Levitate
+Timid Nature
+- Draco Meteor
+- Luster Purge
+- Tailwind
+- Protect
+
+Annihilape @ Sitrus Berry
+Ability: Defiant
+Careful Nature
+- Drain Punch
+- Rage Fist
+- Bulk Up
+- Protect
+
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+Timid Nature
+- Zap Cannon
+- Focus Blast
+- Fake Out
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Wood Hammer
+- Grassy Glide
+- High Horsepower
+- Fake Out
+
+Ninetales-Alola @ Light Clay
+Ability: Snow Warning
+Timid Nature
+- Blizzard
+- Aurora Veil
+- Encore
+- Disable
+
+Heatran @ Heatranite
+Ability: Flash Fire
+Modest Nature
+- Heat Wave
+- Earth Power
+- Heavy Slam
+- Protect
+
+######################################################################
+TEAM 20 — comet37 · #2 at ValkrixVGC Rising Champions League #14 (18 teams) · 5-2
+######################################################################
+Best team for Pairings: Charizard-Y + Floette
+
+Whimsicott @ Focus Sash
+Ability: Prankster
+Timid Nature
+- Protect
+- Encore
+- Tailwind
+- Moonblast
 
 Regidrago @ Life Orb
 Ability: Dragon's Maw
@@ -1093,243 +1047,243 @@ Timid Nature
 - Earth Power
 - Protect
 
-Typhlosion-Hisui @ Choice Specs
-Ability: Blaze
-Timid Nature
-- Eruption
-- Shadow Ball
-- Fire Blast
-- Focus Blast
-
-Glimmora @ Glimmoranite
-Ability: Toxic Debris
+Floette @ Floettite
+Ability: Flower Veil
 Modest Nature
-- Sludge Bomb
-- Power Gem
-- Earth Power
-- Spiky Shield
-
-Primarina @ Sitrus Berry
-Ability: Liquid Voice
-Modest Nature
-- Hyper Voice
-- Moonblast
-- Haze
 - Protect
-
-Whimsicott @ Focus Sash
-Ability: Prankster
-Timid Nature
+- Dazzling Gleam
 - Moonblast
-- Tailwind
-- Sunny Day
+- Light of Ruin
+
+Basculegion-Male @ Mystic Water
+Ability: Adaptability
+Adamant Nature
 - Protect
-
-Tsareena @ Choice Scarf
-Ability: Queenly Majesty
-Jolly Nature
-- Power Whip
-- Triple Axel
-- Low Sweep
-- Zen Headbutt
-
-######################################################################
-TEAM 22 — liamvgc1 · #2 at Alpensee Tour (Reg M-D) #86 (116 teams) · 9-3
-######################################################################
-Best team for Pairings: Charizard-Y + Floette
+- Last Respects
+- Wave Crash
+- Aqua Jet
 
 Charizard @ Charizardite Y
 Ability: Blaze
 Modest Nature
-- Heat Wave
 - Weather Ball
-- Solar Beam
+- Heat Wave
+- Scorching Sands
 - Protect
 
-Whimsicott @ Focus Sash
-Ability: Prankster
-Timid Nature
-- Moonblast
-- Encore
-- Tailwind
-- Protect
-
-Glimmora @ Life Orb
-Ability: Toxic Debris
-Modest Nature
-- Power Gem
-- Sludge Bomb
-- Earth Power
-- Spiky Shield
-
-Floette @ Floettite
-Ability: Flower Veil
-Modest Nature
-- Moonblast
-- Dazzling Gleam
-- Light of Ruin
-- Protect
-
-Indeedee ♀ @ Psychic Seed
-Ability: Psychic Surge
-Bold Nature
-- Psychic
-- Trick Room
-- Follow Me
-- Imprison
-
-Regidrago @ Choice Scarf
-Ability: Dragon's Maw
-Modest Nature
-- Dragon Energy
-- Draco Meteor
-- Earth Power
-- Breaking Swipe
-
-######################################################################
-TEAM 23 — m_rada · #11 at Alpensee Tour (Reg M-D) #86 (116 teams) · 7-2
-######################################################################
-Best team for Megas: Gengar
-
-Gengar @ Gengarite
-Ability: Cursed Body
-Modest Nature
-- Shadow Ball
-- Sludge Bomb
-- Perish Song
-- Protect
-
-Snorlax @ Leftovers
-Ability: Thick Fat
-Relaxed Nature
-- Yawn
-- Double-Edge
-- Fissure
-- Protect
-
-Incineroar @ Sitrus Berry
-Ability: Intimidate
-Relaxed Nature
-- Flare Blitz
-- Parting Shot
-- Fake Out
-- Protect
-
-Scrafty @ Chople Berry
-Ability: Intimidate
-Careful Nature
-- Close Combat
-- Knock Off
-- Fake Out
-- Protect
-
-Dragonite @ Life Orb
-Ability: Inner Focus
+Kingambit @ Occa Berry
+Ability: Defiant
 Adamant Nature
-- Dragon Claw
+- Kowtow Cleave
+- Iron Head
+- Sucker Punch
 - Low Kick
-- Extreme Speed
-- Protect
-
-Rillaboom @ Eject Button
-Ability: Grassy Surge
-Sassy Nature
-- Grassy Glide
-- U-turn
-- Fake Out
-- Protect
 
 ######################################################################
-TEAM 24 — shaikhvgc786 · #2 at Mons at Noon - #1 - $10 Prize! (51 teams) · 7-2
+TEAM 21 — eddielr24 · #3 at Friday Fight Night 84! $50 Prize & Team Report M-D (176 teams) · 10-2
 ######################################################################
-Best team for Pairings: Froslass + Raichu-Y
+Best team for Megas: Tatsugiri-Droopy
 
-Froslass @ Froslassite
-Ability: Cursed Body
+Tatsugiri-Droopy @ Tatsugirinite
+Ability: Commander
 Timid Nature
-- Blizzard
-- Aurora Veil
-- Shadow Ball
+- Draco Meteor
+- Muddy Water
+- Taunt
 - Protect
 
-Heatran @ Shuca Berry
-Ability: Flash Fire
-Modest Nature
-- Magma Storm
-- Earth Power
-- Flash Cannon
+Dondozo @ Leftovers
+Ability: Unaware
+Impish Nature
+- Wave Crash
+- Body Press
+- Order Up
 - Protect
 
 Rillaboom @ Assault Vest
 Ability: Grassy Surge
 Adamant Nature
-- Fake Out
 - Grassy Glide
-- U-turn
+- Fake Out
+- High Horsepower
 - Wood Hammer
-
-Raichu @ Raichunite Y
-Ability: Lightning Rod
-Timid Nature
-- Zap Cannon
-- Focus Blast
-- Encore
-- Protect
-
-Primarina @ Sitrus Berry
-Ability: Liquid Voice
-Modest Nature
-- Hyper Voice
-- Haze
-- Moonblast
-- Protect
-
-Regidrago @ Choice Scarf
-Ability: Dragon's Maw
-Timid Nature
-- Dragon Energy
-- Draco Meteor
-- Earth Power
-- Dragon Pulse
-
-######################################################################
-TEAM 25 — gotou · #12 at Alpensee Tour (Reg M-D) #86 (116 teams) · 7-2
-######################################################################
-Best team for Pairings: Floette + Glimmora
-
-Floette @ Floettite
-Ability: Flower Veil
-Modest Nature
-- Moonblast
-- Dazzling Gleam
-- Calm Mind
-- Protect
-
-Sinistcha @ Sitrus Berry
-Ability: Hospitality
-Calm Nature
-- Matcha Gotcha
-- Life Dew
-- Rage Powder
-- Trick Room
 
 Sneasler @ White Herb
 Ability: Unburden
 Adamant Nature
 - Close Combat
 - Dire Claw
-- Rock Slide
 - Fake Out
+- Protect
+
+Kingambit @ Life Orb
+Ability: Defiant
+Adamant Nature
+- Kowtow Cleave
+- Protect
+- Swords Dance
+- Sucker Punch
+
+Froslass @ Froslassite
+Ability: Cursed Body
+Timid Nature
+- Blizzard
+- Shadow Ball
+- Aurora Veil
+- Protect
+
+######################################################################
+TEAM 22 — jwy · #1 at 제5회 너클시티 챌린저스 [Hammerlocke Challengers] (21 teams) · 7-1
+######################################################################
+Best team for Megas: Camerupt
+
+Farigiraf @ Sitrus Berry
+Ability: Armor Tail
+Calm Nature
+- Psychic
+- Trick Room
+- Thunderbolt
+- Protect
+
+Incineroar @ White Herb
+Ability: Intimidate
+Adamant Nature
+- Darkest Lariat
+- Flare Blitz
+- Parting Shot
+- Fake Out
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Fake Out
+- Grassy Glide
+- Wood Hammer
+- High Horsepower
+
+Sylveon @ Fairy Feather
+Ability: Pixilate
+Modest Nature
+- Hyper Voice
+- Moonblast
+- Yawn
+- Detect
+
+Regieleki @ Focus Sash
+Ability: Transistor
+Modest Nature
+- Electroweb
+- Thunderbolt
+- Volt Switch
+- Protect
+
+Camerupt @ Cameruptite
+Ability: Solid Rock
+Quiet Nature
+- Ancient Power
+- Heat Wave
+- Earth Power
+- Protect
+
+######################################################################
+TEAM 23 — fuqii · #17 at Covert Cloak Champions #1 (151 teams) · 7-1
+######################################################################
+Best team for Megas: Blastoise
+
+Gardevoir @ Gardevoirite
+Ability: Trace
+Modest Nature
+- Expanding Force
+- Hyper Voice
+- Trick Room
+- Protect
+
+Indeedee ♀ @ Rocky Helmet
+Ability: Psychic Surge
+Relaxed Nature
+- Follow Me
+- Psychic
+- Helping Hand
+- Protect
+
+Regidrago @ Life Orb
+Ability: Dragon's Maw
+Modest Nature
+- Dragon Energy
+- Draco Meteor
+- Earth Power
+- Protect
+
+Whimsicott @ Focus Sash
+Ability: Prankster
+Timid Nature
+- Moonblast
+- Tailwind
+- Encore
+- Protect
+
+Heatran @ Assault Vest
+Ability: Flash Fire
+Modest Nature
+- Heat Wave
+- Flash Cannon
+- Earth Power
+- Power Gem
+
+Blastoise @ Blastoisinite
+Ability: Rain Dish
+Modest Nature
+- Water Spout
+- Terrain Pulse
+- Shell Smash
+- Protect
+
+######################################################################
+TEAM 24 — gabeeel · #1 at 🏆 METAVGC ARENA #6 | REG M-D | $10 🏆 (114 teams) · 9-2
+######################################################################
+Best team for Pairings: Froslass + Staraptor
+
+Froslass @ Froslassite
+Ability: Cursed Body
+Timid Nature
+- Blizzard
+- Shadow Ball
+- Aurora Veil
+- Protect
 
 Heatran @ Shuca Berry
 Ability: Flash Fire
 Modest Nature
 - Heat Wave
+- Flash Cannon
 - Earth Power
-- Substitute
 - Protect
 
-Kingambit @ Focus Sash
+Rillaboom @ Miracle Seed
+Ability: Grassy Surge
+Adamant Nature
+- Fake Out
+- Wood Hammer
+- Grassy Glide
+- High Horsepower
+
+Basculegion-Male @ Choice Scarf
+Ability: Adaptability
+Jolly Nature
+- Wave Crash
+- Last Respects
+- Aqua Jet
+- Flip Turn
+
+Staraptor @ Staraptite
+Ability: Intimidate
+Jolly Nature
+- Close Combat
+- Brave Bird
+- Tailwind
+- Protect
+
+Kingambit @ Assault Vest
 Ability: Defiant
 Adamant Nature
 - Kowtow Cleave
@@ -1337,16 +1291,591 @@ Adamant Nature
 - Iron Head
 - Low Kick
 
-Glimmora @ Glimmoranite
-Ability: Toxic Debris
+######################################################################
+TEAM 25 — pokereplay · #1 at RookideeVGC Qualifier| Prize Shiny Tyranitar (33 teams) · 9-1
+######################################################################
+Best team for Pairings: Camerupt + Raichu-Y
+
+Farigiraf @ Sitrus Berry
+Ability: Armor Tail
+Calm Nature
+- Psychic
+- Trick Room
+- Protect
+- Helping Hand
+
+Primarina @ Leftovers
+Ability: Liquid Voice
+Quiet Nature
+- Hyper Voice
+- Moonblast
+- Calm Mind
+- Protect
+
+Incineroar @ Shuca Berry
+Ability: Intimidate
+Relaxed Nature
+- Flare Blitz
+- Fake Out
+- Parting Shot
+- Darkest Lariat
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Wood Hammer
+- Grassy Glide
+- Fake Out
+- U-turn
+
+Raichu @ Raichunite Y
+Ability: Lightning Rod
 Timid Nature
-- Sludge Bomb
+- Zap Cannon
+- Focus Blast
+- Fake Out
+- Protect
+
+Camerupt @ Cameruptite
+Ability: Solid Rock
+Quiet Nature
 - Earth Power
-- Power Gem
-- Spiky Shield
+- Heat Wave
+- Ancient Power
+- Protect
 
 ######################################################################
-TEAM 26 — newadi6 · #5 at ApexVGC REG MD TOUR-1 (Prize-Shiny Tatsugiri) (52 teams) · 5-1
+TEAM 26 — silensum · #5 at Friday Fight Night 84! $50 Prize & Team Report M-D (176 teams) · 9-2
+######################################################################
+Best team for Pairings: Floette + Garchomp-Z
+
+Heatran @ Leftovers
+Ability: Flash Fire
+Modest Nature
+- Heat Wave
+- Flash Cannon
+- Earth Power
+- Protect
+
+Farigiraf @ Sitrus Berry
+Ability: Armor Tail
+Bold Nature
+- Psychic
+- Helping Hand
+- Trick Room
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Grassy Glide
+- Wood Hammer
+- U-Turn
+- Fake Out
+
+Floette @ Floettite
+Ability: Fairy Aura
+Bold Nature
+- Moonblast
+- Dazzling Gleam
+- Calm Mind
+- Protect
+
+Sneasler @ Grassy Seed
+Ability: Unburden
+Adamant Nature
+- Dire Claw
+- Close Combat
+- Fake Out
+- Protect
+
+Garchomp @ Garchompite Z
+Ability: Levitate
+Modest Nature
+- Dragon Pulse
+- Earth Power
+- Power Gem
+- Protect
+
+######################################################################
+TEAM 27 — lefool · #3 at Sunday Showdown #8 (60 teams) · 6-1
+######################################################################
+Best team for Pairings: Raichu-Y + Staraptor
+
+Regidrago @ Life Orb
+Ability: Dragon's Maw
+Timid Nature
+- Dragon Energy
+- Draco Meteor
+- Earth Power
+- Protect
+
+Whimsicott @ Babiri Berry
+Ability: Prankster
+Timid Nature
+- Moonblast
+- Tailwind
+- Light Screen
+- Charm
+
+Staraptor @ Staraptite
+Ability: Intimidate
+Adamant Nature
+- Brave Bird
+- Close Combat
+- Roost
+- Protect
+
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+Adamant Nature
+- Flare Blitz
+- Darkest Lariat
+- Parting Shot
+- Fake Out
+
+Gholdengo @ Metal Coat
+Ability: Good as Gold
+Modest Nature
+- Make It Rain
+- Shadow Ball
+- Nasty Plot
+- Protect
+
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+Timid Nature
+- Zap Cannon
+- Focus Blast
+- Fake Out
+- Protect
+
+######################################################################
+TEAM 28 — darthglacies · #5 at Alpensee Tour (Reg M-D) #86 (116 teams) · 8-2
+######################################################################
+Best team for Megas: Tatsugiri
+
+Whimsicott @ Focus Sash
+Ability: Prankster
+Timid Nature
+- Moonblast
+- Encore
+- Tailwind
+- Protect
+
+Pelipper @ Choice Scarf
+Ability: Drizzle
+Timid Nature
+- Weather Ball
+- Hurricane
+- Surf
+- Icy Wind
+
+Tatsugiri @ Tatsugirinite
+Ability: Storm Drain
+Timid Nature
+- Muddy Water
+- Draco Meteor
+- Dragon Pulse
+- Protect
+
+Basculegion-Male @ Choice Band
+Ability: Swift Swim
+Adamant Nature
+- Wave Crash
+- Last Respects
+- Flip Turn
+- Aqua Jet
+
+Garchomp @ Life Orb
+Ability: Rough Skin
+Jolly Nature
+- Stomping Tantrum
+- Rock Slide
+- Dragon Claw
+- Protect
+
+Metagross @ Metagrossite
+Ability: Tough Claws
+Adamant Nature
+- Iron Head
+- Psychic Fangs
+- Ice Punch
+- Protect
+
+######################################################################
+TEAM 29 — alexshyness · #2 at Covert Cloak Champions #1 (151 teams) · 10-2
+######################################################################
+Best team for Pairings: Floette + Raichu-Y
+
+Floette @ Floettite
+Ability: Flower Veil
+Modest Nature
+- Draining Kiss
+- Dazzling Gleam
+- Calm Mind
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Wood Hammer
+- Grassy Glide
+- U-turn
+- Fake Out
+
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+Careful Nature
+- Flare Blitz
+- Throat Chop
+- Parting Shot
+- Fake Out
+
+Basculegion-Male @ Choice Scarf
+Ability: Adaptability
+Jolly Nature
+- Wave Crash
+- Last Respects
+- Aqua Jet
+- Flip Turn
+
+Heatran @ Leftovers
+Ability: Flash Fire
+Modest Nature
+- Magma Storm
+- Earth Power
+- Substitute
+- Protect
+
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+Timid Nature
+- Zap Cannon
+- Focus Blast
+- Fake Out
+- Protect
+
+######################################################################
+TEAM 30 — wjbax · #9 at ⚔️Torre Lotta Cup #5⚔️ 🏆50€ Amazon Gift Cards🏆 (138 teams) · 8-2
+######################################################################
+Best team for Megas: Dragonite
+
+Dragonite @ Dragoninite
+Ability: Multiscale
+Modest Nature
+- Dragon Pulse
+- Heat Wave
+- Tailwind
+- Protect
+
+Garchomp @ Choice Band
+Ability: Rough Skin
+Jolly Nature
+- Dragon Claw
+- Rock Slide
+- Stomping Tantrum
+- Earthquake
+
+Sneasler @ White Herb
+Ability: Unburden
+Adamant Nature
+- Close Combat
+- Gunk Shot
+- Rock Tomb
+- Protect
+
+Whimsicott @ Focus Sash
+Ability: Prankster
+Timid Nature
+- Moonblast
+- Encore
+- Tailwind
+- Protect
+
+Charizard @ Charizardite Y
+Ability: Blaze
+Timid Nature
+- Heat Wave
+- Weather Ball
+- Scorching Sands
+- Protect
+
+Gholdengo @ Choice Specs
+Ability: Good as Gold
+Timid Nature
+- Make It Rain
+- Shadow Ball
+- Power Gem
+- Trick
+
+######################################################################
+TEAM 31 — franticfranxx · #2 at [MD Shiny Tatsu to 1st] The Grim Challenge #14 (45 teams) · 8-2
+######################################################################
+Best team for Pairings: Froslass + Garchomp-Z
+
+Froslass @ Froslassite
+Ability: Cursed Body
+Modest Nature
+- Blizzard
+- Shadow Ball
+- Protect
+- Aurora Veil
+
+Heatran @ Leftovers
+Ability: Flash Fire
+Modest Nature
+- Earth Power
+- Protect
+- Magma Storm
+- Substitute
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Wood Hammer
+- Grassy Glide
+- Fake Out
+- Superpower
+
+Primarina @ Grassy Seed
+Ability: Liquid Voice
+Modest Nature
+- Calm Mind
+- Hyper Voice
+- Moonblast
+- Protect
+
+Garchomp @ Garchompite Z
+Ability: Rough Skin
+Modest Nature
+- Earth Power
+- Draco Meteor
+- Power Gem
+- Protect
+
+Sneasler @ White Herb
+Ability: Unburden
+Adamant Nature
+- Close Combat
+- Fake Out
+- Protect
+- Dire Claw
+
+######################################################################
+TEAM 32 — sleepysilvervgc · #2 at London Corviknights VGC Weekly Tour 24! (Reg M-D) (38 teams) · 6-1
+######################################################################
+Best team for Megas: Raichu-X
+
+Blastoise @ Blastoisinite
+Ability: Rain Dish
+Quiet Nature
+- Water Spout
+- Aura Sphere
+- Dark Pulse
+- Fake Out
+
+Farigiraf @ Sitrus Berry
+Ability: Armor Tail
+Sassy Nature
+- Psychic
+- Helping Hand
+- Rain Dance
+- Trick Room
+
+Kingambit @ Chople Berry
+Ability: Defiant
+Brave Nature
+- Kowtow Cleave
+- Sucker Punch
+- Iron Head
+- Swords Dance
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Wood Hammer
+- Grassy Glide
+- U-turn
+- Fake Out
+
+Raichu @ Raichunite X
+Ability: Lightning Rod
+Jolly Nature
+- Volt Tackle
+- Volt Switch
+- Fake Out
+- Feint
+
+Dragonite @ Choice Band
+Ability: Inner Focus
+Adamant Nature
+- Dragon Claw
+- Extreme Speed
+- Aerial Ace
+- Stomping Tantrum
+
+######################################################################
+TEAM 33 — justasomeone · #3 at Shaymin Showdown (33 teams) · 5-1
+######################################################################
+Best team for Pairings: Staraptor + Tyranitar
+
+Staraptor @ Staraptite
+Ability: Intimidate
+Jolly Nature
+- Close Combat
+- Brave Bird
+- Tailwind
+- Protect
+
+Excadrill @ Focus Sash
+Ability: Sand Rush
+Adamant Nature
+- High Horsepower
+- Iron Head
+- Rock Slide
+- Protect
+
+Tyranitar @ Tyranitarite
+Ability: Sand Stream
+Jolly Nature
+- Rock Slide
+- Knock Off
+- Dragon Dance
+- Protect
+
+Sinistcha @ Rocky Helmet
+Ability: Hospitality
+Bold Nature
+- Matcha Gotcha
+- Strength Sap
+- Rage Powder
+- Protect
+
+Gholdengo @ Life Orb
+Ability: Good as Gold
+Modest Nature
+- Make It Rain
+- Shadow Ball
+- Nasty Plot
+- Protect
+
+Milotic @ Sitrus Berry
+Ability: Competitive
+Modest Nature
+- Scald
+- Ice Beam
+- Haze
+- Protect
+
+######################################################################
+TEAM 34 — erizabeth · #5 at 🏰Fort Tournaments🏰REGULATION M-D $20+ SHINY (62 teams) · 7-2
+######################################################################
+Best team for Pairings: Gengar + Raichu-Y
+
+Gengar @ Gengarite
+Ability: Cursed Body
+Modest Nature
+- Shadow Ball
+- Sludge Bomb
+- Protect
+- Perish Song
+
+Kommo-o @ Leftovers
+Ability: Soundproof
+Modest Nature
+- Clanging Scales
+- Aura Sphere
+- Protect
+- Clangorous Soul
+
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+Relaxed Nature
+- Flare Blitz
+- Fake Out
+- Parting Shot
+- Helping Hand
+
+Primarina @ Grassy Seed
+Ability: Liquid Voice
+Modest Nature
+- Hyper Voice
+- Moonblast
+- Protect
+- Calm Mind
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Wood Hammer
+- Grassy Glide
+- Fake Out
+- U-turn
+
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+Timid Nature
+- Zap Cannon
+- Focus Blast
+- Fake Out
+- Protect
+
+######################################################################
+TEAM 35 — trashstarqueen · #1 at Friday Fight Night 84! $50 Prize & Team Report M-D (176 teams) · 11-2
+######################################################################
+Best team for Pairings: Froslass + Latias
+
+Froslass @ Froslassite
+Ability: Cursed Body
+Timid Nature
+- Protect
+- Blizzard
+- Shadow Ball
+- Aurora Veil
+
+Latias @ Latiasite
+Ability: Levitate
+Timid Nature
+- Protect
+- Dragon Pulse
+- Mist Ball
+- Tailwind
+
+Regieleki @ Focus Sash
+Ability: Transistor
+Timid Nature
+- Protect
+- Thunderbolt
+- Electroweb
+- Volt Switch
+
+Sneasler @ Grassy Seed
+Ability: Unburden
+Adamant Nature
+- Protect
+- Close Combat
+- Gunk Shot
+- Acrobatics
+
+Heatran @ Shuca Berry
+Ability: Flash Fire
+Modest Nature
+- Protect
+- Heat Wave
+- Flash Cannon
+- Earth Power
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Fake Out
+- Wood Hammer
+- High Horsepower
+- Grassy Glide
+
+######################################################################
+TEAM 36 — newadi6 · #5 at ApexVGC REG MD TOUR-1 (Prize-Shiny Tatsugiri) (52 teams) · 5-1
 ######################################################################
 Best team for Megas: Blaziken
 
@@ -1399,7 +1928,7 @@ Adamant Nature
 - High Horsepower
 
 ######################################################################
-TEAM 27 — serosmurf · #5 at Off Meta Fight Club #13 (No restrictions) M-D (59 teams) · 5-1
+TEAM 37 — serosmurf · #5 at Off Meta Fight Club #13 (No restrictions) M-D (59 teams) · 5-1
 ######################################################################
 Best team for Pairings: Floette + Salamence
 
@@ -1452,2604 +1981,7 @@ Jolly Nature
 - Protect
 
 ######################################################################
-TEAM 28 — michaelderbeste · #3 at Alpensee Tour (Reg M-D) #86 (116 teams) · 8-3
-######################################################################
-Best team for Pairings: Glimmora + Staraptor
-
-Heatran @ Leftovers
-Ability: Flash Fire
-Modest Nature
-- Magma Storm
-- Earth Power
-- Substitute
-- Protect
-
-Primarina @ Sitrus Berry
-Ability: Liquid Voice
-Modest Nature
-- Hyper Voice
-- Moonblast
-- Haze
-- Protect
-
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Adamant Nature
-- Wood Hammer
-- Grassy Glide
-- High Horsepower
-- Fake Out
-
-Dragapult @ Life Orb
-Ability: Clear Body
-Modest Nature
-- Draco Meteor
-- Shadow Ball
-- Will-O-Wisp
-- Light Screen
-
-Glimmora @ Glimmoranite
-Ability: Toxic Debris
-Modest Nature
-- Sludge Bomb
-- Power Gem
-- Earth Power
-- Spiky Shield
-
-Staraptor @ Staraptite
-Ability: Intimidate
-Jolly Nature
-- Brave Bird
-- Close Combat
-- Tailwind
-- Protect
-
-######################################################################
-TEAM 29 — zorua · #2 at ApexVGC REG MD TOUR-1 (Prize-Shiny Tatsugiri) (52 teams) · 5-1
-######################################################################
-Best team for Pairings: Raichu-Y + Salamence
-
-Salamence @ Salamencite
-Ability: Aerilate
-Timid Nature
-- Hyper Voice
-- Draco Meteor
-- Tailwind
-- Protect
-
-Heatran @ Life Orb
-Ability: Flash Fire
-Modest Nature
-- Heat Wave
-- Earth Power
-- Protect
-- Flash Cannon
-
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Adamant Nature
-- Fake Out
-- Grassy Glide
-- Wood Hammer
-- High Horsepower
-
-Sneasler @ White Herb
-Ability: Unburden
-Adamant Nature
-- Fake Out
-- Dire Claw
-- Close Combat
-- Protect
-
-Primarina @ Leftovers
-Ability: Liquid Voice
-Modest Nature
-- Hyper Voice
-- Moonblast
-- Calm Mind
-- Protect
-
-Raichu @ Raichunite Y
-Ability: No Guard
-Timid Nature
-- Fake Out
-- Zap Cannon
-- Focus Blast
-- Protect
-
-######################################################################
-TEAM 30 — heatranvgc · #7 at Alpensee Tour (Reg M-D) #86 (116 teams) · 7-3
-######################################################################
-Best team for Pairings: Raichu-Y + Staraptor
-
-Staraptor @ Staraptite
-Ability: Intimidate
-Jolly Nature
-- Close Combat
-- Brave Bird
-- Tailwind
-- Protect
-
-Heatran @ Life Orb
-Ability: Flash Fire
-Modest Nature
-- Heat Wave
-- Earth Power
-- Flash Cannon
-- Protect
-
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Adamant Nature
-- Wood Hammer
-- Grassy Glide
-- High Horsepower
-- Fake Out
-
-Raichu @ Raichunite Y
-Ability: Lightning Rod
-Timid Nature
-- Zap Cannon
-- Focus Blast
-- Fake Out
-- Protect
-
-Farigiraf @ Sitrus Berry
-Ability: Armor Tail
-Calm Nature
-- Psychic
-- Roar
-- Helping Hand
-- Trick Room
-
-Sylveon @ Choice Specs
-Ability: Pixilate
-Modest Nature
-- Hyper Voice
-- Hyper Beam
-- Moonblast
-- Quick Attack
-
-######################################################################
-TEAM 31 — thex · #3 at VGC: 1er Torneo Express Reg M-D (23 teams) · 5-2
-######################################################################
-Best team for Pairings: Gengar + Staraptor
-
-Gengar @ Gengarite
-Ability: Cursed Body
-Timid Nature
-- Protect
-- Substitute
-- Shadow Ball
-- Sludge Bomb
-
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Adamant Nature
-- Fake Out
-- Grassy Glide
-- Wood Hammer
-- High Horsepower
-
-Sneasler @ Grassy Seed
-Ability: Unburden
-Adamant Nature
-- Protect
-- Close Combat
-- Gunk Shot
-- Fake Out
-
-Staraptor @ Staraptite
-Ability: Intimidate
-Jolly Nature
-- Protect
-- Tailwind
-- Close Combat
-- Dual Wingbeat
-
-Heatran @ Life Orb
-Ability: Flash Fire
-Modest Nature
-- Protect
-- Earth Power
-- Heat Wave
-- Magma Storm
-
-Dragapult @ Choice Band
-Ability: Clear Body
-Jolly Nature
-- U-turn
-- Outrage
-- Dragon Claw
-- Phantom Force
-
-######################################################################
-TEAM 32 — celli1904 · #7 at Mons at Noon - #1 - $10 Prize! (51 teams) · 5-2
-######################################################################
-Best team for Megas: Gardevoir
-
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Adamant Nature
-- Fake Out
-- Grassy Glide
-- Wood Hammer
-- U-turn
-
-Primarina @ Leftovers
-Ability: Liquid Voice
-Modest Nature
-- Hyper Voice
-- Helping Hand
-- Moonblast
-- Protect
-
-Whimsicott @ Focus Sash
-Ability: Prankster
-Bold Nature
-- Tailwind
-- Protect
-- Moonblast
-- Encore
-
-Gardevoir @ Gardevoirite
-Ability: Trace
-Timid Nature
-- Hyper Voice
-- Psychic
-- Protect
-- Trick Room
-
-Heatran @ Heatranite
-Ability: Flash Fire
-Modest Nature
-- Protect
-- Heat Wave
-- Flash Cannon
-- Earth Power
-
-Sneasler @ Grassy Seed
-Ability: Unburden
-Adamant Nature
-- Dire Claw
-- Protect
-- Close Combat
-- Rock Slide
-
-######################################################################
-TEAM 33 — 138mysx · #74 at 🍋Sitrus-Series🍋|Champions-MD|#85 (150 teams) · 2-0
-######################################################################
-Best team for Pairings: Charizard-Y + Raichu-Y
-
-Whimsicott @ Focus Sash
-Ability: Prankster
-Timid Nature
-- Moonblast
-- Encore
-- Tailwind
-- Protect
-
-Gholdengo @ Life Orb
-Ability: Good as Gold
-Modest Nature
-- Make It Rain
-- Shadow Ball
-- Nasty Plot
-- Protect
-
-Basculegion-Male @ Choice Band
-Ability: Adaptability
-Adamant Nature
-- Wave Crash
-- Flip Turn
-- Aqua Jet
-- Last Respects
-
-Charizard @ Charizardite Y
-Ability: Blaze
-Modest Nature
-- Heat Wave
-- Weather Ball
-- Solar Beam
-- Protect
-
-Regidrago @ Dragon Fang
-Ability: Dragon's Maw
-Timid Nature
-- Dragon Energy
-- Draco Meteor
-- Earth Power
-- Protect
-
-Raichu @ Raichunite Y
-Ability: Lightning Rod
-Timid Nature
-- Fake Out
-- Zap Cannon
-- Focus Blast
-- Protect
-
-######################################################################
-TEAM 34 — darthmorton · #35 at Tenki's Cart Weekly #129 - Reg M-D (66 teams) · 2-0
-######################################################################
-Best team for Pairings: Golisopod + Salamence
-
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Adamant Nature
-- Wood Hammer
-- Grassy Glide
-- Fake Out
-- U-turn
-
-Farigiraf @ Sitrus Berry
-Ability: Armor Tail
-Calm Nature
-- Psychic
-- Trick Room
-- Helping Hand
-- Protect
-
-Golisopod @ Golisopite
-Ability: Emergency Exit
-Adamant Nature
-- Leech Life
-- Protect
-- Sucker Punch
-- Drill Run
-
-Primarina @ Leftovers
-Ability: Liquid Voice
-Modest Nature
-- Protect
-- Hyper Voice
-- Moonblast
-- Calm Mind
-
-Heatran @ Shuca Berry
-Ability: Flash Fire
-Modest Nature
-- Heat Wave
-- Flash Cannon
-- Earth Power
-- Protect
-
-Salamence @ Salamencite
-Ability: Intimidate
-Jolly Nature
-- Protect
-- Double-Edge
-- Breaking Swipe
-- Tailwind
-
-######################################################################
-TEAM 35 — digiovgc · #4 at Mons at Noon - #1 - $10 Prize! (51 teams) · 5-3
-######################################################################
-Best team for Megas: Tatsugiri-Droopy
-
-Floette @ Floettite
-Ability: Flower Veil
-Modest Nature
-- Moonblast
-- Dazzling Gleam
-- Calm Mind
-- Protect
-
-Terrakion @ Life Orb
-Ability: Justified
-Jolly Nature
-- Close Combat
-- Rock Slide
-- High Horsepower
-- Protect
-
-Whimsicott @ Focus Sash
-Ability: Prankster
-Timid Nature
-- Moonblast
-- Tailwind
-- Encore
-- Beat Up
-
-Farigiraf @ Sitrus Berry
-Ability: Armor Tail
-Bold Nature
-- Psychic
-- Thunderbolt
-- Trick Room
-- Protect
-
-Tatsugiri-Droopy @ Tatsugirinite
-Ability: Storm Drain
-Modest Nature
-- Muddy Water
-- Draco Meteor
-- Nasty Plot
-- Protect
-
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Adamant Nature
-- Wood Hammer
-- U-turn
-- Fake Out
-- Grassy Glide
-
-######################################################################
-TEAM 36 — soup117 · #17 at 🍋Sitrus-Series🍋|Champions-MD|#85 (150 teams) · 5-3
-######################################################################
-Best team for Megas: Sceptile
-
-Palafin @ Choice Band
-Ability: Zero to Hero
-Adamant Nature
-- Ice Punch
-- Jet Punch
-- Flip Turn
-- Close Combat
-
-Incineroar @ Eject Button
-Ability: Intimidate
-Careful Nature
-- Flare Blitz
-- Fake Out
-- Helping Hand
-- Parting Shot
-
-Tsareena @ Assault Vest
-Ability: Queenly Majesty
-Adamant Nature
-- Trop Kick
-- Low Kick
-- Triple Axel
-- Payback
-
-Ninetales-Alola @ Never-Melt Ice
-Ability: Snow Warning
-Timid Nature
-- Blizzard
-- Aurora Veil
-- Moonblast
-- Freeze-Dry
-
-Regieleki @ Magnet
-Ability: Transistor
-Timid Nature
-- Electroweb
-- Thunderbolt
-- Protect
-- Volt Switch
-
-Sceptile @ Sceptilite
-Ability: Overgrow
-Modest Nature
-- Leaf Storm
-- Earth Power
-- Dragon Pulse
-- Protect
-
-######################################################################
-TEAM 37 — kennethisback · #18 at 🍋Sitrus-Series🍋|Champions-MD|#85 (150 teams) · 5-3
-######################################################################
-Best team for Pairings: Floette + Garchomp-Z
-
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Adamant Nature
-- Fake Out
-- Wood Hammer
-- Grassy Glide
-- High Horsepower
-
-Heatran @ Chople Berry
-Ability: Flash Fire
-Modest Nature
-- Heat Wave
-- Flash Cannon
-- Earth Power
-- Protect
-
-Garchomp @ Garchompite Z
-Ability: Rough Skin
-Modest Nature
-- Draco Meteor
-- Earth Power
-- Dragon Pulse
-- Protect
-
-Basculegion-Male @ Choice Scarf
-Ability: Adaptability
-Jolly Nature
-- Wave Crash
-- Last Respects
-- Flip Turn
-- Aqua Jet
-
-Regieleki @ Focus Sash
-Ability: Transistor
-Timid Nature
-- Thunderbolt
-- Volt Switch
-- Electroweb
-- Protect
-
-Floette @ Floettite
-Ability: Flower Veil
-Modest Nature
-- Moonblast
-- Dazzling Gleam
-- Calm Mind
-- Protect
-
-######################################################################
-TEAM 38 — finnhead22 · #20 at 🍋Sitrus-Series🍋|Champions-MD|#85 (150 teams) · 5-3
-######################################################################
-Best team for Pairings: Charizard-Y + Golisopod
-
-Golisopod @ Golisopite
-Ability: Emergency Exit
-Adamant Nature
-- Leech Life
-- Iron Head
-- Swords Dance
-- Protect
-
-Charizard @ Charizardite Y
-Ability: Blaze
-Modest Nature
-- Heat Wave
-- Weather Ball
-- Ancient Power
-- Protect
-
-Garchomp @ Haban Berry
-Ability: Rough Skin
-Adamant Nature
-- Dragon Claw
-- Stomping Tantrum
-- Protect
-- Rock Slide
-
-Archaludon @ Leftovers
-Ability: Stamina
-Modest Nature
-- Electro Shot
-- Dragon Pulse
-- Snarl
-- Protect
-
-Pelipper @ Focus Sash
-Ability: Drizzle
-Modest Nature
-- Weather Ball
-- Hurricane
-- Tailwind
-- Wide Guard
-
-Farigiraf @ Sitrus Berry
-Ability: Armor Tail
-Bold Nature
-- Trick Room
-- Psychic
-- Helping Hand
-- Roar
-
-######################################################################
-TEAM 39 — legeu347 · #22 at Alpensee Tour (Reg M-D) #86 (116 teams) · 5-3
-######################################################################
-Best team for Pairings: Gardevoir + Gengar
-
-Gengar @ Gengarite
-Ability: Cursed Body
-Timid Nature
-- Sludge Bomb
-- Shadow Ball
-- Focus Blast
-- Protect
-
-Gardevoir @ Gardevoirite
-Ability: Synchronize
-Modest Nature
-- Hyper Voice
-- Expanding Force
-- Thunderbolt
-- Protect
-
-Indeedee ♀ @ Rocky Helmet
-Ability: Psychic Surge
-Relaxed Nature
-- Follow Me
-- Helping Hand
-- Psychic
-- Trick Room
-
-Sneasler @ Psychic Seed
-Ability: Unburden
-Adamant Nature
-- Close Combat
-- Rock Slide
-- Throat Chop
-- Protect
-
-Arcanine-Hisui @ Choice Band
-Ability: Rock Head
-Jolly Nature
-- Flare Blitz
-- Head Smash
-- Rock Slide
-- Extreme Speed
-
-Regice @ Life Orb
-Ability: Clear Body
-Modest Nature
-- Ice Beam
-- Thunderbolt
-- Psych Up
-- Protect
-
-######################################################################
-TEAM 40 — silverland · #3 at Amyverse VGC Arena Reg. M-D Special ⭐ Cash Prize! (26 teams) · 4-2
-######################################################################
-Best team for Megas: Hawlucha
-
-Hawlucha @ Hawluchanite
-Ability: Mold Breaker
-Jolly Nature
-- Entrainment
-- Coaching
-- Flying Press
-- Protect
-
-Indeedee ♀ @ Psychic Seed
-Ability: Psychic Surge
-Relaxed Nature
-- Follow Me
-- Trick Room
-- Terrain Pulse
-- Heal Pulse
-
-Snorlax @ Leftovers
-Ability: Thick Fat
-Relaxed Nature
-- Stockpile
-- Protect
-- Fissure
-- Smack Down
-
-Regidrago @ Dragon Fang
-Ability: Dragon's Maw
-Timid Nature
-- Draco Meteor
-- Dragon Energy
-- Protect
-- Earth Power
-
-Sinistcha @ Sitrus Berry
-Ability: Hospitality
-Bold Nature
-- Protect
-- Life Dew
-- Matcha Gotcha
-- Rage Powder
-
-Regieleki @ Focus Sash
-Ability: Transistor
-Modest Nature
-- Electroweb
-- Light Screen
-- Reflect
-- Eerie Impulse
-
-######################################################################
-TEAM 41 — cj__black98 · #9 at ApexVGC REG MD TOUR-1 (Prize-Shiny Tatsugiri) (52 teams) · 4-2
-######################################################################
-Best team for Megas: Tatsugiri-Stretchy
-
-Tatsugiri-Stretchy @ Tatsugirinite
-Ability: Commander
-Timid Nature
-- Draco Meteor
-- Muddy Water
-- Icy Wind
-- Protect
-
-Regidrago @ Choice Scarf
-Ability: Dragon's Maw
-Timid Nature
-- Dragon Energy
-- Draco Meteor
-- Earth Power
-- Dragon Pulse
-
-Heatran @ Heatranite
-Ability: Flash Fire
-Modest Nature
-- Heat Wave
-- Flash Cannon
-- Earth Power
-- Protect
-
-Flamigo @ Focus Sash
-Ability: Costar
-Jolly Nature
-- Close Combat
-- Brave Bird
-- Protect
-- Tailwind
-
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Adamant Nature
-- Grassy Glide
-- Wood Hammer
-- U-turn
-- Fake Out
-
-Dondozo @ Leftovers
-Ability: Unaware
-Adamant Nature
-- Wave Crash
-- Order Up
-- Earthquake
-- Protect
-
-######################################################################
-TEAM 42 — karlfring · #4 at London Corviknights VGC Weekly Tour 24! (Reg M-D) (38 teams) · 5-2
-######################################################################
-Best team for Pairings: Floette + Froslass
-
-Froslass @ Froslassite
-Ability: Cursed Body
-Modest Nature
-- Blizzard
-- Shadow Ball
-- Aurora Veil
-- Protect
-
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Adamant Nature
-- Fake Out
-- Wood Hammer
-- Grassy Glide
-- High Horsepower
-
-Incineroar @ Chople Berry
-Ability: Intimidate
-Careful Nature
-- Fake Out
-- Taunt
-- Flare Blitz
-- Parting Shot
-
-Floette @ Floettite
-Ability: Flower Veil
-Modest Nature
-- Protect
-- Calm Mind
-- Dazzling Gleam
-- Draining Kiss
-
-Sneasler @ White Herb
-Ability: Unburden
-Adamant Nature
-- Close Combat
-- Gunk Shot
-- Rock Tomb
-- Protect
-
-Basculegion-Male @ Choice Scarf
-Ability: Adaptability
-Jolly Nature
-- Wave Crash
-- Last Respects
-- Aqua Jet
-- Flip Turn
-
-######################################################################
-TEAM 43 — highhonorsjacob · #4 at 𝗡𝗲𝗺𝗲 𝗪𝗲𝗲𝗸𝗹𝘆 𝗠-𝐃 𝗧𝗼𝘂𝗿 🏆 #𝟕𝟖 (41 teams) · 4-3
-######################################################################
-Best team for Megas: Sharpedo
-
-Sharpedo @ Sharpedonite
-Ability: Speed Boost
-Adamant Nature
-- Crunch
-- Ice Fang
-- Psychic Fangs
-- Protect
-
-Regieleki @ Choice Specs
-Ability: Transistor
-Timid Nature
-- Ancient Power
-- Thunderbolt
-- Volt Switch
-- Electroweb
-
-Whimsicott @ Focus Sash
-Ability: Prankster
-Timid Nature
-- Tailwind
-- Protect
-- Moonblast
-- Encore
-
-Charizard @ Charizardite Y
-Ability: Blaze
-Timid Nature
-- Heat Wave
-- Weather Ball
-- Solar Beam
-- Protect
-
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Adamant Nature
-- Wood Hammer
-- Grassy Glide
-- High Horsepower
-- Fake Out
-
-Sneasler @ Grassy Seed
-Ability: Unburden
-Adamant Nature
-- Protect
-- Dire Claw
-- Close Combat
-- Coaching
-
-######################################################################
-TEAM 44 — kalpof · #36 at Alpensee Tour (Reg M-D) #86 (116 teams) · 4-3
-######################################################################
-Best team for Pairings: Gardevoir + Salamence
-
-Gardevoir @ Gardevoirite
-Ability: Telepathy
-Timid Nature
-- Expanding Force
-- Hyper Voice
-- Mystical Fire
-- Protect
-
-Indeedee ♀ @ Rocky Helmet
-Ability: Psychic Surge
-Bold Nature
-- Psyshock
-- Helping Hand
-- Follow Me
-- Protect
-
-Regieleki @ Magnet
-Ability: Transistor
-Modest Nature
-- Protect
-- Volt Switch
-- Electroweb
-- Thunderbolt
-
-Incineroar @ Sitrus Berry
-Ability: Intimidate
-Careful Nature
-- Fake Out
-- Helping Hand
-- Flare Blitz
-- Parting Shot
-
-Sneasler @ Psychic Seed
-Ability: Unburden
-Adamant Nature
-- Close Combat
-- Dire Claw
-- Protect
-- Swords Dance
-
-Salamence @ Salamencite
-Ability: Intimidate
-Modest Nature
-- Draco Meteor
-- Hyper Voice
-- Protect
-- Tailwind
-
-######################################################################
-TEAM 45 — brabrei · #9 at VGC Gemeinde Showdown #15 (21 teams) · 3-2
-######################################################################
-Best team for Megas: Aerodactyl
-
-Regidrago @ Life Orb
-Ability: Dragon's Maw
-Modest Nature
-- Dragon Energy
-- Draco Meteor
-- Protect
-- Earth Power
-
-Whimsicott @ Focus Sash
-Ability: Prankster
-Timid Nature
-- Tailwind
-- Moonblast
-- Protect
-- Encore
-
-Heatran @ Heatranite
-Ability: Flash Fire
-Modest Nature
-- Heat Wave
-- Overheat
-- Earth Power
-- Protect
-
-Basculegion-Male @ Choice Band
-Ability: Adaptability
-Jolly Nature
-- Wave Crash
-- Last Respects
-- Flip Turn
-- Aqua Jet
-
-Sneasler @ White Herb
-Ability: Unburden
-Adamant Nature
-- Fake Out
-- Close Combat
-- Dire Claw
-- Protect
-
-Aerodactyl @ Aerodactylite
-Ability: Unnerve
-Jolly Nature
-- Tailwind
-- Ice Fang
-- Rock Slide
-- Dual Wingbeat
-
-######################################################################
-TEAM 46 — sinvgc · #21 at Alpensee Tour (Reg M-D) #86 (116 teams) · 5-3
-######################################################################
-Best team for Megas: Starmie
-
-Regigigas @ Chople Berry
-Ability: Slow Start
-Adamant Nature
-- Body Slam
-- Drain Punch
-- High Horsepower
-- Protect
-
-Starmie @ Starminite
-Ability: Natural Cure
-Jolly Nature
-- Skill Swap
-- Liquidation
-- Ice Spinner
-- Protect
-
-Indeedee ♀ @ Sitrus Berry
-Ability: Psychic Surge
-Relaxed Nature
-- Follow Me
-- Trick Room
-- Psychic
-- Helping Hand
-
-Typhlosion-Hisui @ Choice Specs
-Ability: Blaze
-Timid Nature
-- Eruption
-- Heat Wave
-- Shadow Ball
-- Burn Up
-
-Sneasler @ Psychic Seed
-Ability: Unburden
-Adamant Nature
-- Close Combat
-- Dire Claw
-- Coaching
-- Protect
-
-Gardevoir @ Gardevoirite
-Ability: Trace
-Modest Nature
-- Hyper Voice
-- Expanding Force
-- Trick Room
-- Protect
-
-######################################################################
-TEAM 47 — begonia17 · #7 at Chilled Beans - M-D VGC Testfire 4x Heatran Prizes (20 teams) · 3-2
-######################################################################
-Best team for Megas: Meganium
-
-Regidrago @ Dragon Fang
-Ability: Dragon's Maw
-Timid Nature
-- Dragon Energy
-- Dragon Pulse
-- Earth Power
-- Protect
-
-Whimsicott @ Focus Sash
-Ability: Prankster
-Timid Nature
-- Moonblast
-- Tailwind
-- Encore
-- Protect
-
-Meganium @ Meganiumite
-Ability: Overgrow
-Timid Nature
-- Dazzling Gleam
-- Solar Beam
-- Weather Ball
-- Protect
-
-Basculegion-Male @ Life Orb
-Ability: Adaptability
-Jolly Nature
-- Wave Crash
-- Last Respects
-- Aqua Jet
-- Protect
-
-Sneasler @ White Herb
-Ability: Unburden
-Adamant Nature
-- Close Combat
-- Dire Claw
-- Fake Out
-- Protect
-
-Charizard @ Charizardite Y
-Ability: Blaze
-Timid Nature
-- Heat Wave
-- Weather Ball
-- Scorching Sands
-- Protect
-
-######################################################################
-TEAM 48 — agreed1 · #13 at Off Meta Fight Club #13 (No restrictions) M-D (59 teams) · 3-2
-######################################################################
-Best team for Megas: Lucario
-
-Regieleki @ Focus Sash
-Ability: Transistor
-Modest Nature
-- Electroweb
-- Thunderbolt
-- Volt Switch
-- Protect
-
-Regidrago @ Choice Specs
-Ability: Dragon's Maw
-Timid Nature
-- Dragon Energy
-- Earth Power
-- Dragon Pulse
-- Ancient Power
-
-Heatran @ Life Orb
-Ability: Flash Fire
-Modest Nature
-- Heat Wave
-- Flash Cannon
-- Earth Power
-- Protect
-
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Adamant Nature
-- Fake Out
-- Grassy Glide
-- Wood Hammer
-- U-turn
-
-Lucario @ Lucarionite
-Ability: Inner Focus
-Jolly Nature
-- Close Combat
-- Meteor Mash
-- Ice Punch
-- Detect
-
-Sceptile @ Sceptilite
-Ability: Overgrow
-Modest Nature
-- Energy Ball
-- Earth Power
-- Dragon Pulse
-- Detect
-
-######################################################################
-TEAM 49 — jose12 · #11 at 𝗡𝗲𝗺𝗲 𝗪𝗲𝗲𝗸𝗹𝘆 𝗠-𝐃 𝗧𝗼𝘂𝗿 🏆 #𝟕𝟖 (41 teams) · 3-2
-######################################################################
-Best team for Pairings: Froslass + Golisopod
-
-Archaludon @ Leftovers
-Ability: Stamina
-Calm Nature
-- Dragon Pulse
-- Electro Shot
-- Flash Cannon
-- Protect
-
-Pelipper @ Focus Sash
-Ability: Drizzle
-Timid Nature
-- Hurricane
-- Muddy Water
-- Tailwind
-- Protect
-
-Golisopod @ Golisopite
-Ability: Emergency Exit
-Adamant Nature
-- Leech Life
-- Iron Head
-- Sucker Punch
-- Protect
-
-Froslass @ Froslassite
-Ability: Snow Cloak
-Timid Nature
-- Aurora Veil
-- Blizzard
-- Shadow Ball
-- Protect
-
-Basculegion-Male @ Choice Scarf
-Ability: Swift Swim
-Adamant Nature
-- Wave Crash
-- Flip Turn
-- Aqua Jet
-- Last Respects
-
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Adamant Nature
-- Wood Hammer
-- High Horsepower
-- Grassy Glide
-- Fake Out
-
-######################################################################
-TEAM 50 — glonkus · #54 at 🍋Sitrus-Series🍋|Champions-MD|#85 (150 teams) · 3-2
-######################################################################
-Best team for Pairings: Garchomp-Z + Golisopod
-
-Archaludon @ Assault Vest
-Ability: Stamina
-Modest Nature
-- Snarl
-- Flash Cannon
-- Electro Shot
-- Aura Sphere
-
-Pelipper @ Sitrus Berry
-Ability: Drizzle
-Modest Nature
-- Hurricane
-- Weather Ball
-- Wide Guard
-- Tailwind
-
-Whimsicott @ Focus Sash
-Ability: Prankster
-Timid Nature
-- Tailwind
-- Moonblast
-- Beat Up
-- Taunt
-
-Golisopod @ Golisopite
-Ability: Emergency Exit
-Adamant Nature
-- Sucker Punch
-- Leech Life
-- Iron Head
-- Protect
-
-Terrakion @ Life Orb
-Ability: Justified
-Jolly Nature
-- Sacred Sword
-- Protect
-- Upper Hand
-- Rock Slide
-
-Garchomp @ Garchompite Z
-Ability: Rough Skin
-Modest Nature
-- Earth Power
-- Power Gem
-- Draco Meteor
-- Protect
-
-######################################################################
-TEAM 51 — thesleepyshuckle · #12 at Off Meta Fight Club #13 (No restrictions) M-D (59 teams) · 3-2
-######################################################################
-Best team for Pairings: Staraptor + Tyranitar
-
-Tyranitar @ Tyranitarite
-Ability: Sand Stream
-Jolly Nature
-- Rock Slide
-- Knock Off
-- Dragon Dance
-- Protect
-
-Excadrill @ Life Orb
-Ability: Sand Rush
-Adamant Nature
-- Iron Head
-- High Horsepower
-- Rock Slide
-- Protect
-
-Regidrago @ Dragon Fang
-Ability: Dragon's Maw
-Modest Nature
-- Dragon Energy
-- Draco Meteor
-- Earth Power
-- Protect
-
-Basculegion-Male @ Choice Scarf
-Ability: Adaptability
-Jolly Nature
-- Wave Crash
-- Last Respects
-- Icy Wind
-- Psychic Fangs
-
-Whimsicott @ Focus Sash
-Ability: Prankster
-Timid Nature
-- Moonblast
-- Tailwind
-- Charm
-- Encore
-
-Staraptor @ Staraptite
-Ability: Intimidate
-Jolly Nature
-- Close Combat
-- Brave Bird
-- Roost
-- Protect
-
-######################################################################
-TEAM 52 — edukuku · #15 at Mons at Noon - #1 - $10 Prize! (51 teams) · 3-2
-######################################################################
-Best team for Pairings: Charizard-Y + Staraptor
-
-Whimsicott @ Focus Sash
-Ability: Prankster
-Modest Nature
-- Moonblast
-- Encore
-- Tailwind
-- Charm
-
-Staraptor @ Staraptite
-Ability: Intimidate
-Jolly Nature
-- Close Combat
-- Dual Wingbeat
-- Protect
-- Roost
-
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Adamant Nature
-- Grassy Glide
-- Wood Hammer
-- Fake Out
-- U-turn
-
-Milotic @ Leftovers
-Ability: Competitive
-Calm Nature
-- Ice Beam
-- Scald
-- Icy Wind
-- Protect
-
-Gholdengo @ Life Orb
-Ability: Good as Gold
-Modest Nature
-- Make It Rain
-- Shadow Ball
-- Protect
-- Nasty Plot
-
-Charizard @ Charizardite Y
-Ability: Blaze
-Modest Nature
-- Ancient Power
-- Heat Wave
-- Weather Ball
-- Protect
-
-######################################################################
-TEAM 53 — sortikun · #10 at VGC: 1er Torneo Express Reg M-D (23 teams) · 3-2
-######################################################################
-Best team for Pairings: Delphox + Dragonite
-
-Dragonite @ Dragoninite
-Ability: Inner Focus
-Modest Nature
-- Dragon Pulse
-- Heat Wave
-- Tailwind
-- Protect
-
-Basculegion-Male @ Sitrus Berry
-Ability: Adaptability
-Adamant Nature
-- Wave Crash
-- Last Respects
-- Aqua Jet
-- Protect
-
-Sneasler @ Focus Sash
-Ability: Poison Touch
-Jolly Nature
-- Close Combat
-- Dire Claw
-- Fake Out
-- Feint
-
-Kingambit @ Chople Berry
-Ability: Defiant
-Adamant Nature
-- Sucker Punch
-- Low Kick
-- Kowtow Cleave
-- Iron Head
-
-Delphox @ Delphoxite
-Ability: Blaze
-Timid Nature
-- Protect
-- Heat Wave
-- Nasty Plot
-- Psychic
-
-Garchomp @ Choice Scarf
-Ability: Rough Skin
-Adamant Nature
-- Earthquake
-- Dragon Claw
-- Rock Slide
-- Stomping Tantrum
-
-######################################################################
-TEAM 54 — sts · #5 at Chilled Beans - M-D VGC Testfire 4x Heatran Prizes (20 teams) · 3-2
-######################################################################
-Best team for Pairings: Garchomp-Z + Metagross
-
-Heatran @ Leftovers
-Ability: Flash Fire
-Modest Nature
-- Protect
-- Earth Power
-- Heat Wave
-- Flash Cannon
-
-Primarina @ Sitrus Berry
-Ability: Liquid Voice
-Modest Nature
-- Hyper Voice
-- Haze
-- Moonblast
-- Protect
-
-Ninetales-Alola @ Light Clay
-Ability: Snow Warning
-Timid Nature
-- Protect
-- Blizzard
-- Aurora Veil
-- Freeze-Dry
-
-Garchomp @ Garchompite Z
-Ability: Rough Skin
-Timid Nature
-- Protect
-- Power Gem
-- Earth Power
-- Dragon Pulse
-
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Adamant Nature
-- Fake Out
-- Grassy Glide
-- Knock Off
-- Wood Hammer
-
-Metagross @ Metagrossite
-Ability: Clear Body
-Adamant Nature
-- Iron Head
-- Stomping Tantrum
-- Protect
-- Psychic Fangs
-
-######################################################################
-TEAM 55 — vortex_bhai · #5 at Amyverse VGC Arena Reg. M-D Special ⭐ Cash Prize! (26 teams) · 3-2
-######################################################################
-Best team for Megas: Aggron
-
-Pelipper @ Assault Vest
-Ability: Drizzle
-Quiet Nature
-- U-turn
-- Hurricane
-- Weather Ball
-- Ice Beam
-
-Overqwil @ Choice Band
-Ability: Swift Swim
-Jolly Nature
-- Throat Chop
-- Barb Barrage
-- Liquidation
-- Poison Jab
-
-Aggron @ Aggronite
-Ability: Sturdy
-Careful Nature
-- Body Press
-- Iron Defense
-- Heavy Slam
-- Protect
-
-Alakazam @ Focus Sash
-Ability: Inner Focus
-Timid Nature
-- Ally Switch
-- Speed Swap
-- Expanding Force
-- Dazzling Gleam
-
-Meganium @ Meganiumite
-Ability: Leaf Guard
-Modest Nature
-- Weather Ball
-- Dazzling Gleam
-- Solar Beam
-- Protect
-
-Farigiraf @ Sitrus Berry
-Ability: Armor Tail
-Relaxed Nature
-- Ally Switch
-- Trick Room
-- Psychic
-- Rain Dance
-
-######################################################################
-TEAM 56 — hiredgoon08 · #8 at 𝗡𝗲𝗺𝗲 𝗪𝗲𝗲𝗸𝗹𝘆 𝗠-𝐃 𝗧𝗼𝘂𝗿 🏆 #𝟕𝟖 (41 teams) · 3-3
-######################################################################
-Best team for Megas: Clefable
-
-Tatsugiri-Droopy @ Tatsugirinite
-Ability: Commander
-Timid Nature
-- Draco Meteor
-- Protect
-- Icy Wind
-- Surf
-
-Clefable @ Clefablite
-Ability: Cute Charm
-Bold Nature
-- Moonblast
-- Heal Pulse
-- Helping Hand
-- Follow Me
-
-Regieleki @ Choice Specs
-Ability: Transistor
-Modest Nature
-- Thunderbolt
-- Volt Switch
-- Electroweb
-- Screech
-
-Registeel @ Leftovers
-Ability: Clear Body
-Careful Nature
-- Protect
-- Iron Defense
-- Heavy Slam
-- Body Press
-
-Dondozo @ Assault Vest
-Ability: Water Veil
-Adamant Nature
-- Avalanche
-- Order Up
-- Wave Crash
-- Earthquake
-
-Incineroar @ Sitrus Berry
-Ability: Intimidate
-Adamant Nature
-- Darkest Lariat
-- Parting Shot
-- Flare Blitz
-- Fake Out
-
-######################################################################
-TEAM 57 — celli1904 · played ApexVGC REG MD TOUR-1 (Prize-Shiny Tatsugiri) (52 teams) · 0-0
-######################################################################
-Best team for Megas: Latios
-
-Raichu @ Raichunite X
-Ability: Lightning Rod
-Adamant Nature
-- Volt Tackle
-- Fake Out
-- Encore
-- Protect
-
-Cobalion @ Electric Seed
-Ability: Justified
-Jolly Nature
-- Body Press
-- Protect
-- Iron Defense
-- Heavy Slam
-
-Incineroar @ Mirror Herb
-Ability: Intimidate
-Adamant Nature
-- Fake Out
-- Parting Shot
-- Flare Blitz
-- Darkest Lariat
-
-Garchomp @ Choice Band
-Ability: Rough Skin
-Jolly Nature
-- Earthquake
-- Dragon Claw
-- Rock Slide
-- Stomping Tantrum
-
-Latios @ Latiosite
-Ability: Levitate
-Timid Nature
-- Tailwind
-- Dragon Pulse
-- Protect
-- Luster Purge
-
-Ninetales-Alola @ Choice Scarf
-Ability: Snow Warning
-Modest Nature
-- Icy Wind
-- Freeze-Dry
-- Blizzard
-- Dazzling Gleam
-
-######################################################################
-TEAM 58 — rallzzz · #14 at Mons at Noon - #1 - $10 Prize! (51 teams) · 3-3
-######################################################################
-Best team for Pairings: Blaziken + Gardevoir
-
-Gardevoir @ Gardevoirite
-Ability: Trace
-Modest Nature
-- Expanding Force
-- Hyper Voice
-- Thunderbolt
-- Protect
-
-Indeedee ♀ @ Rocky Helmet
-Ability: Psychic Surge
-Relaxed Nature
-- Follow Me
-- Psychic
-- Trick Room
-- Helping Hand
-
-Annihilape @ Assault Vest
-Ability: Defiant
-Modest Nature
-- Close Combat
-- Rage Fist
-- Drain Punch
-- U-turn
-
-Whimsicott @ Focus Sash
-Ability: Prankster
-Timid Nature
-- Moonblast
-- Tailwind
-- Beat Up
-- Protect
-
-Regidrago @ Dragon Fang
-Ability: Dragon's Maw
-Modest Nature
-- Dragon Energy
-- Draco Meteor
-- Earth Power
-- Protect
-
-Blaziken @ Blazikenite
-Ability: Blaze
-Jolly Nature
-- Close Combat
-- Rock Slide
-- Flare Blitz
-- Detect
-
-######################################################################
-TEAM 59 — danchunks7 · #51 at Alpensee Tour (Reg M-D) #86 (116 teams) · 3-3
-######################################################################
-Best team for Pairings: Charizard-Y + Salamence
-
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Adamant Nature
-- Fake Out
-- Grassy Glide
-- Wood Hammer
-- High Horsepower
-
-Whimsicott @ Focus Sash
-Ability: Prankster
-Timid Nature
-- Tailwind
-- Moonblast
-- Helping Hand
-- Protect
-
-Charizard @ Charizardite Y
-Ability: Blaze
-Modest Nature
-- Heat Wave
-- Weather Ball
-- Scorching Sands
-- Protect
-
-Salamence @ Salamencite
-Ability: Intimidate
-Timid Nature
-- Hyper Voice
-- Draco Meteor
-- Hyper Beam
-- Protect
-
-Garchomp @ Life Orb
-Ability: Rough Skin
-Adamant Nature
-- Stomping Tantrum
-- Dragon Claw
-- Rock Slide
-- Protect
-
-Sneasler @ Grassy Seed
-Ability: Unburden
-Adamant Nature
-- Dire Claw
-- Close Combat
-- Feint
-- Protect
-
-######################################################################
-TEAM 60 — erinus · #15 at London Corviknights VGC Weekly Tour 24! (Reg M-D) (38 teams) · 3-4
-######################################################################
-Best team for Pairings: Raichu-X + Swampert
-
-Raichu @ Raichunite X
-Ability: Lightning Rod
-Jolly Nature
-- Volt Tackle
-- Volt Switch
-- Fake Out
-- Helping Hand
-
-Regieleki @ Choice Specs
-Ability: Transistor
-Timid Nature
-- Electroweb
-- Thunderbolt
-- Volt Switch
-- Rising Voltage
-
-Swampert @ Swampertite
-Ability: Torrent
-Adamant Nature
-- Wave Crash
-- Ice Punch
-- Earthquake
-- Protect
-
-Pelipper @ Focus Sash
-Ability: Drizzle
-Timid Nature
-- Wide Guard
-- Weather Ball
-- Hurricane
-- Tailwind
-
-Latios @ Life Orb
-Ability: Levitate
-Timid Nature
-- Draco Meteor
-- Luster Purge
-- Tailwind
-- Protect
-
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Adamant Nature
-- Wood Hammer
-- High Horsepower
-- Grassy Glide
-- Fake Out
-
-######################################################################
-TEAM 61 — aramiisxyz · #50 at Alpensee Tour (Reg M-D) #86 (116 teams) · 3-4
-######################################################################
-Best team for Pairings: Gengar + Golisopod
-
-Gengar @ Gengarite
-Ability: Cursed Body
-Modest Nature
-- Shadow Ball
-- Perish Song
-- Protect
-- Sludge Bomb
-
-Golisopod @ Golisopite
-Ability: Emergency Exit
-Adamant Nature
-- Sucker Punch
-- Drill Run
-- Protect
-- Leech Life
-
-Archaludon @ Leftovers
-Ability: Stamina
-Calm Nature
-- Electro Shot
-- Draco Meteor
-- Protect
-- Snarl
-
-Politoed @ Mystic Water
-Ability: Drizzle
-Modest Nature
-- Perish Song
-- Weather Ball
-- Protect
-- Muddy Water
-
-Incineroar @ Sitrus Berry
-Ability: Intimidate
-Sassy Nature
-- Fake Out
-- Darkest Lariat
-- Protect
-- Parting Shot
-
-Rillaboom @ Occa Berry
-Ability: Grassy Surge
-Sassy Nature
-- Fake Out
-- U-turn
-- Protect
-- Grassy Glide
-
-######################################################################
-TEAM 62 — nezk025 · #62 at Alpensee Tour (Reg M-D) #86 (116 teams) · 2-2
-######################################################################
-Best team for Pairings: Aerodactyl + Charizard-Y
-
-Aerodactyl @ Aerodactylite
-Ability: Unnerve
-Jolly Nature
-- Tailwind
-- Rock Slide
-- Protect
-- Dual Wingbeat
-
-Charizard @ Charizardite Y
-Ability: Blaze
-Modest Nature
-- Heat Wave
-- Weather Ball
-- Solar Beam
-- Protect
-
-Garchomp @ Choice Scarf
-Ability: Rough Skin
-Adamant Nature
-- Earthquake
-- Stomping Tantrum
-- Dragon Claw
-- Rock Slide
-
-Kingambit @ Focus Sash
-Ability: Defiant
-Adamant Nature
-- Sucker Punch
-- Kowtow Cleave
-- Protect
-- Iron Head
-
-Farigiraf @ Sitrus Berry
-Ability: Armor Tail
-Sassy Nature
-- Helping Hand
-- Trick Room
-- Twin Beam
-- Thunderbolt
-
-Sylveon @ Fairy Feather
-Ability: Pixilate
-Modest Nature
-- Hyper Voice
-- Quick Attack
-- Yawn
-- Protect
-
-######################################################################
-TEAM 63 — amethyst_sys · #19 at London Corviknights VGC Weekly Tour 24! (Reg M-D) (38 teams) · 2-2
-######################################################################
-Best team for Pairings: Camerupt + Golisopod
-
-Farigiraf @ Sitrus Berry
-Ability: Armor Tail
-Relaxed Nature
-- Psychic
-- Helping Hand
-- Trick Room
-- Protect
-
-Regidrago @ Choice Scarf
-Ability: Dragon's Maw
-Timid Nature
-- Dragon Energy
-- Draco Meteor
-- Earth Power
-- Breaking Swipe
-
-Zangoose @ Toxic Orb
-Ability: Toxic Boost
-Brave Nature
-- Facade
-- Close Combat
-- Throat Chop
-- Fake Out
-
-Camerupt @ Cameruptite
-Ability: Solid Rock
-Quiet Nature
-- Heat Wave
-- Earth Power
-- Ancient Power
-- Protect
-
-Golisopod @ Golisopite
-Ability: Emergency Exit
-Brave Nature
-- Iron Head
-- Leech Life
-- Drill Run
-- Swords Dance
-
-Sylveon @ Fairy Feather
-Ability: Pixilate
-Quiet Nature
-- Hyper Voice
-- Hyper Beam
-- Quick Attack
-- Detect
-
-######################################################################
-TEAM 64 — pinguim · #20 at Mons at Noon - #1 - $10 Prize! (51 teams) · 2-2
-######################################################################
-Best team for Pairings: Raichu-X + Salamence
-
-Regieleki @ Magnet
-Ability: Transistor
-Modest Nature
-- Rising Voltage
-- Thunderbolt
-- Volt Switch
-- Protect
-
-Raichu @ Raichunite X
-Ability: Lightning Rod
-Adamant Nature
-- Volt Tackle
-- Protect
-- Fake Out
-- Encore
-
-Farigiraf @ Colbur Berry
-Ability: Armor Tail
-Bold Nature
-- Helping Hand
-- Psychic
-- Dazzling Gleam
-- Protect
-
-Whimsicott @ Focus Sash
-Ability: Prankster
-Calm Nature
-- Protect
-- Fake Tears
-- Tailwind
-- Encore
-
-Garchomp @ Assault Vest
-Ability: Rough Skin
-Adamant Nature
-- Earthquake
-- Dragon Claw
-- Poison Jab
-- Rock Slide
-
-Salamence @ Salamencite
-Ability: Intimidate
-Modest Nature
-- Draco Meteor
-- Tailwind
-- Hyper Voice
-- Protect
-
-######################################################################
-TEAM 65 — elisa_carrio · #25 at Mons at Noon - #1 - $10 Prize! (51 teams) · 2-2
-######################################################################
-Best team for Pairings: Garchomp-Z + Raichu-Y
-
-Raichu @ Raichunite Y
-Ability: Lightning Rod
-Timid Nature
-- Zap Cannon
-- Focus Blast
-- Fake Out
-- Protect
-
-Heatran @ Shuca Berry
-Ability: Flash Fire
-Modest Nature
-- Heat Wave
-- Flash Cannon
-- Earth Power
-- Protect
-
-Basculegion-Male @ Life Orb
-Ability: Adaptability
-Adamant Nature
-- Wave Crash
-- Aqua Jet
-- Last Respects
-- Protect
-
-Whimsicott @ Focus Sash
-Ability: Prankster
-Timid Nature
-- Moonblast
-- Tailwind
-- Encore
-- Protect
-
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Adamant Nature
-- Wood Hammer
-- Grassy Glide
-- Fake Out
-- U-turn
-
-Garchomp @ Garchompite Z
-Ability: Rough Skin
-Modest Nature
-- Dragon Pulse
-- Earth Power
-- Power Gem
-- Protect
-
-######################################################################
-TEAM 66 — jamsgameroom · #24 at Off Meta Fight Club #13 (No restrictions) M-D (59 teams) · 2-2
-######################################################################
-Best team for Pairings: Gengar + Raichu-Y
-
-Gengar @ Gengarite
-Ability: Cursed Body
-Timid Nature
-- Perish Song
-- Shadow Ball
-- Sludge Bomb
-- Protect
-
-Dondozo @ Leftovers
-Ability: Unaware
-Careful Nature
-- Protect
-- Wave Crash
-- Substitute
-- Order Up
-
-Tatsugiri @ Tatsugirinite
-Ability: Commander
-Timid Nature
-- Protect
-- Muddy Water
-- Icy Wind
-- Draco Meteor
-
-Incineroar @ Chople Berry
-Ability: Intimidate
-Careful Nature
-- Fake Out
-- Parting Shot
-- Flare Blitz
-- Protect
-
-Rillaboom @ Eject Button
-Ability: Grassy Surge
-Adamant Nature
-- Fake Out
-- Protect
-- Grassy Glide
-- U-turn
-
-Raichu @ Raichunite Y
-Ability: Lightning Rod
-Timid Nature
-- Fake Out
-- Zap Cannon
-- Focus Blast
-- Protect
-
-######################################################################
-TEAM 67 — monkeychese · #61 at 🍋Sitrus-Series🍋|Champions-MD|#85 (150 teams) · 2-2
-######################################################################
-Best team for Pairings: Delphox + Floette
-
-Delphox @ Delphoxite
-Ability: Levitate
-Timid Nature
-- Heat Wave
-- Psychic
-- Nasty Plot
-- Protect
-
-Regieleki @ Life Orb
-Ability: Transistor
-Modest Nature
-- Thunderbolt
-- Volt Switch
-- Electroweb
-- Protect
-
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Jolly Nature
-- Wood Hammer
-- Grassy Glide
-- Fake Out
-- High Horsepower
-
-Sneasler @ Focus Sash
-Ability: Unburden
-Jolly Nature
-- Dire Claw
-- Close Combat
-- Fake Out
-- Quick Guard
-
-Incineroar @ Sitrus Berry
-Ability: Intimidate
-Adamant Nature
-- Fake Out
-- Flare Blitz
-- Darkest Lariat
-- Parting Shot
-
-Floette @ Floettite
-Ability: Flower Veil
-Timid Nature
-- Moonblast
-- Dazzling Gleam
-- Calm Mind
-- Protect
-
-######################################################################
-TEAM 68 — e1diablo · #58 at Tenki's Cart Weekly #129 - Reg M-D (66 teams) · 0-2
-######################################################################
-Best team for Megas: Chesnaught
-
-Chesnaught @ Chesnaughtite
-Ability: Bulletproof
-Impish Nature
-- Spiky Shield
-- Iron Defense
-- Body Press
-- Wood Hammer
-
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Adamant Nature
-- Fake Out
-- Grassy Glide
-- Wood Hammer
-- High Horsepower
-
-Pelipper @ Focus Sash
-Ability: Drizzle
-Modest Nature
-- Wide Guard
-- Protect
-- Weather Ball
-- Hurricane
-
-Basculegion-Male @ Life Orb
-Ability: Swift Swim
-Jolly Nature
-- Protect
-- Wave Crash
-- Aqua Jet
-- Last Respects
-
-Kingambit @ Black Glasses
-Ability: Defiant
-Adamant Nature
-- Protect
-- Kowtow Cleave
-- Swords Dance
-- Sucker Punch
-
-Heatran @ Heatranite
-Ability: Flash Fire
-Modest Nature
-- Protect
-- Heat Wave
-- Flash Cannon
-- Power Gem
-
-######################################################################
-TEAM 69 — shinohon · #13 at VGC: 1er Torneo Express Reg M-D (23 teams) · 2-3
-######################################################################
-Best team for Pairings: Froslass + Staraptor
-
-Froslass @ Froslassite
-Ability: Cursed Body
-Timid Nature
-- Blizzard
-- Shadow Ball
-- Haze
-- Protect
-
-Heatran @ Life Orb
-Ability: Flash Fire
-Timid Nature
-- Heat Wave
-- Earth Power
-- Flash Cannon
-- Protect
-
-Basculegion-Male @ Choice Band
-Ability: Adaptability
-Adamant Nature
-- Wave Crash
-- Last Respects
-- Aqua Jet
-- Flip Turn
-
-Whimsicott @ Focus Sash
-Ability: Prankster
-Timid Nature
-- Moonblast
-- Charm
-- Tailwind
-- Protect
-
-Staraptor @ Staraptite
-Ability: Intimidate
-Jolly Nature
-- Close Combat
-- Brave Bird
-- Roost
-- Protect
-
-Regidrago @ Dragon Fang
-Ability: Dragon's Maw
-Modest Nature
-- Dragon Energy
-- Draco Meteor
-- Earth Power
-- Protect
-
-######################################################################
-TEAM 70 — doubleaa · #10 at Amyverse VGC Arena Reg. M-D Special ⭐ Cash Prize! (26 teams) · 2-3
-######################################################################
-Best team for Megas: Beedrill
-
-Vivillon @ Focus Sash
-Ability: Compound Eyes
-Modest Nature
-- Bug Buzz
-- Hurricane
-- Sleep Powder
-- Protect
-
-Whimsicott @ Mental Herb
-Ability: Prankster
-Modest Nature
-- Moonblast
-- Tailwind
-- Protect
-- Encore
-
-Maushold @ Wide Lens
-Ability: Technician
-Jolly Nature
-- Population Bomb
-- Super Fang
-- Protect
-- Bite
-
-Beedrill @ Beedrillite
-Ability: Sniper
-Adamant Nature
-- Pin Missile
-- Poison Jab
-- Drill Run
-- Protect
-
-Kleavor @ Life Orb
-Ability: Sharpness
-Adamant Nature
-- X-Scissor
-- Stone Axe
-- Night Slash
-- Protect
-
-Tyranitar @ Tyranitarite
-Ability: Sand Stream
-Adament Nature
-- Crunch
-- Thunder Punch
--  Fire Punch
-- Dragon Dance
-
-######################################################################
-TEAM 71 — shinynono · #11 at VGC Gemeinde Showdown #15 (21 teams) · 2-3
-######################################################################
-Best team for Pairings: Meganium + Swampert
-
-Swampert @ Swampertite
-Ability: Damp
-Impish Nature
-- Protect
-- Wave Crash
-- Ice Punch
-- High Horsepower
-
-Regidrago @ Dragon Fang
-Ability: Dragon's Maw
-Timid Nature
-- Dragon Energy
-- Draco Meteor
-- Protect
-- Earth Power
-
-Pelipper @ Focus Sash
-Ability: Drizzle
-Modest Nature
-- Hurricane
-- Muddy Water
-- Wide Guard
-- Tailwind
-
-Meganium @ Meganiumite
-Ability: Leaf Guard
-Timid Nature
-- Solar Beam
-- Weather Ball
-- Protect
-- Dazzling Gleam
-
-Typhlosion-Hisui @ Choice Scarf
-Ability: Blaze
-Timid Nature
-- Eruption
-- Shadow Ball
-- Overheat
-- Heat Wave
-
-Sneasler @ Life Orb
-Ability: Poison Touch
-Jolly Nature
-- Close Combat
-- Protect
-- Dire Claw
-- Fake Out
-
-######################################################################
-TEAM 72 — furalakato · #14 at VGC: 1er Torneo Express Reg M-D (23 teams) · 2-3
-######################################################################
-Best team for Pairings: Blastoise + Delphox
-
-Blastoise @ Blastoisinite
-Ability: Rain Dish
-Modest Nature
-- Water Spout
-- Dark Pulse
-- Shell Smash
-- Protect
-
-Sinistcha @ Kasib Berry
-Ability: Hospitality
-Relaxed Nature
-- Matcha Gotcha
-- Life Dew
-- Rage Powder
-- Protect
-
-Delphox @ Delphoxite
-Ability: Blaze
-Timid Nature
-- Heat Wave
-- Psychic
-- Nasty Plot
-- Protect
-
-Sneasler @ Focus Sash
-Ability: Unburden
-Jolly Nature
-- Close Combat
-- Dire Claw
-- Fake Out
-- Protect
-
-Incineroar @ Sitrus Berry
-Ability: Intimidate
-Impish Nature
-- Flare Blitz
-- Fake Out
-- Helping Hand
-- Parting Shot
-
-Kingambit @ Black Glasses
-Ability: Defiant
-Adamant Nature
-- Kowtow Cleave
-- Sucker Punch
-- Swords Dance
-- Protect
-
-######################################################################
-TEAM 73 — adri_01 · #59 at Alpensee Tour (Reg M-D) #86 (116 teams) · 2-3
-######################################################################
-Best team for Pairings: Floette + Staraptor
-
-Heatran @ Life Orb
-Ability: Flash Fire
-Modest Nature
-- Earth Power
-- Heat Wave
-- Substitute
-- Protect
-
-Regidrago @ Choice Specs
-Ability: Dragon's Maw
-Modest Nature
-- Draco Meteor
-- Dragon Energy
-- Earth Power
-- Dragon Pulse
-
-Incineroar @ Sitrus Berry
-Ability: Intimidate
-Careful Nature
-- Flare Blitz
-- Darkest Lariat
-- Fake Out
-- Parting Shot
-
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Adamant Nature
-- Wood Hammer
-- Fake Out
-- Grassy Glide
-- U-turn
-
-Floette @ Floettite
-Ability: Flower Veil
-Modest Nature
-- Calm Mind
-- Moonblast
-- Dazzling Gleam
-- Protect
-
-Staraptor @ Staraptite
-Ability: Intimidate
-Jolly Nature
-- Brave Bird
-- Close Combat
-- Tailwind
-- Protect
-
-######################################################################
-TEAM 74 — momobenavids · #22 at Mons at Noon - #1 - $10 Prize! (51 teams) · 2-4
-######################################################################
-Best team for Pairings: Golisopod + Swampert
-
-Pelipper @ Sitrus Berry
-Ability: Drizzle
-Calm Nature
-- Hurricane
-- Weather Ball
-- Tailwind
-- Protect
-
-Archaludon @ Leftovers
-Ability: Stamina
-Calm Nature
-- Protect
-- Flash Cannon
-- Dragon Pulse
-- Electro Shot
-
-Rillaboom @ Miracle Seed
-Ability: Grassy Surge
-Adamant Nature
-- Fake Out
-- Grassy Glide
-- Wood Hammer
-- High Horsepower
-
-Swampert @ Swampertite
-Ability: Torrent
-Adamant Nature
-- Protect
-- Ice Punch
-- Wave Crash
-- High Horsepower
-
-Sneasler @ Focus Sash
-Ability: Unburden
-Adamant Nature
-- Close Combat
-- Fake Out
-- Dire Claw
-- Protect
-
-Golisopod @ Golisopite
-Ability: Emergency Exit
-Adamant Nature
-- Leech Life
-- Protect
-- Iron Head
-- Liquidation
-
-######################################################################
-TEAM 75 — tricki · played 𝗡𝗲𝗺𝗲 𝗪𝗲𝗲𝗸𝗹𝘆 𝗠-𝐃 𝗧𝗼𝘂𝗿 🏆 #𝟕𝟖 (41 teams) · 0-0
-######################################################################
-Best team for Megas: Chandelure
-
-Chandelure @ Chandelurite
-Ability: Flash Fire
-Modest Nature
-- Heat Wave
-- Shadow Ball
-- Trick Room
-- Protect
-
-Regice @ Leftovers
-Ability: Ice Body
-Modest Nature
-- Blizzard
-- Ice Beam
-- Thunderbolt
-- Protect
-
-Ninetales-Alola @ Focus Sash
-Ability: Snow Warning
-Timid Nature
-- Freeze-Dry
-- Moonblast
-- Aurora Veil
-- Protect
-
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Brave Nature
-- Fake Out
-- Wood Hammer
-- Grassy Glide
-- Knock Off
-
-Flamigo @ Choice Band
-Ability: Scrappy
-Jolly Nature
-- Close Combat
-- Brave Bird
-- Throat Chop
-- U-turn
-
-Glimmora @ Glimmoranite
-Ability: Toxic Debris
-Timid Nature
-- Power Gem
-- Sludge Bomb
-- Earth Power
-- Spiky Shield
-
-######################################################################
-TEAM 76 — huntervgc2326 · #38 at Mons at Noon - #1 - $10 Prize! (51 teams) · 1-1
-######################################################################
-Best team for Megas: Charizard-X
-
-Charizard @ Charizardite X
-Ability: Blaze
-Adamant Nature
-- Dragon Claw
-- Flare Blitz
-- Flame Charge
-- Protect
-
-Sneasler @ White Herb
-Ability: Unburden
-Adamant Nature
-- Dire Claw
-- Close Combat
-- Throat Chop
-- Fake Out
-
-Kingambit @ Assault Vest
-Ability: Defiant
-Adamant Nature
-- Kowtow Cleave
-- Iron Head
-- Sucker Punch
-- Low Kick
-
-Basculegion-Male @ Choice Scarf
-Ability: Adaptability
-Jolly Nature
-- Last Respects
-- Wave Crash
-- Flip Turn
-- Aqua Jet
-
-Whimsicott @ Focus Sash
-Ability: Prankster
-Timid Nature
-- Moonblast
-- Tailwind
-- Sunny Day
-- Protect
-
-Regieleki @ Magnet
-Ability: Transistor
-Timid Nature
-- Thunderbolt
-- Volt Switch
-- Electroweb
-- Protect
-
-######################################################################
-TEAM 77 — stonestormvgc · played 𝗡𝗲𝗺𝗲 𝗪𝗲𝗲𝗸𝗹𝘆 𝗠-𝐃 𝗧𝗼𝘂𝗿 🏆 #𝟕𝟖 (41 teams) · 0-0
+TEAM 38 — stonestormvgc · #3 at Talon's FIGHT CLUB #112 POKEMON CHAMPIONS REG M-D (68 teams) · 7-2
 ######################################################################
 Best team for Pairings: Gardevoir + Golisopod
 
@@ -4102,27 +2034,202 @@ Adamant Nature
 - Protect
 
 ######################################################################
-TEAM 78 — ljeezy · #10 at Tenki's Cart Weekly #129 - Reg M-D (66 teams) · 4-3
+TEAM 39 — michaelderbeste · #3 at Alpensee Tour (Reg M-D) #86 (116 teams) · 8-3
 ######################################################################
-Best team for Pairings: Gardevoir + Sceptile
+Best team for Pairings: Glimmora + Staraptor
 
-Sceptile @ Sceptilite
-Ability: Overgrow
-Timid Nature
-- Dragon Pulse
-- Leaf Storm
-- Earth Power
+Primarina @ Sitrus Berry
+Ability: Liquid Voice
+Modest Nature
+- Hyper Voice
+- Moonblast
+- Haze
 - Protect
 
-Cinderace @ Life Orb
-Ability: Libero
+Heatran @ Leftovers
+Ability: Flash Fire
+Modest Nature
+- Magma Storm
+- Earth Power
+- Substitute
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
 Adamant Nature
-- Pyro Ball
-- U-turn
-- Sucker Punch
+- Wood Hammer
+- Grassy Glide
+- High Horsepower
+- Fake Out
+
+Staraptor @ Staraptite
+Ability: Intimidate
+Jolly Nature
+- Brave Bird
+- Close Combat
+- Tailwind
+- Protect
+
+Dragapult @ Life Orb
+Ability: Clear Body
+Modest Nature
+- Draco Meteor
+- Shadow Ball
+- Will-O-Wisp
+- Light Screen
+
+Glimmora @ Glimmoranite
+Ability: Toxic Debris
+Modest Nature
+- Sludge Bomb
+- Power Gem
+- Earth Power
+- Spiky Shield
+
+######################################################################
+TEAM 40 — jstupe · #13 at Friday Fight Night 84! $50 Prize & Team Report M-D (176 teams) · 7-3
+######################################################################
+Best team for Pairings: Froslass + Raichu-Y
+
+Froslass @ Froslassite
+Ability: Cursed Body
+Timid Nature
+- Blizzard
+- Shadow Ball
+- Aurora Veil
+- Protect
+
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+Timid Nature
+- Zap Cannon
+- Focus Blast
+- Fake Out
 - Protect
 
 Sneasler @ White Herb
+Ability: Unburden
+Adamant Nature
+- Fake Out
+- Close Combat
+- Dire Claw
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Fake Out
+- Grassy Glide
+- Wood Hammer
+- High Horsepower
+
+Kingambit @ Life Orb
+Ability: Defiant
+Adamant Nature
+- Sucker Punch
+- Kowtow Cleave
+- Swords Dance
+- Protect
+
+Heatran @ Shuca Berry
+Ability: Flame Body
+Modest Nature
+- Heat Wave
+- Earth Power
+- Power Gem
+- Protect
+
+######################################################################
+TEAM 41 — nikolasnaiz · #1 at Outlanders: Encampment #2 M-D KICKOFF (50 teams) · 8-1
+######################################################################
+Best team for Pairings: Garchomp-Z + Heatran
+
+Basculegion-Male @ Choice Scarf
+Ability: Adaptability
+Jolly Nature
+- Flip Turn
+- Wave Crash
+- Aqua Jet
+- Last Respects
+
+Ninetales-Alola @ Light Clay
+Ability: Snow Warning
+Timid Nature
+- Protect
+- Blizzard
+- Encore
+- Aurora Veil
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Fake Out
+- Wood Hammer
+- U-turn
+- Grassy Glide
+
+Garchomp @ Garchompite Z
+Ability: Rough Skin
+Modest Nature
+- Protect
+- Earth Power
+- Power Gem
+- Draco Meteor
+
+Heatran @ Heatranite
+Ability: Flash Fire
+Modest Nature
+- Protect
+- Heat Wave
+- Earth Power
+- Magma Storm
+
+Regieleki @ Life Orb
+Ability: Transistor
+Rash Nature
+- Protect
+- Wild Charge
+- Volt Switch
+- Thunderbolt
+
+######################################################################
+TEAM 42 — go_good · #2 at Meta Test Unlocked 🔓 ครั้งที่ 1 M-D (17 teams) · 4-1
+######################################################################
+Best team for Megas: Malamar
+
+Dondozo @ Assault Vest
+Ability: Unaware
+Adamant Nature
+- Earthquake
+- Order Up
+- Rock Slide
+- Wave Crash
+
+Tatsugiri-Droopy @ Life Orb
+Ability: Commander
+Modest Nature
+- Dragon Pulse
+- Icy Wind
+- Protect
+- Muddy Water
+
+Heatran @ Heatranite
+Ability: Flash Fire
+Modest Nature
+- Earth Power
+- Flash Cannon
+- Magma Storm
+- Protect
+
+Liepard @ Focus Sash
+Ability: Prankster
+Jolly Nature
+- Fake Out
+- Knock Off
+- Protect
+- Charm
+
+Sneasler @ Persim Berry
 Ability: Unburden
 Adamant Nature
 - Acrobatics
@@ -4130,155 +2237,131 @@ Adamant Nature
 - Dire Claw
 - Protect
 
-Jolteon @ Focus Sash
-Ability: Volt Absorb
-Timid Nature
-- Discharge
-- Helping Hand
-- Thunderbolt
+Malamar @ Malamarite
+Ability: Contrary
+Adamant Nature
 - Protect
-
-Gardevoir @ Gardevoirite
-Ability: Trace
-Timid Nature
-- Hyper Voice
-- Expanding Force
-- Moonblast
-- Protect
-
-Indeedee ♀ @ Rocky Helmet
-Ability: Psychic Surge
-Bold Nature
-- Follow Me
-- Helping Hand
-- Psychic
-- Trick Room
+- Psycho Cut
+- Topsy-Turvy
+- Superpower
 
 ######################################################################
-TEAM 79 — figovgc · #90 at Alpensee Tour (Reg M-D) #86 (116 teams) · 1-3
+TEAM 43 — eduardo_leite · #8 at REG. M-D|👑CROWN FIGHT Bo3 TOUR #93👑 (77 teams) · 5-2
 ######################################################################
-Best team for Pairings: Floette + Tyranitar
+Best team for Megas: Scovillain
 
-Heatran @ Shuca Berry
+Heatran @ Grassy Seed
 Ability: Flash Fire
 Modest Nature
-- Earth Power
 - Heat Wave
-- Flash Cannon
 - Protect
-
-Tatsugiri @ Choice Scarf
-Ability: Storm Drain
-Timid Nature
-- Muddy Water
-- Helping Hand
-- Draco Meteor
-- Icy Wind
+- Earth Power
+- Substitute
 
 Rillaboom @ Assault Vest
 Ability: Grassy Surge
 Adamant Nature
+- Wood Hammer
 - Fake Out
 - Grassy Glide
-- Wood Hammer
-- U-turn
+- High Horsepower
 
-Corviknight @ Grassy Seed
-Ability: Mirror Armor
-Adamant Nature
-- Tailwind
-- Brave Bird
-- Iron Head
-- Protect
-
-Tyranitar @ Tyranitarite
-Ability: Sand Stream
-Adamant Nature
-- Low Kick
-- Knock Off
-- Protect
-- Rock Slide
-
-Floette @ Floettite
-Ability: Flower Veil
-Timid Nature
-- Moonblast
-- Dazzling Gleam
-- Calm Mind
-- Protect
-
-######################################################################
-TEAM 80 — monkeyt · #37 at Off Meta Fight Club #13 (No restrictions) M-D (59 teams) · 1-2
-######################################################################
-Best team for Megas: Greninja
-
-Milotic @ Adrenaline Orb
+Milotic @ Leftovers
 Ability: Competitive
-Modest Nature
-- Ice Beam
+Calm Nature
+- Hypnosis
+- Coil
 - Muddy Water
-- Scald
 - Protect
 
-Incineroar @ Sitrus Berry
-Ability: Intimidate
-Sassy Nature
-- Fake Out
-- Parting Shot
-- Snarl
-- Flare Blitz
-
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Serious Nature
-- Fake Out
-- Grassy Glide
-- Wood Hammer
-- U-turn
-
-Heatran @ Heatranite
-Ability: Flash Fire
-Modest Nature
-- Earth Power
-- Heat Wave
-- Flash Cannon
+Froslass @ Froslassite
+Ability: Cursed Body
+Timid Nature
+- Blizzard
 - Protect
+- Aurora Veil
+- Shadow Ball
 
-Greninja @ Greninjite
-Ability: Battle Bond
-Modest Nature
-- Water Shuriken
-- Hydro Pump
-- Ice Beam
-- Dark Pulse
+Scovillain @ Scovillainite
+Ability: Moody
+Bold Nature
+- Overheat
+- Protect
+- Leech Seed
+- Rage Powder
 
 Regieleki @ Focus Sash
 Ability: Transistor
 Timid Nature
-- Volt Switch
-- Electroweb
+- Thunderbolt
+- Eerie Impulse
 - Protect
-- Light Screen
+- Electroweb
 
 ######################################################################
-TEAM 81 — suminvgc · #77 at Alpensee Tour (Reg M-D) #86 (116 teams) · 1-2
+TEAM 44 — imstone · #6 at REG. M-D|👑CROWN FIGHT Bo3 TOUR #93👑 (77 teams) · 5-2
 ######################################################################
-Best team for Megas: Audino
+Best team for Megas: Mawile
 
-Regidrago @ Life Orb
-Ability: Dragon's Maw
+Archaludon @ Assault Vest
+Ability: Stamina
+Timid Nature
+- Dragon Pulse
+- Electro Shot
+- Flash Cannon
+- Snarl
+
+Basculegion-Male @ Choice Band
+Ability: Swift Swim
+Adamant Nature
+- Wave Crash
+- Flip Turn
+- Aqua Jet
+- Last Respects
+
+Pelipper @ Damp Rock
+Ability: Drizzle
+Bold Nature
+- Weather Ball
+- Hurricane
+- Tailwind
+- Wide Guard
+
+Farigiraf @ Sitrus Berry
+Ability: Armor Tail
+Bold Nature
+- Psychic Noise
+- Helping Hand
+- Trick Room
+- Protect
+
+Garchomp @ Garchompite Z
+Ability: Rough Skin
 Modest Nature
-- Dragon Energy
 - Draco Meteor
 - Earth Power
+- Power Gem
 - Protect
 
-Registeel @ Leftovers
-Ability: Clear Body
-Relaxed Nature
-- Body Press
-- Iron Head
-- Iron Defense
+Mawile @ Mawilite
+Ability: Intimidate
+Adamant Nature
+- Play Rough
+- Sucker Punch
+- Brick Break
+- Protect
+
+######################################################################
+TEAM 45 — wwhited · #10 at Sunday Showdown #8 (60 teams) · 5-2
+######################################################################
+Best team for Pairings: Charizard-Y + Raichu-Y
+
+Charizard @ Charizardite Y
+Ability: Blaze
+Modest Nature
+- Weather Ball
+- Heat Wave
+- Solar Beam
 - Protect
 
 Whimsicott @ Focus Sash
@@ -4289,148 +2372,800 @@ Timid Nature
 - Encore
 - Protect
 
-Audino @ Audinite
-Ability: Regenerator
-Sassy Nature
-- Dazzling Gleam
-- Life Dew
-- Trick Room
-- Protect
-
-Maushold @ Wide Lens
-Ability: Technician
+Garchomp @ Life Orb
+Ability: Rough Skin
 Jolly Nature
-- Population Bomb
-- Follow Me
-- Helping Hand
+- Dragon Claw
+- Stomping Tantrum
+- Rock Slide
 - Protect
-
-Heatran @ Assault Vest
-Ability: Flash Fire
-Modest Nature
-- Heat Wave
-- Flash Cannon
-- Earth Power
-- Power Gem
-
-######################################################################
-TEAM 82 — kutf1 · #82 at 🍋Sitrus-Series🍋|Champions-MD|#85 (150 teams) · 1-2
-######################################################################
-Best team for Megas: Baxcalibur
-
-Tatsugiri @ Tatsugirinite
-Ability: Storm Drain
-Modest Nature
-- Draco Meteor
-- Protect
-- Mirror Coat
-- Muddy Water
-
-Basculegion-Male @ Choice Scarf
-Ability: Adaptability
-Jolly Nature
-- Wave Crash
-- Flip Turn
-- Psychic Fangs
-- Last Respects
-
-Farigiraf @ Colbur Berry
-Ability: Armor Tail
-Bold Nature
-- Hyper Voice
-- Imprison
-- Trick Room
-- Psychic
-
-Archaludon @ Assault Vest
-Ability: Stamina
-Modest Nature
-- Electro Shot
-- Flash Cannon
-- Snarl
-- Draco Meteor
-
-Pelipper @ Focus Sash
-Ability: Drizzle
-Modest Nature
-- Weather Ball
-- Wide Guard
-- Tailwind
-- Hurricane
-
-Baxcalibur @ Baxcalibrite
-Ability: Thermal Exchange
-Adamant Nature
-- Glaive Rush
-- Protect
-- Icicle Crash
-- High Horsepower
-
-######################################################################
-TEAM 83 — oreoianbox · played 𝗡𝗲𝗺𝗲 𝗪𝗲𝗲𝗸𝗹𝘆 𝗠-𝐃 𝗧𝗼𝘂𝗿 🏆 #𝟕𝟖 (41 teams) · 0-0
-######################################################################
-Best team for Pairings: Charizard-Y + Raichu-X
-
-Regieleki @ Magnet
-Ability: Transistor
-Timid Nature
-- Volt Switch
-- Rising Voltage
-- Electroweb
-- Protect
-
-Raichu @ Raichunite X
-Ability: Lightning Rod
-Timid Nature
-- Volt Switch
-- Grass Knot
-- Upper Hand
-- Fake Out
 
 Basculegion-Male @ Choice Band
-Ability: Swift Swim
+Ability: Adaptability
 Jolly Nature
 - Wave Crash
 - Last Respects
 - Aqua Jet
 - Flip Turn
 
+Kingambit @ Chople Berry
+Ability: Defiant
+Adamant Nature
+- Iron Head
+- Kowtow Cleave
+- Sucker Punch
+- Low Kick
+
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+Timid Nature
+- Zap Cannon
+- Focus Blast
+- Fake Out
+- Protect
+
+######################################################################
+TEAM 46 — tanabanana88 · played Friday Fight Night 84! $50 Prize & Team Report M-D (176 teams) · 0-0
+######################################################################
+Best team for Pairings: Heatran + Salamence
+
+Heatran @ Heatranite
+Ability: Flash Fire
+Quiet Nature
+- Heat Wave
+- Flash Cannon
+- Earth Power
+- Protect
+
+Primarina @ Life Orb
+Ability: Liquid Voice
+Modest Nature
+- Hyper Voice
+- Moonblast
+- Protect
+- Aqua Jet
+
+Salamence @ Salamencite
+Ability: Intimidate
+Timid Nature
+- Hyper Voice
+- Protect
+- Draco Meteor
+- Tailwind
+
+Farigiraf @ Sitrus Berry
+Ability: Armor Tail
+Relaxed Nature
+- Protect
+- Psychic
+- Trick Room
+- Helping Hand
+
+Conkeldurr @ Flame Orb
+Ability: Guts
+Brave Nature
+- Drain Punch
+- Close Combat
+- Poison Jab
+- Detect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Fake Out
+- U-turn
+- Wood Hammer
+- Grassy Glide
+
+######################################################################
+TEAM 47 — alex123 · #9 at VGC Indigo League #9 (Prize: Shiny Heatran) (60 teams) · 5-2
+######################################################################
+Best team for Pairings: Charizard-Y + Froslass
+
+Sneasler @ White Herb
+Ability: Unburden
+Adamant Nature
+- Close Combat
+- Dire Claw
+- Rock Tomb
+- Protect
+
 Whimsicott @ Focus Sash
 Ability: Prankster
 Timid Nature
-- Worry Seed
-- Tailwind
+- Protect
+- Encore
 - Moonblast
-- Beat Up
-
-Terrakion @ Assault Vest
-Ability: Justified
-Jolly Nature
-- Rock Slide
-- Earthquake
-- Sacred Sword
-- Iron Head
+- Tailwind
 
 Charizard @ Charizardite Y
 Ability: Blaze
 Modest Nature
+- Weather Ball
+- Protect
 - Heat Wave
+- Scorching Sands
+
+Froslass @ Froslassite
+Ability: Cursed Body
+Timid Nature
+- Blizzard
+- Aurora Veil
+- Shadow Ball
+- Protect
+
+Regidrago @ Choice Specs
+Ability: Dragon's Maw
+Timid Nature
+- Dragon Energy
+- Dragon Pulse
+- Earth Power
+- Draco Meteor
+
+Kingambit @ Chople Berry
+Ability: Defiant
+Adamant Nature
+- Sucker Punch
+- Iron Head
+- Kowtow Cleave
+- Low Kick
+
+######################################################################
+TEAM 48 — argylevgc · #12 at Talon's FIGHT CLUB #112 POKEMON CHAMPIONS REG M-D (68 teams) · 4-3
+######################################################################
+Best team for Megas: Pyroar
+
+Ninetales @ Life Orb
+Ability: Drought
+Modest Nature
+- Heat Wave
+- Protect
+- Overheat
 - Solar Beam
+
+Regidrago @ Dragon Fang
+Ability: Dragon's Maw
+Timid Nature
+- Dragon Energy
+- Draco Meteor
+- Earth Power
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Fake Out
+- Wood Hammer
+- Grassy Glide
+- High Horsepower
+
+Zangoose @ Toxic Orb
+Ability: Toxic Boost
+Jolly Nature
+- Knock Off
+- Facade
+- Close Combat
+- Fake Out
+
+Whimsicott @ Focus Sash
+Ability: Prankster
+Timid Nature
+- Tailwind
+- Moonblast
+- Encore
+- Protect
+
+Pyroar @ Pyroarite
+Ability: Fire Mane
+Timid Nature
+- Heat Wave
+- Overheat
+- Protect
+- Scorching Sands
+
+######################################################################
+TEAM 49 — tonkyb · #2 at Raichu Rivalry (21 teams) · 6-3
+######################################################################
+Best team for Megas: Starmie
+
+Sneasler @ Psychic Seed
+Ability: Unburden
+Adamant Nature
+- Dire Claw
+- Rock Slide
+- Close Combat
+- Acrobatics
+
+Starmie @ Starminite
+Ability: Natural Cure
+Naive Nature
+- Expanding Force
+- Skill Swap
+- Power Gem
+- Liquidation
+
+Regigigas @ Sitrus Berry
+Ability: Slow Start
+Impish Nature
+- Wide Guard
+- Body Slam
+- Thunder Wave
+- Knock Off
+
+Indeedee ♀ @ Rocky Helmet
+Ability: Psychic Surge
+Bold Nature
+- Follow Me
+- Psychic
+- Helping Hand
+- Trick Room
+
+Scovillain @ Scovillainite
+Ability: Moody
+Bold Nature
+- Protect
+- Overheat
+- Rage Powder
+- Leech Seed
+
+Annihilape @ Choice Scarf
+Ability: Defiant
+Adamant Nature
+- Phantom Force
+- Storm Throw
+- Ice Punch
+- Rock Slide
+
+######################################################################
+TEAM 50 — b0sserino · #3 at [MD Shiny Tatsu to 1st] The Grim Challenge #14 (45 teams) · 6-3
+######################################################################
+Best team for Pairings: Gengar + Tatsugiri
+
+Dondozo @ Leftovers
+Ability: Unaware
+Adamant Nature
+- Wave Crash
+- Order Up
+- Earthquake
+- Protect
+
+Tatsugiri @ Tatsugirinite
+Ability: Commander
+Timid Nature
+- Muddy Water
+- Draco Meteor
+- Protect
+- Helping Hand
+
+Gengar @ Gengarite
+Ability: Cursed Body
+Modest Nature
+- Perish Song
+- Protect
+- Shadow Ball
+- Sludge Bomb
+
+Sneasler @ Grassy Seed
+Ability: Unburden
+Adamant Nature
+- Close Combat
+- Gunk Shot
+- Protect
+- Rock Tomb
+
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+Relaxed Nature
+- Flare Blitz
+- Fake Out
+- Parting Shot
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Brave Nature
+- Wood Hammer
+- Grassy Glide
+- Fake Out
+- U-turn
+
+######################################################################
+TEAM 51 — subhamcheee · #8 at ⚔️Torre Lotta Cup #5⚔️ 🏆50€ Amazon Gift Cards🏆 (138 teams) · 7-4
+######################################################################
+Best team for Megas: Lucario-Z
+
+Lucario @ Lucarionite Z
+Ability: Inner Focus
+Timid Nature
+- Protect
+- Calm Mind
+- Aura Sphere
+- Flash Cannon
+
+Salamence @ Salamencite
+Ability: Intimidate
+Modest Nature
+- Protect
+- Tailwind
+- Hyper Voice
+- Draco Meteor
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Fake Out
+- High Horsepower
+- Grassy Glide
+- Wood Hammer
+
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+Adamant Nature
+- Fake Out
+- Parting Shot
+- Throat Chop
+- Flare Blitz
+
+Ninetales-Alola @ Light Clay
+Ability: Snow Warning
+Timid Nature
+- Protect
+- Aurora Veil
+- Encore
+- Blizzard
+
+Basculegion-Male @ Choice Scarf
+Ability: Adaptability
+Jolly Nature
+- Wave Crash
+- Last Respects
+- Aqua Jet
+- Flip Turn
+
+######################################################################
+TEAM 52 — mufavgc · #88 at ⚔️Torre Lotta Cup #5⚔️ 🏆50€ Amazon Gift Cards🏆 (138 teams) · 2-0
+######################################################################
+Best team for Pairings: Charizard-Y + Salamence
+
+Terrakion @ Life Orb
+Ability: Justified
+Jolly Nature
+- Close Combat
+- Rock Slide
+- High Horsepower
+- Protect
+
+Whimsicott @ Focus Sash
+Ability: Prankster
+Timid Nature
+- Moonblast
+- Tailwind
+- Beat Up
+- Protect
+
+Charizard @ Charizardite Y
+Ability: Blaze
+Timid Nature
+- Heat Wave
+- Weather Ball
 - Scorching Sands
 - Protect
 
-######################################################################
-TEAM 84 — e1diablo · #33 at Mons at Noon - #1 - $10 Prize! (51 teams) · 1-2
-######################################################################
-Best team for Pairings: Chesnaught + Glimmora
+Salamence @ Salamencite
+Ability: Intimidate
+Timid Nature
+- Hyper Voice
+- Draco Meteor
+- Fire Blast
+- Protect
 
-Chesnaught @ Chesnaughtite
-Ability: Bulletproof
-Impish Nature
-- Spiky Shield
-- Iron Defense
-- Body Press
+Basculegion-Male @ Choice Band
+Ability: Adaptability
+Jolly Nature
+- Wave Crash
+- Last Respects
+- Aqua Jet
+- Phantom Force
+
+Kingambit @ Assault Vest
+Ability: Defiant
+Adamant Nature
+- Kowtow Cleave
+- Sucker Punch
+- Iron Head
+- Low Kick
+
+######################################################################
+TEAM 53 — celli1904 · #7 at Mons at Noon - #1 - $10 Prize! (51 teams) · 5-2
+######################################################################
+Best team for Pairings: Gardevoir + Heatran
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Fake Out
+- Grassy Glide
 - Wood Hammer
+- U-turn
+
+Primarina @ Leftovers
+Ability: Liquid Voice
+Modest Nature
+- Hyper Voice
+- Helping Hand
+- Moonblast
+- Protect
+
+Whimsicott @ Focus Sash
+Ability: Prankster
+Bold Nature
+- Tailwind
+- Protect
+- Moonblast
+- Encore
+
+Gardevoir @ Gardevoirite
+Ability: Trace
+Timid Nature
+- Hyper Voice
+- Psychic
+- Protect
+- Trick Room
+
+Heatran @ Heatranite
+Ability: Flash Fire
+Modest Nature
+- Protect
+- Heat Wave
+- Flash Cannon
+- Earth Power
+
+Sneasler @ Grassy Seed
+Ability: Unburden
+Adamant Nature
+- Dire Claw
+- Protect
+- Close Combat
+- Rock Slide
+
+######################################################################
+TEAM 54 — fericlay · #30 at Covert Cloak Champions #1 (151 teams) · 5-3
+######################################################################
+Best team for Megas: Latios
+
+Gengar @ Gengarite
+Ability: Cursed Body
+Timid Nature
+- Shadow Ball
+- Sludge Bomb
+- Protect
+- Haze
+
+Kingambit @ Chople Berry
+Ability: Defiant
+Adamant Nature
+- Kowtow Cleave
+- Iron Head
+- Sucker Punch
+- Low Kick
+
+Latios @ Latiosite
+Ability: Levitate
+Timid Nature
+- Luster Purge
+- Aura Sphere
+- Dragon Pulse
+- Protect
+
+Whimsicott @ Focus Sash
+Ability: Prankster
+Timid Nature
+- Encore
+- Moonblast
+- Tailwind
+- Protect
+
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+Adamant Nature
+- Fake Out
+- Flare Blitz
+- Parting Shot
+- Darkest Lariat
+
+Basculegion-Male @ Choice Band
+Ability: Adaptability
+Jolly Nature
+- Wave Crash
+- Aqua Jet
+- Last Respects
+- Flip Turn
+
+######################################################################
+TEAM 55 — soup117 · #17 at 🍋Sitrus-Series🍋|Champions-MD|#85 (150 teams) · 5-3
+######################################################################
+Best team for Megas: Sceptile
+
+Palafin @ Choice Band
+Ability: Zero to Hero
+Adamant Nature
+- Ice Punch
+- Jet Punch
+- Flip Turn
+- Close Combat
+
+Incineroar @ Eject Button
+Ability: Intimidate
+Careful Nature
+- Flare Blitz
+- Fake Out
+- Helping Hand
+- Parting Shot
+
+Tsareena @ Assault Vest
+Ability: Queenly Majesty
+Adamant Nature
+- Trop Kick
+- Low Kick
+- Triple Axel
+- Payback
+
+Ninetales-Alola @ Never-Melt Ice
+Ability: Snow Warning
+Timid Nature
+- Blizzard
+- Aurora Veil
+- Moonblast
+- Freeze-Dry
+
+Regieleki @ Magnet
+Ability: Transistor
+Timid Nature
+- Electroweb
+- Thunderbolt
+- Protect
+- Volt Switch
+
+Sceptile @ Sceptilite
+Ability: Overgrow
+Modest Nature
+- Leaf Storm
+- Earth Power
+- Dragon Pulse
+- Protect
+
+######################################################################
+TEAM 56 — jewelrii · #7 at VGC Indigo League #9 (Prize: Shiny Heatran) (60 teams) · 5-3
+######################################################################
+Best team for Megas: Greninja
+
+Greninja @ Greninjite
+Ability: Battle Bond
+Modest Nature
+- Protect
+- Water Shuriken
+- Dark Pulse
+- Ice Beam
+
+Heatran @ Life Orb
+Ability: Flash Fire
+Modest Nature
+- Protect
+- Heat Wave
+- Flash Cannon
+- Earth Power
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Fake Out
+- Grassy Glide
+- Wood Hammer
+- high horsepower
+
+Scovillain @ Scovillainite
+Ability: Moody
+Bold Nature
+- Protect
+- Fire Spin
+- Leech Seed
+- Rage Powder
+
+Dragonite @ Silk Scarf
+Ability: Multiscale
+Adamant Nature
+- Protect
+- Dragon Claw
+- Extreme Speed
+- Haze
+
+Ninetales-Alola @ Focus Sash
+Ability: Snow Warning
+Timid Nature
+- Protect
+- Encore
+- Aurora Veil
+- Freeze-Dry
+
+######################################################################
+TEAM 57 — snakeart · #15 at 🏆 METAVGC ARENA #6 | REG M-D | $10 🏆 (114 teams) · 5-3
+######################################################################
+Best team for Megas: Venusaur
+
+Sableye @ Light Ball
+Ability: Prankster
+Sassy Nature
+- Light Screen
+- Reflect
+- Sunny Day
+- Foul Play
+
+Milotic @ Flame Orb
+Ability: Marvel Scale
+Bold Nature
+- Life Dew
+- Wrap
+- Protect
+- Haze
+
+Venusaur @ Venusaurite
+Ability: Chlorophyll
+Bold Nature
+- Toxic
+- Leech Seed
+- Protect
+- Earth Power
+
+Registeel @ Assault Vest
+Ability: Clear Body
+Impish Nature
+- Body Press
+- Steel Roller
+- Iron Head
+- Stomping Tantrum
+
+Incineroar @ Chople Berry
+Ability: Intimidate
+Careful Nature
+- Flare Blitz
+- Parting Shot
+- Fake Out
+- Darkest Lariat
+
+Florges @ Leftovers
+Ability: Flower Veil
+Bold Nature
+- Moonblast
+- Pollen Puff
+- Protect
+- Wish
+
+######################################################################
+TEAM 58 — delfino · #27 at Covert Cloak Champions #1 (151 teams) · 5-3
+######################################################################
+Best team for Pairings: Froslass + Heatran
+
+Heatran @ Heatranite
+Ability: Flash Fire
+Quiet Nature
+- Ancient Power
+- Flash Cannon
+- Heat Wave
+- Protect
+
+Regidrago @ Life Orb
+Ability: Dragon's Maw
+Timid Nature
+- Draco Meteor
+- Dragon Energy
+- Earth Power
+- Protect
+
+Froslass @ Froslassite
+Ability: Cursed Body
+Timid Nature
+- Aurora Veil
+- Blizzard
+- Protect
+- Shadow Ball
+
+Greninja @ Focus Sash
+Ability: Battle Bond
+Timid Nature
+- Extrasensory
+- Water Shuriken
+- Dark Pulse
+- Protect
+
+Sneasler @ White Herb
+Ability: Unburden
+Jolly Nature
+- Close Combat
+- Dire Claw
+- Fake Out
+- Protect
+
+Sinistcha @ Sitrus Berry
+Ability: Hospitality
+Bold Nature
+- Protect
+- Matcha Gotcha
+- Rage Powder
+- Trick Room
+
+######################################################################
+TEAM 59 — pichy8 · #31 at Covert Cloak Champions #1 (151 teams) · 5-3
+######################################################################
+Best team for Pairings: Golisopod + Tatsugiri
+
+Sneasler @ White Herb
+Ability: Unburden
+Jolly Nature
+- Fake Out
+- Protect
+- Close Combat
+- Dire Claw
+
+Golisopod @ Golisopite
+Ability: Emergency Exit
+Adamant Nature
+- Leech Life
+- Sucker Punch
+- Protect
+- Swords Dance
+
+Archaludon @ Assault Vest
+Ability: Stamina
+Calm Nature
+- Flash Cannon
+- Draco Meteor
+- Snarl
+- Brick Break
+
+Tatsugiri @ Tatsugirinite
+Ability: Commander
+Timid Nature
+- Muddy Water
+- Draco Meteor
+- Icy Wind
+- Protect
+
+Dondozo @ Leftovers
+Ability: Unaware
+Adamant Nature
+- Wave Crash
+- Order Up
+- Earthquake
+- Protect
+
+Regidrago @ Choice Scarf
+Ability: Dragon's Maw
+Timid Nature
+- Dragon Energy
+- Draco Meteor
+- Ancient Power
+- Earth Power
+
+######################################################################
+TEAM 60 — rulervgc · #6 at VGC Indigo League #9 (Prize: Shiny Heatran) (60 teams) · 5-3
+######################################################################
+Best team for Pairings: Floette + Tatsugiri
+
+Tatsugiri @ Tatsugirinite
+Ability: Storm Drain
+Bold Nature
+- Draco Meteor
+- Muddy Water
+- Nasty Plot
+- Protect
+
+Floette @ Floettite
+Ability: Flower Veil
+Modest Nature
+- Moonblast
+- Draining Kiss
+- Calm Mind
+- Protect
 
 Rillaboom @ Assault Vest
 Ability: Grassy Surge
@@ -4440,49 +3175,73 @@ Adamant Nature
 - Wood Hammer
 - High Horsepower
 
-Pelipper @ Focus Sash
-Ability: Drizzle
+Incineroar @ Mirror Herb
+Ability: Intimidate
+Careful Nature
+- Fake Out
+- Parting Shot
+- Flare Blitz
+- Darkest Lariat
+
+Gholdengo @ Life Orb
+Ability: Good as Gold
 Modest Nature
+- Make It Rain
+- Shadow Ball
+- Nasty Plot
 - Protect
-- Wide Guard
-- Weather Ball
-- Hurricane
 
-Basculegion-Male @ Life Orb
-Ability: Swift Swim
-Jolly Nature
-- Last Respects
-- Wave Crash
-- Protect
-- Aqua Jet
-
-Kingambit @ Black Glasses
-Ability: Defiant
+Flamigo @ Focus Sash
+Ability: Scrappy
 Adamant Nature
-- Protect
-- Sucker Punch
-- Kowtow Cleave
-- Swords Dance
-
-Glimmora @ Glimmoranite
-Ability: Toxic Debris
-Timid Nature
-- Spiky Shield
-- Earth Power
-- Power Gem
-- Sludge Bomb
+- Close Combat
+- Detect
+- Brave Bird
+- Wide Guard
 
 ######################################################################
-TEAM 85 — gus_0z · #27 at Off Meta Fight Club #13 (No restrictions) M-D (59 teams) · 1-2
+TEAM 61 — malyssious · #55 at 🍋Sitrus-Series🍋|Champions-MD|#85 (150 teams) · 3-1
 ######################################################################
-Best team for Pairings: Aerodactyl + Raichu-Y
+Best team for Pairings: Heatran + Tatsugiri
 
-Regidrago @ Dragon Fang
-Ability: Dragon's Maw
+Heatran @ Heatranite
+Ability: Flash Fire
 Modest Nature
-- Dragon Energy
-- Draco Meteor
+- Heat Wave
+- Heavy Slam
 - Earth Power
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Impish Nature
+- Wood Hammer
+- Grassy Glide
+- Fake Out
+- High Horsepower
+
+Dondozo @ Leftovers
+Ability: Unaware
+Adamant Nature
+- Wave Crash
+- Earthquake
+- Order Up
+- Protect
+
+Tatsugiri @ Tatsugirinite
+Ability: Commander
+Timid Nature
+- Muddy Water
+- Draco Meteor
+- Icy Wind
+- Protect
+
+Regieleki @ Focus Sash
+Ability: Transistor
+Timid Nature
+- Electroweb
+- Thunderbolt
+- Volt Switch
 - Protect
 
 Gholdengo @ Life Orb
@@ -4493,15 +3252,1157 @@ Modest Nature
 - Nasty Plot
 - Protect
 
-Volcarona @ Sitrus Berry
-Ability: Flame Body
+######################################################################
+TEAM 62 — moongeistbeams · #5 at Texas Throwdown #3 - Texas USPA Tryout (20 teams) · 3-1
+######################################################################
+Best team for Pairings: Latias + Raichu-Y
+
+Raichu @ Raichunite Y
+Ability: Lightning Rod
 Timid Nature
+- Zap Cannon
+- Focus Blast
+- Fake Out
+- Protect
+
+Latias @ Latiasite
+Ability: Levitate
+Timid Nature
+- Draco Meteor
+- Mist Ball
+- Tailwind
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Wood Hammer
+- Grassy Glide
+- High Horsepower
+- Fake Out
+
+Primarina @ Leftovers
+Ability: Liquid Voice
+Modest Nature
+- Hyper Voice
+- Moonblast
+- Calm Mind
+- Protect
+
+Heatran @ Shuca Berry
+Ability: Flash Fire
+Modest Nature
+- Heat Wave
+- Flash Cannon
+- Earth Power
+- Protect
+
+Sneasler @ White Herb
+Ability: Unburden
+Adamant Nature
+- Dire Claw
+- Close Combat
+- Fake Out
+- Protect
+
+######################################################################
+TEAM 63 — silverland · #3 at Amyverse VGC Arena Reg. M-D Special ⭐ (26 teams) · 4-2
+######################################################################
+Best team for Megas: Hawlucha
+
+Hawlucha @ Hawluchanite
+Ability: Mold Breaker
+Jolly Nature
+- Entrainment
+- Coaching
+- Flying Press
+- Protect
+
+Indeedee ♀ @ Psychic Seed
+Ability: Psychic Surge
+Relaxed Nature
+- Follow Me
+- Trick Room
+- Terrain Pulse
+- Heal Pulse
+
+Snorlax @ Leftovers
+Ability: Thick Fat
+Relaxed Nature
+- Stockpile
+- Protect
+- Fissure
+- Smack Down
+
+Regidrago @ Dragon Fang
+Ability: Dragon's Maw
+Timid Nature
+- Draco Meteor
+- Dragon Energy
+- Protect
+- Earth Power
+
+Sinistcha @ Sitrus Berry
+Ability: Hospitality
+Bold Nature
+- Protect
+- Life Dew
+- Matcha Gotcha
 - Rage Powder
-- Struggle Bug
-- Overheat
+
+Regieleki @ Focus Sash
+Ability: Transistor
+Modest Nature
+- Electroweb
+- Light Screen
+- Reflect
+- Eerie Impulse
+
+######################################################################
+TEAM 64 — lukasjoel1 · #7 at ApexVGC REG MD TOUR-1 (Prize-Shiny Tatsugiri) (52 teams) · 4-2
+######################################################################
+Best team for Pairings: Raichu-Y + Tatsugiri
+
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+Timid Nature
+- Zap Cannon
+- Focus Blast
+- Fake Out
+- Protect
+
+Garchomp @ Life Orb
+Ability: Rough Skin
+Jolly Nature
+- Stomping Tantrum
+- Dragon Claw
+- Rock Slide
 - Protect
 
 Rillaboom @ Miracle Seed
+Ability: Grassy Surge
+Adamant Nature
+- Wood Hammer
+- Grassy Glide
+- Stomping Tantrum
+- Fake Out
+
+Tatsugiri @ Tatsugirinite
+Ability: Commander
+Timid Nature
+- Draco Meteor
+- Muddy Water
+- Protect
+- Icy Wind
+
+Dondozo @ Leftovers
+Ability: Unaware
+Adamant Nature
+- Order Up
+- Earthquake
+- Protect
+- Liquidation
+
+Sylveon @ Fairy Feather
+Ability: Pixilate
+Modest Nature
+- Hyper Beam
+- Hyper Voice
+- Quick Attack
+- Detect
+
+######################################################################
+TEAM 65 — maj0r · #4 at ApexVGC REG MD TOUR-1 (Prize-Shiny Tatsugiri) (52 teams) · 4-2
+######################################################################
+Best team for Pairings: Froslass + Tatsugiri
+
+Froslass @ Froslassite
+Ability: Cursed Body
+Modest Nature
+- Blizzard
+- Shadow Ball
+- Aurora Veil
+- Protect
+
+Regieleki @ Focus Sash
+Ability: Transistor
+Modest Nature
+- Electroweb
+- Thunderbolt
+- Protect
+- Volt Switch
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Fake Out
+- U-turn
+- Wood Hammer
+- High Horsepower
+
+Sneasler @ Grassy Seed
+Ability: Unburden
+Adamant Nature
+- Close Combat
+- Dire Claw
+- Protect
+- Rock Slide
+
+Tatsugiri @ Tatsugirinite
+Ability: Commander
+Modest Nature
+- Draco Meteor
+- Muddy Water
+- Protect
+- Soak
+
+Dondozo @ Leftovers
+Ability: Unaware
+Adamant Nature
+- Wave Crash
+- Protect
+- Order Up
+- Stomping Tantrum
+
+######################################################################
+TEAM 66 — begonia17 · #4 at Sunday Showdown #8 (60 teams) · 5-2
+######################################################################
+Best team for Megas: Meganium
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Wood Hammer
+- Grassy Glide
+- High Horsepower
+- Fake Out
+
+Kingambit @ Life Orb
+Ability: Defiant
+Adamant Nature
+- Sucker Punch
+- Kowtow Cleave
+- Swords Dance
+- Protect
+
+Sneasler @ Grassy Seed
+Ability: Unburden
+Adamant Nature
+- Close Combat
+- Dire Claw
+- Swords Dance
+- Protect
+
+Meganium @ Meganiumite
+Ability: Overgrow
+Timid Nature
+- Solar Beam
+- Dazzling Gleam
+- Weather Ball
+- Protect
+
+Latias @ Rocky Helmet
+Ability: Levitate
+Timid Nature
+- Draco Meteor
+- Recover
+- Mist Ball
+- Tailwind
+
+Heatran @ Shuca Berry
+Ability: Flash Fire
+Modest Nature
+- Heat Wave
+- Flash Cannon
+- Earth Power
+- Protect
+
+######################################################################
+TEAM 67 — karlfring · #4 at London Corviknights VGC Weekly Tour 24! (Reg M-D) (38 teams) · 5-2
+######################################################################
+Best team for Pairings: Floette + Froslass
+
+Froslass @ Froslassite
+Ability: Cursed Body
+Modest Nature
+- Blizzard
+- Shadow Ball
+- Aurora Veil
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Fake Out
+- Wood Hammer
+- Grassy Glide
+- High Horsepower
+
+Incineroar @ Chople Berry
+Ability: Intimidate
+Careful Nature
+- Fake Out
+- Taunt
+- Flare Blitz
+- Parting Shot
+
+Floette @ Floettite
+Ability: Flower Veil
+Modest Nature
+- Protect
+- Calm Mind
+- Dazzling Gleam
+- Draining Kiss
+
+Sneasler @ White Herb
+Ability: Unburden
+Adamant Nature
+- Close Combat
+- Gunk Shot
+- Rock Tomb
+- Protect
+
+Basculegion-Male @ Choice Scarf
+Ability: Adaptability
+Jolly Nature
+- Wave Crash
+- Last Respects
+- Aqua Jet
+- Flip Turn
+
+######################################################################
+TEAM 68 — hufflemarv · played 🏆 METAVGC ARENA #6 | REG M-D | $10 🏆 (114 teams) · 0-0
+######################################################################
+Best team for Megas: Chesnaught
+
+Camerupt @ Cameruptite
+Ability: Solid Rock
+Quiet Nature
+- Protect
+- Heat Wave
+- Earth Power
+- Ancient Power
+
+Armarouge @ Focus Sash
+Ability: Flash Fire
+Quiet Nature
+- Expanding Force
+- Wide Guard
+- Armor Cannon
+- Trick Room
+
+Primarina @ Leftovers
+Ability: Liquid Voice
+Quiet Nature
+- Haze
+- Hyper Voice
+- Moonblast
+- Calm Mind
+
+Indeedee ♀ @ Psychic Seed
+Ability: Psychic Surge
+Sassy Nature
+- Psychic
+- Helping Hand
+- Trick Room
+- Follow Me
+
+Chesnaught @ Chesnaughtite
+Ability: Bulletproof
+Adamant Nature
+- Spiky Shield
+- Rock Slide
+- Drain Punch
+- Wood Hammer
+
+Kingambit @ Life Orb
+Ability: Defiant
+Adamant Nature
+- Kowtow Cleave
+- Sucker Punch
+- Iron Head
+- Swords Dance
+
+######################################################################
+TEAM 69 — viniciusr · #13 at Talon's FIGHT CLUB #112 POKEMON CHAMPIONS REG M-D (68 teams) · 4-3
+######################################################################
+Best team for Megas: Altaria
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Wood Hammer
+- Fake Out
+- U-turn
+- Grassy Glide
+
+Regidrago @ Choice Scarf
+Ability: Dragon's Maw
+Timid Nature
+- Earth Power
+- Dragon Energy
+- Draco Meteor
+- Power Gem
+
+Excadrill @ Focus Sash
+Ability: Sand Rush
+Adamant Nature
+- Rock Slide
+- High Horsepower
+- Iron Head
+- Protect
+
+Tyranitar @ Tyranitarite
+Ability: Sand Stream
+Adamant Nature
+- Rock Slide
+- Knock Off
+- Low Kick
+- Protect
+
+Sneasler @ Grassy Seed
+Ability: Unburden
+Adamant Nature
+- Fake Out
+- Close Combat
+- Dire Claw
+- Protect
+
+Altaria @ Altarianite
+Ability: Cloud Nine
+Modest Nature
+- Hyper Voice
+- Protect
+- Tailwind
+- Haze
+
+######################################################################
+TEAM 70 — highhonorsjacob · #4 at 𝗡𝗲𝗺𝗲 𝗪𝗲𝗲𝗸𝗹𝘆 𝗠-𝐃 𝗧𝗼𝘂𝗿 🏆 #𝟕𝟖 (41 teams) · 4-3
+######################################################################
+Best team for Megas: Sharpedo
+
+Sharpedo @ Sharpedonite
+Ability: Speed Boost
+Adamant Nature
+- Crunch
+- Ice Fang
+- Psychic Fangs
+- Protect
+
+Regieleki @ Choice Specs
+Ability: Transistor
+Timid Nature
+- Ancient Power
+- Thunderbolt
+- Volt Switch
+- Electroweb
+
+Whimsicott @ Focus Sash
+Ability: Prankster
+Timid Nature
+- Tailwind
+- Protect
+- Moonblast
+- Encore
+
+Charizard @ Charizardite Y
+Ability: Blaze
+Timid Nature
+- Heat Wave
+- Weather Ball
+- Solar Beam
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Wood Hammer
+- Grassy Glide
+- High Horsepower
+- Fake Out
+
+Sneasler @ Grassy Seed
+Ability: Unburden
+Adamant Nature
+- Protect
+- Dire Claw
+- Close Combat
+- Coaching
+
+######################################################################
+TEAM 71 — gelskii · played Outlanders: Encampment #2 M-D KICKOFF (50 teams) · 0-0
+######################################################################
+Best team for Pairings: Garchomp-Z + Raichu-Y
+
+Heatran @ Life Orb
+Ability: Flash Fire
+Modest Nature
+- Protect
+- Magma Storm
+- Flash Cannon
+- Earth Power
+
+Garchomp @ Garchompite Z
+Ability: Rough Skin
+Modest Nature
+- Protect
+- Draco Meteor
+- Earth Power
+- Power Gem
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Fake Out
+- Grassy Glide
+- Wood Hammer
+- High Horsepower
+
+Basculegion-Male @ Choice Scarf
+Ability: Adaptability
+Adamant Nature
+- Aqua Jet
+- Flip Turn
+- Wave Crash
+- Last Respects
+
+Ninetales-Alola @ Light Clay
+Ability: Snow Warning
+Timid Nature
+- Protect
+- Moonblast
+- Blizzard
+- Aurora Veil
+
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+Timid Nature
+- Fake Out
+- Protect
+- Zap Cannon
+- Focus Blast
+
+######################################################################
+TEAM 72 — taccat · #4 at VGC Indigo League #9 (Prize: Shiny Heatran) (60 teams) · 6-3
+######################################################################
+Best team for Megas: Baxcalibur
+
+Baxcalibur @ Baxcalibrite
+Ability: Thermal Exchange
+Adamant Nature
+- Protect
+- Glaive Rush
+- Ice Shard
+- High Horsepower
+
+Regieleki @ Magnet
+Ability: Transistor
+Modest Nature
+- Protect
+- Thunderbolt
+- Electroweb
+- Screech
+
+Sylveon @ Fairy Feather
+Ability: Pixilate
+Modest Nature
+- Protect
+- Hyper Voice
+- Yawn
+- Quick Attack
+
+Heatran @ Shuca Berry
+Ability: Flash Fire
+Modest Nature
+- Protect
+- Heat Wave
+- Earth Power
+- Flash Cannon
+
+Basculegion-Male @ Focus Sash
+Ability: Adaptability
+Jolly Nature
+- Liquidation
+- Aqua Jet
+- Last Respects
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Grassy Glide
+- Fake Out
+- Wood Hammer
+- High Horsepower
+
+######################################################################
+TEAM 73 — svenny · #4 at ValkrixVGC Rising Champions League #14 (18 teams) · 3-3
+######################################################################
+Best team for Pairings: Raichu-X + Staraptor
+
+Raichu @ Raichunite X
+Ability: Lightning Rod
+Jolly Nature
+- Volt Tackle
+- Charm
+- Fake Out
+- Feint
+
+Staraptor @ Staraptite
+Ability: Intimidate
+Jolly Nature
+- Brave Bird
+- Close Combat
+- Tailwind
+- Protect
+
+Regieleki @ Choice Specs
+Ability: Transistor
+Timid Nature
+- Thunderbolt
+- Volt Switch
+- Electroweb
+- Rising Voltage
+
+Primarina @ Sitrus Berry
+Ability: Liquid Voice
+Quiet Nature
+- Hyper Voice
+- Moonblast
+- Encore
+- Protect
+
+Gholdengo @ Life Orb
+Ability: Good as Gold
+Modest Nature
+- Make It Rain
+- Shadow Ball
+- Nasty Plot
+- Protect
+
+Garchomp @ Choice Scarf
+Ability: Rough Skin
+Jolly Nature
+- Dragon Claw
+- Stomping Tantrum
+- Earthquake
+- Rock Tomb
+
+######################################################################
+TEAM 74 — tinypeener · #9 at Thavorian Trials 15 (M-D) (28 teams) · 3-2
+######################################################################
+Best team for Megas: Beedrill
+
+Beedrill @ Beedrillite
+Ability: Sniper
+Jolly Nature
+- U-turn
+- Poison Jab
+- Drill Run
+- String Shot
+
+Basculegion-Male @ Choice Band
+Ability: Adaptability
+Adamant Nature
+- Wave Crash
+- Flip Turn
+- Last Respects
+- Aqua Jet
+
+Mamoswine @ Choice Scarf
+Ability: Thick Fat
+Adamant Nature
+- High Horsepower
+- Icicle Crash
+- Rock Slide
+- Earthquake
+
+Talonflame @ Sharp Beak
+Ability: Gale Wings
+Jolly Nature
+- Dual Wingbeat
+- Flare Blitz
+- Quick Guard
+- Tailwind
+
+Ninetales-Alola @ Focus Sash
+Ability: Snow Warning
+Timid Nature
+- Blizzard
+- Freeze-Dry
+- Aurora Veil
+- Protect
+
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+Modest Nature
+- Zap Cannon
+- Focus Blast
+- Encore
+- Protect
+
+######################################################################
+TEAM 75 — agreed1 · #13 at Off Meta Fight Club #13 (No restrictions) M-D (59 teams) · 3-2
+######################################################################
+Best team for Megas: Lucario
+
+Regieleki @ Focus Sash
+Ability: Transistor
+Modest Nature
+- Electroweb
+- Thunderbolt
+- Volt Switch
+- Protect
+
+Regidrago @ Choice Specs
+Ability: Dragon's Maw
+Timid Nature
+- Dragon Energy
+- Earth Power
+- Dragon Pulse
+- Ancient Power
+
+Heatran @ Life Orb
+Ability: Flash Fire
+Modest Nature
+- Heat Wave
+- Flash Cannon
+- Earth Power
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Fake Out
+- Grassy Glide
+- Wood Hammer
+- U-turn
+
+Lucario @ Lucarionite
+Ability: Inner Focus
+Jolly Nature
+- Close Combat
+- Meteor Mash
+- Ice Punch
+- Detect
+
+Sceptile @ Sceptilite
+Ability: Overgrow
+Modest Nature
+- Energy Ball
+- Earth Power
+- Dragon Pulse
+- Detect
+
+######################################################################
+TEAM 76 — naek_vgc · #6 at Chilled Beans - M-D VGC Testfire 4x Heatran Prizes (20 teams) · 3-2
+######################################################################
+Best team for Pairings: Heatran + Latias
+
+Heatran @ Heatranite
+Ability: Flash Fire
+Modest Nature
+- Heat Wave
+- Earth Power
+- Flash Cannon
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Fake Out
+- Grassy Glide
+- Wood Hammer
+- High Horsepower
+
+Primarina @ Sitrus Berry
+Ability: Liquid Voice
+Modest Nature
+- Hyper Voice
+- Moonblast
+- Haze
+- Protect
+
+Tyranitar @ Choice Scarf
+Ability: Sand Stream
+Jolly Nature
+- Rock Slide
+- Knock Off
+- Ice Punch
+- Low Kick
+
+Houndstone @ Life Orb
+Ability: Sand Rush
+Jolly Nature
+- Last Respects
+- Stomping Tantrum
+- Will-O-Wisp
+- Protect
+
+Latias @ Latiasite
+Ability: Levitate
+Bold Nature
+- Dragon Pulse
+- Mist Ball
+- Tailwind
+- Protect
+
+######################################################################
+TEAM 77 — hirseknabe · #25 at ⚔️Torre Lotta Cup #5⚔️ 🏆50€ Amazon Gift Cards🏆 (138 teams) · 6-3
+######################################################################
+Best team for Megas: Kangaskhan
+
+Aerodactyl @ Aerodactylite
+Ability: Tough Claws
+Jolly Nature
+- Rock Slide
+- Dual Wingbeat
+- Protect
+- Tailwind
+
+Kangaskhan @ Kangaskhanite
+Ability: Scrappy
+Adamant Nature
+- Double-Edge
+- Fake Out
+- Low Kick
+- Sucker Punch
+
+Vileplume @ Focus Sash
+Ability: Chlorophyll
+Timid Nature
+- Leaf Storm
+- Protect
+- Sleep Powder
+- After You
+
+Regidrago @ Life Orb
+Ability: Dragon's Maw
+Modest Nature
+- Dragon Energy
+- Draco Meteor
+- Earth Power
+- Protect
+
+Torkoal @ Charcoal
+Ability: Drought
+Quiet Nature
+- Eruption
+- Weather Ball
+- Earth Power
+- Protect
+
+Farigiraf @ Colbur Berry
+Ability: Armor Tail
+Quiet Nature
+- Hyper Voice
+- Psychic
+- Protect
+- Trick Room
+
+######################################################################
+TEAM 78 — tricki · #17 at Talon's FIGHT CLUB #112 POKEMON CHAMPIONS REG M-D (68 teams) · 3-3
+######################################################################
+Best team for Megas: Chandelure
+
+Chandelure @ Chandelurite
+Ability: Flash Fire
+Modest Nature
+- Heat Wave
+- Shadow Ball
+- Trick Room
+- Protect
+
+Regice @ Leftovers
+Ability: Ice Body
+Modest Nature
+- Blizzard
+- Ice Beam
+- Thunderbolt
+- Protect
+
+Ninetales-Alola @ Focus Sash
+Ability: Snow Warning
+Timid Nature
+- Freeze-Dry
+- Moonblast
+- Aurora Veil
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Brave Nature
+- Fake Out
+- Wood Hammer
+- Grassy Glide
+- Knock Off
+
+Flamigo @ Choice Band
+Ability: Scrappy
+Jolly Nature
+- Close Combat
+- Brave Bird
+- Throat Chop
+- U-turn
+
+Glimmora @ Glimmoranite
+Ability: Toxic Debris
+Modest Nature
+- Power Gem
+- Sludge Bomb
+- Earth Power
+- Spiky Shield
+
+######################################################################
+TEAM 79 — mr_mongol · #32 at Friday Fight Night 84! $50 Prize & Team Report M-D (176 teams) · 4-4
+######################################################################
+Best team for Megas: Scrafty
+
+Gholdengo @ Choice Specs
+Ability: Good as Gold
+Timid Nature
+- Make It Rain
+- Shadow Ball
+- Flash Cannon
+- Thunderbolt
+
+Charizard @ Charizardite Y
+Ability: Solar Power
+Timid Nature
+- Heat Wave
+- Weather Ball
+- Solar Beam
+- Protect
+
+Garchomp @ Choice Band
+Ability: Rough Skin
+Jolly Nature
+- Dragon Claw
+- Stomping Tantrum
+- Rock Slide
+- Earthquake
+
+Glimmora @ Focus Sash
+Ability: Toxic Debris
+Modest Nature
+- Power Gem
+- Sludge Bomb
+- Earth Power
+- Spiky Shield
+
+Scrafty @ Scraftinite
+Ability: Intimidate
+Adamant Nature
+- Knock Off
+- Close Combat
+- Fake Out
+- Detect
+
+Whimsicott @ Occa Berry
+Ability: Prankster
+Timid Nature
+- Moonblast
+- Encore
+- Tailwind
+- Protect
+
+######################################################################
+TEAM 80 — heisenberg81 · #8 at Sunday Showdown #8 (60 teams) · 5-2
+######################################################################
+Best team for Pairings: Metagross + Staraptor
+
+Staraptor @ Staraptite
+Ability: Intimidate
+Careful Nature
+- Brave Bird
+- Close Combat
+- Protect
+- Roost
+
+Metagross @ Metagrossite
+Ability: Clear Body
+Impish Nature
+- Cosmic Power
+- Rest
+- Earthquake
+- Body Press
+
+Grimmsnarl @ Light Clay
+Ability: Prankster
+Impish Nature
+- Light Screen
+- Reflect
+- Spirit Break
+- Parting Shot
+
+Sinistcha @ Sitrus Berry
+Ability: Hospitality
+Calm Nature
+- Trick Room
+- Matcha Gotcha
+- Life Dew
+- Rage Powder
+
+Basculegion-Male @ Focus Sash
+Ability: Adaptability
+Adamant Nature
+- Wave Crash
+- Last Respects
+- Aqua Jet
+- Protect
+
+Flamigo @ Leftovers
+Ability: Costar
+Careful Nature
+- Brave Bird
+- Close Combat
+- Roost
+- Detect
+
+######################################################################
+TEAM 81 — drinsanity211 · played VGC Indigo League #9 (Prize: Shiny Heatran) (60 teams) · 0-0
+######################################################################
+Best team for Megas: Audino
+
+Registeel @ Leftovers
+Ability: Clear Body
+Relaxed Nature
+- Iron Defense
+- Body Press
+- Heavy Slam
+- Protect
+
+Regice @ Assault Vest
+Ability: Clear Body
+Modest Nature
+- Icy Wind
+- Ice Beam
+- Thunderbolt
+- Mirror Coat
+
+Regidrago @ Dragon Fang
+Ability: Dragon's Maw
+Modest Nature
+- Dragon Energy
+- Draco Meteor
+- Earth Power
+- Protect
+
+Regieleki @ Focus Sash
+Ability: Transistor
+Modest Nature
+- Protect
+- Thunderbolt
+- Volt Switch
+- Electroweb
+
+Audino @ Audinite
+Ability: Regenerator
+Sassy Nature
+- Life Dew
+- Trick Room
+- Yawn
+- Protect
+
+Indeedee ♀ @ Psychic Seed
+Ability: Psychic Surge
+Relaxed Nature
+- Psychic
+- Follow Me
+- Trick Room
+- Protect
+
+######################################################################
+TEAM 82 — kapi · #30 at 🏰Fort Tournaments🏰REGULATION M-D $20+ SHINY (62 teams) · 2-2
+######################################################################
+Best team for Pairings: Salamence + Tatsugiri
+
+Heatran @ Life Orb
+Ability: Flash Fire
+Modest Nature
+- Heat Wave
+- Earth Power
+- Flash Cannon
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Wood Hammer
+- Grassy Glide
+- High Horsepower
+- Fake Out
+
+Regieleki @ Choice Specs
+Ability: Transistor
+Timid Nature
+- Electroweb
+- Thunderbolt
+- Volt Switch
+- Thunder Cage
+
+Sneasler @ White Herb
+Ability: Unburden
+Adamant Nature
+- Close Combat
+- Dire Claw
+- Fake Out
+- Protect
+
+Salamence @ Salamencite
+Ability: Intimidate
+Timid Nature
+- Hyper Voice
+- Draco Meteor
+- Tailwind
+- Protect
+
+Tatsugiri @ Tatsugirinite
+Ability: Storm Drain
+Modest Nature
+- Dragon Pulse
+- Hydro Pump
+- Icy Wind
+- Protect
+
+######################################################################
+TEAM 83 — codritax · played Friday Fight Night 84! $50 Prize & Team Report M-D (176 teams) · 0-0
+######################################################################
+Best team for Megas: Lopunny
+
+Lopunny @ Lopunnite
+Ability: Limber
+Jolly Nature
+- Triple Axel
+- Close Combat
+- Fake Out
+- Protect
+
+Basculegion-Male @ Choice Scarf
+Ability: Adaptability
+Jolly Nature
+- Wave Crash
+- Aqua Jet
+- Last Respects
+- Flip Turn
+
+Floette @ Floettite
+Ability: Flower Veil
+Modest Nature
+- Dazzling Gleam
+- Draining Kiss
+- Calm Mind
+- Protect
+
+Heatran @ Life Orb
+Ability: Flash Fire
+Modest Nature
+- Heat Wave
+- Flash Cannon
+- Earth Power
+- Protect
+
+Rillaboom @ Assault Vest
 Ability: Grassy Surge
 Adamant Nature
 - Fake Out
@@ -4509,395 +4410,861 @@ Adamant Nature
 - Grassy Glide
 - Wood Hammer
 
-Aerodactyl @ Aerodactylite
-Ability: Unnerve
+Garchomp @ Choice Band
+Ability: Rough Skin
 Jolly Nature
-- Tailwind
-- Wide Guard
-- Dual Wingbeat
 - Rock Slide
+- Dragon Claw
+- Poison Jab
+- Stomping Tantrum
 
-Raichu @ Raichunite Y
-Ability: Lightning Rod
-Hasty Nature
-- Fake Out
-- Zap Cannon
-- Focus Blast
+######################################################################
+TEAM 84 — chs · #7 at 제5회 너클시티 챌린저스 [Hammerlocke Challengers] (21 teams) · 3-3
+######################################################################
+Best team for Megas: Excadrill
+
+Regidrago @ Dragon Fang
+Ability: Dragon's Maw
+Modest Nature
+- Dragon Energy
+- Draco Meteor
+- Earth Power
 - Protect
 
-######################################################################
-TEAM 86 — gaergaeaf · #28 at Off Meta Fight Club #13 (No restrictions) M-D (59 teams) · 1-2
-######################################################################
-Best team for Pairings: Raichu-X + Scovillain
+Whimsicott @ Focus Sash
+Ability: Prankster
+Timid Nature
+- Moonblast
+- Tailwind
+- Encore
+- Protect
 
-Scovillain @ Scovillainite
-Ability: Chlorophyll
+Farigiraf @ Colbur Berry
+Ability: Armor Tail
 Bold Nature
-- Overheat
-- Leech Seed
-- Rage Powder
 - Protect
+- Thunderbolt
+- Trick Room
+- Psychic
 
-Raichu @ Raichunite X
-Ability: Lightning Rod
-Jolly Nature
-- Fake Out
-- Feint
-- Volt Tackle
+Rotom-Heat @ Choice Scarf
+Ability: Levitate
+Timid Nature
+- Overheat
+- Electroweb
+- Thunderbolt
 - Volt Switch
 
-Sneasler @ Electric Seed
-Ability: Unburden
+Excadrill @ Excadrite
+Ability: Mold Breaker
 Adamant Nature
-- Dire Claw
-- Close Combat
 - Rock Slide
-- Protect
-
-Pelipper @ Damp Rock
-Ability: Drizzle
-Bold Nature
-- Weather Ball
-- Hurricane
-- Helping Hand
-- Wide Guard
-
-Archaludon @ Leftovers
-Ability: Stamina
-Calm Nature
-- Electro Shot
-- Flash Cannon
-- Dragon Pulse
-- Protect
-
-Basculegion-Female @ Focus Sash
-Ability: Swift Swim
-Timid Nature
-- Muddy Water
-- Shadow Ball
-- Ice Beam
-- Protect
-
-######################################################################
-TEAM 87 — lodakris · #87 at Alpensee Tour (Reg M-D) #86 (116 teams) · 1-2
-######################################################################
-Best team for Pairings: Staraptor + Swampert
-
-Swampert @ Swampertite
-Ability: Torrent
-Adamant Nature
 - High Horsepower
-- Wave Crash
-- Ice Punch
+- Iron Head
 - Protect
 
-Pelipper @ Sitrus Berry
-Ability: Drizzle
+Ditto @ Sitrus Berry
+Ability: Imposter
+Sassy Nature
+- Transform
+
+######################################################################
+TEAM 85 — hiredgoon08 · #8 at 𝗡𝗲𝗺𝗲 𝗪𝗲𝗲𝗸𝗹𝘆 𝗠-𝐃 𝗧𝗼𝘂𝗿 🏆 #𝟕𝟖 (41 teams) · 3-3
+######################################################################
+Best team for Megas: Clefable
+
+Tatsugiri-Droopy @ Tatsugirinite
+Ability: Commander
+Timid Nature
+- Draco Meteor
+- Protect
+- Icy Wind
+- Surf
+
+Clefable @ Clefablite
+Ability: Cute Charm
+Bold Nature
+- Moonblast
+- Heal Pulse
+- Helping Hand
+- Follow Me
+
+Regieleki @ Choice Specs
+Ability: Transistor
 Modest Nature
-- Tailwind
-- Wide Guard
-- Weather Ball
-- Hurricane
+- Thunderbolt
+- Volt Switch
+- Electroweb
+- Screech
 
-Staraptor @ Staraptite
-Ability: Intimidate
-Jolly Nature
-- Roost
-- Brave Bird
+Registeel @ Leftovers
+Ability: Clear Body
+Careful Nature
 - Protect
+- Iron Defense
+- Heavy Slam
+- Body Press
+
+Dondozo @ Assault Vest
+Ability: Water Veil
+Adamant Nature
+- Avalanche
+- Order Up
+- Wave Crash
+- Earthquake
+
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+Adamant Nature
+- Darkest Lariat
+- Parting Shot
+- Flare Blitz
+- Fake Out
+
+######################################################################
+TEAM 86 — sharpieplays · #25 at Talon's FIGHT CLUB #112 POKEMON CHAMPIONS REG M-D (68 teams) · 3-3
+######################################################################
+Best team for Megas: Ampharos
+
+Ampharos @ Ampharosite
+Ability: Static
+Quiet Nature
+- Thunderbolt
+- Protect
+- Low Kick
+- Dragon Pulse
+
+Incineroar @ Assault Vest
+Ability: Intimidate
+Sassy Nature
+- Fake Out
+- Flare Blitz
+- Snarl
 - Close Combat
 
-Grimmsnarl @ Light Clay
-Ability: Prankster
-Careful Nature
-- Reflect
-- Light Screen
-- Parting Shot
-- Spirit Break
-
-Archaludon @ Leftovers
-Ability: Stamina
-Calm Nature
-- Dragon Pulse
-- Electro Shot
-- Snarl
+Rillaboom @ Life Orb
+Ability: Grassy Surge
+Jolly Nature
+- Grassy Glide
 - Protect
+- Wood Hammer
+- High Horsepower
 
-Farigiraf @ Sitrus Berry
+Charizard @ Charizardite Y
+Ability: Blaze
+Timid Nature
+- Heat Wave
+- Scorching Sands
+- Protect
+- Dragon Pulse
+
+Farigiraf @ Colbur Berry
 Ability: Armor Tail
 Bold Nature
 - Trick Room
 - Helping Hand
+- Psychic Noise
 - Protect
-- Psychic
+
+Hydreigon @ Focus Sash
+Ability: Levitate
+Timid Nature
+- Tailwind
+- Draco Meteor
+- Dark Pulse
+- Protect
 
 ######################################################################
-TEAM 88 — lodakris · played ApexVGC REG MD TOUR-1 (Prize-Shiny Tatsugiri) (52 teams) · 0-0
+TEAM 87 — xenonv · #18 at Talon's FIGHT CLUB #112 POKEMON CHAMPIONS REG M-D (68 teams) · 3-3
 ######################################################################
-Best team for Pairings: Camerupt + Gardevoir
+Best team for Megas: Pidgeot
 
-Gardevoir @ Gardevoirite
-Ability: Trace
-Quiet Nature
-- Trick Room
-- Hyper Voice
-- Expanding Force
+Pidgeot @ Pidgeotite
+Ability: Keen Eye
+Modest Nature
+- Hurricane
+- Heat Wave
+- Tailwind
+- Protect
+
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+Timid Nature
+- Zap Cannon
+- Fake Out
+- Focus Blast
+- Protect
+
+Rillaboom @ Miracle Seed
+Ability: Grassy Surge
+Adamant Nature
+- Grassy Glide
+- Wood Hammer
+- Fake Out
+- High Horsepower
+
+Gholdengo @ Life Orb
+Ability: Good as Gold
+Modest Nature
+- Make It Rain
+- Shadow Ball
+- Protect
+- Nasty Plot
+
+Regidrago @ Dragon Fang
+Ability: Dragon's Maw
+Modest Nature
+- Dragon Energy
+- Draco Meteor
+- Dragon Pulse
+- Protect
+
+Volcarona @ Rocky Helmet
+Ability: Flame Body
+Bold Nature
+- Rage Powder
+- Struggle Bug
+- Overheat
+- Protect
+
+######################################################################
+TEAM 88 — itsmhido · #53 at ⚔️Torre Lotta Cup #5⚔️ 🏆50€ Amazon Gift Cards🏆 (138 teams) · 3-3
+######################################################################
+Best team for Pairings: Gardevoir + Sceptile
+
+Sceptile @ Sceptilite
+Ability: Overgrow
+Timid Nature
+- Energy Ball
+- Dragon Pulse
+- Earth Power
+- Detect
+
+Heatran @ Shuca Berry
+Ability: Flash Fire
+Modest Nature
+- Heat Wave
+- Earth Power
+- Flash Cannon
 - Protect
 
 Indeedee ♀ @ Sitrus Berry
 Ability: Psychic Surge
 Bold Nature
-- Trick Room
 - Follow Me
 - Psychic
+- Trick Room
 - Helping Hand
 
-Conkeldurr @ Flame Orb
-Ability: Guts
-Brave Nature
-- Drain Punch
-- Thunder Punch
-- Mach Punch
-- Detect
-
-Camerupt @ Cameruptite
-Ability: Solid Rock
-Quiet Nature
-- Heat Wave
-- Protect
-- Ancient Power
-- Earth Power
-
-Incineroar @ Assault Vest
-Ability: Intimidate
+Sneasler @ Psychic Seed
+Ability: Unburden
 Adamant Nature
-- Darkest Lariat
-- Fake Out
-- Flare Blitz
-- Stomping Tantrum
+- Close Combat
+- Dire Claw
+- Rock Slide
+- Protect
 
-Tsareena @ Wide Lens
-Ability: Queenly Majesty
-Brave Nature
-- Power Whip
-- Triple Axel
-- Low Kick
+Rotom-Heat @ Choice Scarf
+Ability: Levitate
+Timid Nature
+- Discharge
+- Overheat
+- Volt Switch
+- Trick
+
+Gardevoir @ Gardevoirite
+Ability: Trace
+Timid Nature
+- Expanding Force
+- Hyper Voice
+- Shadow Ball
 - Protect
 
 ######################################################################
-TEAM 89 — victorius · played 𝗡𝗲𝗺𝗲 𝗪𝗲𝗲𝗸𝗹𝘆 𝗠-𝐃 𝗧𝗼𝘂𝗿 🏆 #𝟕𝟖 (41 teams) · 0-0
+TEAM 89 — adrinho · #20 at REG. M-D|👑CROWN FIGHT Bo3 TOUR #93👑 (77 teams) · 3-3
 ######################################################################
-Best team for Megas: Venusaur
+Best team for Pairings: Charizard-Y + Glimmora
 
-Pelipper @ Focus Sash
-Ability: Drizzle
+Charizard @ Charizardite Y
+Ability: Blaze
 Modest Nature
 - Weather Ball
-- Hurricane
+- Heat Wave
+- Solar Beam
+- Protect
+
+Whimsicott @ Focus Sash
+Ability: Prankster
+Timid Nature
+- Moonblast
+- Tailwind
+- Encore
+- Protect
+
+Regidrago @ Life Orb
+Ability: Dragon's Maw
+Timid Nature
+- Dragon Energy
+- Draco Meteor
+- Earth Power
+- Protect
+
+Kingambit @ Occa Berry
+Ability: Defiant
+Adamant Nature
+- Sucker Punch
+- Kowtow Cleave
+- Iron Head
+- Low Kick
+
+Glimmora @ Glimmoranite
+Ability: Adaptability
+Modest Nature
+- Sludge Bomb
+- Earth Power
+- Power Gem
+- Spiky Shield
+
+Basculegion-Male @ Choice Band
+Ability: Adaptability
+Adamant Nature
+- Wave Crash
+- Last Respects
+- Aqua Jet
+- Flip Turn
+
+######################################################################
+TEAM 90 — toga6245 · played ⛩️Chadweezy95 VGC | Battle of Mega Heatran TM43!⛩️ (23 teams) · 0-0
+######################################################################
+Best team for Megas: Raichu
+
+Regieleki @ Choice Specs
+Ability: Transistor
+Modest Nature
+- Thunder Cage
+- Rising Voltage
+- Volt Switch
+- Electroweb
+
+Raichu @ Raichunite
+Ability: Lightning Rod
+Adamant Nature
+- Volt Tackle
+- Fake Out
+- Volt Switch
+- Protect
+
+Heatran @ Heatranite
+Ability: Flash Fire
+Bold Nature
+- Overheat
+- Flash Canon
+- Earth Power
+- Protect
+
+Whimsicott @ Focus Sash
+Ability: Prankster
+Timid Nature
+- Moonblast
+- Encore
+- Tailwind
+- Helping Hand
+
+Baxcalibur @ Assault Vest
+Ability: Thermal Exchange
+Adamant Nature
+- Icicle Crash
+- Ice Shard
+- Glaive Rush
+- High Horsepower
+
+Rillaboom @ Life Orb
+Ability: Grassy Surge
+Adamant Nature
+- Wood Hammer
+- Grassy Glide
+- Fake Out
+- High Horsepower
+
+######################################################################
+TEAM 91 — blazingsolvgc · #21 at Sunday Showdown #8 (60 teams) · 3-4
+######################################################################
+Best team for Pairings: Heatran + Tyranitar
+
+Latios @ Sitrus Berry
+Ability: Levitate
+Timid Nature
+- Draco Meteor
+- Luster Purge
 - Tailwind
 - Protect
 
-Archaludon @ Assault Vest
-Ability: Stamina
-Modest Nature
-- Electro Shot
-- Dragon Pulse
-- Snarl
-- Flash Cannon
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Grassy Glide
+- Fake Out
+- Wood Hammer
+- U-turn
 
-Farigiraf @ Sitrus Berry
-Ability: Armor Tail
-Calm Nature
-- Psychic
-- Helping Hand
-- Trick Room
+Tyranitar @ Tyranitarite
+Ability: Sand Stream
+Jolly Nature
+- Rock Slide
+- Knock Off
+- Dragon Dance
 - Protect
 
-Venusaur @ Venusaurite
-Ability: Chlorophyll
-Bold Nature
-- Sludge Bomb
+Excadrill @ Focus Sash
+Ability: Sand Rush
+Jolly Nature
+- High Horsepower
+- Iron Head
+- Rock Slide
+- Protect
+
+Heatran @ Heatranite
+Ability: Flash Fire
+Modest Nature
+- Magma Storm
+- Flash Cannon
 - Earth Power
 - Protect
-- Sleep Powder
 
-Grimmsnarl @ Light Clay
-Ability: Prankster
-Careful Nature
-- Spirit Break
-- Light Screen
-- Reflect
-- Parting Shot
-
-Mamoswine @ Life Orb
-Ability: Oblivious
-Adamant Nature
-- High Horsepower
-- Ice Shard
-- Icicle Crash
-- Protect
-
-######################################################################
-TEAM 90 — crazy_bird_dude · #75 at 🍋Sitrus-Series🍋|Champions-MD|#85 (150 teams) · 1-3
-######################################################################
-Best team for Megas: Lucario-Z
-
-Lucario @ Lucarionite Z
-Ability: Inner Focus
+Primarina @ Rindo Berry
+Ability: Torrent
 Modest Nature
-- Aura Sphere
-- Flash Cannon
-- Calm Mind
+- Moonblast
+- Hyper Voice
+- Protect
+- Aqua Jet
+
+######################################################################
+TEAM 92 — sammyc · #19 at Off Meta Fight Club #13 (No restrictions) M-D (59 teams) · 2-2
+######################################################################
+Best team for Megas: Drampa
+
+Drampa @ Drampanite
+Ability: Cloud Nine
+Quiet Nature
+- Protect
+- Flamethrower
+- Dragon Pulse
+- Earth Power
+
+Registeel @ Psychic Seed
+Ability: Clear Body
+Impish Nature
+- Heavy Slam
+- Body Press
+- Iron Defense
 - Protect
 
-Scrafty @ Roseli Berry
-Ability: Intimidate
-Impish Nature
-- Fake Out
-- Close Combat
-- Knock Off
-- Detect
+Squawkabilly @ Flame Orb
+Ability: Guts
+Jolly Nature
+- Brave Bird
+- Protect
+- Facade
+- Quick Attack
 
 Incineroar @ Sitrus Berry
 Ability: Intimidate
 Careful Nature
-- Fake Out
-- Flare Blitz
-- Throat Chop
 - Parting Shot
-
-Farigiraf @ Colbur Berry
-Ability: Armor Tail
-Bold Nature
-- Hyper Voice
-- Imprison
-- Trick Room
-- Protect
-
-Mr. Mime @ Leftovers
-Ability: Filter
-Calm Nature
-- Dazzling Gleam
-- Wide Guard
-- Ally Switch
-- Protect
-
-Heatran @ Choice Specs
-Ability: Flash Fire
-Modest Nature
-- Heat Wave
-- Power Gem
-- Earth Power
-- Flash Cannon
-
-######################################################################
-TEAM 91 — tomatosaiyan · #83 at 🍋Sitrus-Series🍋|Champions-MD|#85 (150 teams) · 1-3
-######################################################################
-Best team for Megas: Mawile
-
-Torkoal @ Charcoal
-Ability: Drought
-Modest Nature
-- Eruption
-- Weather Ball
-- Earth Power
-- Protect
-
-Kangaskhan @ Life Orb
-Ability: Scrappy
-Brave Nature
 - Fake Out
-- Double-Edge
-- Brick Break
-- Hammer Arm
+- Darkest Lariat
+- Flare Blitz
 
-Mawile @ Mawilite
-Ability: Intimidate
+Golisopod @ Golisopite
+Ability: Emergency Exit
 Brave Nature
-- Play Rough
-- Rock Slide
+- Leech Life
+- Iron Head
 - Protect
-- Sucker Punch
+- Liquidation
 
-Vileplume @ Focus Sash
-Ability: Chlorophyll
-Timid Nature
-- Weather Ball
-- Sleep Powder
-- Leaf Storm
-- After You
-
-Farigiraf @ Sitrus Berry
-Ability: Armor Tail
-Bold Nature
-- Protect
-- Imprison
-- Expanding Force
+Indeedee ♀ @ Colbur Berry
+Ability: Psychic Surge
+Modest Nature
+- Terrain Pulse
+- Follow Me
 - Trick Room
-
-Staraptor @ Choice Scarf
-Ability: Intimidate
-Jolly Nature
-- Final Gambit
-- Close Combat
-- Brave Bird
-- U-turn
-
-######################################################################
-TEAM 92 — nehek · #91 at Alpensee Tour (Reg M-D) #86 (116 teams) · 1-3
-######################################################################
-Best team for Megas: Houndoom
-
-Houndoom @ Houndoominite
-Ability: Flash Fire
-Timid Nature
-- Heat Wave
-- Overheat
 - Protect
-- Dark Pulse
 
-Torkoal @ Passho Berry
-Ability: Drought
-Sassy Nature
-- Helping Hand
-- Lava Plume
-- Weather Ball
-- Clear Smog
+######################################################################
+TEAM 93 — impulsefever · played Thavorian Trials 15 (M-D) (28 teams) · 0-0
+######################################################################
+Best team for Pairings: Heatran + Latios
+
+Basculegion-Male @ Choice Band
+Ability: Adaptability
+Jolly Nature
+- Last Respects
+- Wave Crash
+- Flip Turn
+- Aqua Jet
+
+Heatran @ Heatranite
+Ability: Flash Fire
+Modest Nature
+- Protect
+- Magma Storm
+- Earth Power
+- Power Gem
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Fake Out
+- Grassy Glide
+- Wood Hammer
+- High Horsepower
+
+Latios @ Latiosite
+Ability: Levitate
+Timid Nature
+- Dragon Pulse
+- Luster Purge
+- Protect
+- Tailwind
+
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+Adamant Nature
+- Parting Shot
+- Fake Out
+- Throat Chop
+- Flare Blitz
+
+Ninetales-Alola @ Choice Specs
+Ability: Snow Warning
+Timid Nature
+- Freeze-Dry
+- Blizzard
+- Moonblast
+- Icy Wind
+
+######################################################################
+TEAM 94 — huntervgc2326 · played Friday Fight Night 84! $50 Prize & Team Report M-D (176 teams) · 1-3
+######################################################################
+Best team for Megas: Charizard-X
+
+Charizard @ Charizardite X
+Ability: Blaze
+Adamant Nature
+- Dragon Claw
+- Flare Blitz
+- Swords Dance
+- Protect
+
+Garchomp @ Choice Band
+Ability: Rough Skin
+Jolly Nature
+- Dragon Claw
+- Stomping Tantrum
+- Poison Jab
+- Rock Slide
 
 Whimsicott @ Focus Sash
 Ability: Prankster
-Modest Nature
-- Moonblast
+Timid Nature
 - Tailwind
-- Protect
+- Moonblast
 - Sunny Day
-
-Heliolisk @ Choice Scarf
-Ability: Dry Skin
-Timid Nature
-- Electroweb
-- Glare
-- Discharge
-- Electrify
-
-Sceptile @ Sceptilite
-Ability: Unburden
-Timid Nature
-- Dragon Pulse
-- Leaf Storm
-- Earth Power
 - Protect
 
-Mamoswine @ Adrenaline Orb
-Ability: Oblivious
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
 Adamant Nature
+- Wood Hammer
+- Grassy Glide
 - High Horsepower
-- Ice Shard
-- Heavy Slam
+- Fake Out
+
+Gholdengo @ Choice Specs
+Ability: Good as Gold
+Timid Nature
+- Make It Rain
+- Shadow Ball
+- Thunderbolt
+- Power Gem
+
+Basculegion-Male @ Life Orb
+Ability: Adaptability
+Adamant Nature
+- Last Respects
+- Liquidation
+- Aqua Jet
 - Protect
 
 ######################################################################
-TEAM 93 — jedb01 · played Chilled Beans - M-D VGC Testfire 4x Heatran Prizes (20 teams) · 0-0
+TEAM 95 — miste · #44 at Friday Fight Night 84! $50 Prize & Team Report M-D (176 teams) · 3-5
+######################################################################
+Best team for Megas: Abomasnow
+
+Abomasnow @ Abomasite
+Ability: Soundproof
+Quiet Nature
+- Protect
+- Blizzard
+- Energy Ball
+- Earth Power
+
+Primarina @ Mystic Water
+Ability: Liquid Voice
+Quiet Nature
+- Protect
+- Haze
+- Hyper Voice
+- Moonblast
+
+Perrserker @ Life Orb
+Ability: Tough Claws
+Brave Nature
+- Fake Out
+- Close Combat
+- Iron Head
+- Knock Off
+
+Farigiraf @ Colbur Berry
+Ability: Armor Tail
+Modest Nature
+- Protect
+- Psychic
+- Trick Room
+- Helping Hand
+
+Camerupt @ Cameruptite
+Ability: Solid Rock
+Quiet Nature
+- Ancient Power
+- Protect
+- Heat Wave
+- Earth Power
+
+Goodra-Hisui @ Leftovers
+Ability: Sap Sipper
+Relaxed Nature
+- Protect
+- Dragon Pulse
+- Flamethrower
+- Flash Cannon
+
+######################################################################
+TEAM 96 — quinten · played REG. M-D|👑CROWN FIGHT Bo3 TOUR #93👑 (77 teams) · 0-0
+######################################################################
+Best team for Megas: Feraligatr
+
+Whimsicott @ Focus Sash
+Ability: Prankster
+Timid Nature
+- Tailwind
+- Encore
+- Moonblast
+- Fake Tears
+
+Gholdengo @ Choice Specs
+Ability: Good as Gold
+Modest Nature
+- Make It Rain
+- Shadow Ball
+- Dazzling Gleam
+- Trick
+
+Staraptor @ Staraptite
+Ability: Intimidate
+Adamant Nature
+- Close Combat
+- Brave Bird
+- Roost
+- Protect
+
+Glimmora @ Life Orb
+Ability: Toxic Debris
+Modest Nature
+- Sludge Bomb
+- Power Gem
+- Earth Power
+- Spiky Shield
+
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+Impish Nature
+- Flare Blitz
+- Throat Chop
+- Parting Shot
+- Fake Out
+
+Feraligatr @ Feraligite
+Ability: Sheer Force
+Adamant Nature
+- Liquidation
+- Dragon Dance
+- Double-Edge
+- Protect
+
+######################################################################
+TEAM 97 — nehek · #64 at 🍋Sitrus-Series🍋|Champions-MD|#85 (150 teams) · 2-3
+######################################################################
+Best team for Megas: Victreebel
+
+Victreebel @ Victreebelite
+Ability: Chlorophyll
+Rash Nature
+- Giga Drain
+- Sucker Punch
+- Sludge Bomb
+- Strength Sap
+
+Machamp @ Sitrus Berry
+Ability: Guts
+Impish Nature
+- Storm Throw
+- Knock Off
+- Wide Guard
+- Bullet Punch
+
+Mr. Mime @ Focus Sash
+Ability: Soundproof
+Timid Nature
+- Fake Out
+- Dazzling Gleam
+- Taunt
+- Mystical Fire
+
+Pidgeot @ Pidgeotite
+Ability: Keen Eye
+Timid Nature
+- Heat Wave
+- Hurricane
+- Tailwind
+- Protect
+
+Krookodile @ Choice Scarf
+Ability: Intimidate
+Jolly Nature
+- Bulldoze
+- High Horsepower
+- Knock Off
+- Rock Slide
+
+Metagross @ Weakness Policy
+Ability: Clear Body
+Jolly Nature
+- Psychic Fangs
+- Meteor Mash
+- Ice Punch
+- Protect
+
+######################################################################
+TEAM 98 — royal_rebel_prince21 · #13 at Reg M-D CTS Tournament (14 teams) · 0-1
+######################################################################
+Best team for Megas: Glalie
+
+Whimsicott @ Focus Sash
+Ability: Prankster
+Timid Nature
+- Beat Up
+- Tailwind
+- Moonblast
+- Protect
+
+Hydreigon @ Assault Vest
+Ability: Levitate
+Bold Nature
+- Dark Pulse
+- Draco Meteor
+- Earth Power
+- Snarl
+
+Glalie @ Glalitite
+Ability: Inner Focus
+Jolly Nature
+- Body Slam
+- Earthquake
+- Ice Shard
+- Protect
+
+Terrakion @ Life Orb
+Ability: Justified
+Jolly Nature
+- Sacred Sword
+- Rock Slide
+- High Horsepower
+- Protect
+
+Chandelure @ Chandelurite
+Ability: Flash Fire
+Modest Nature
+- Shadow Ball
+- Heat Wave
+- Energy Ball
+- Protect
+
+Registeel @ Leftovers
+Ability: Clear Body
+Impish Nature
+- Body Press
+- Iron Head
+- Curse
+- Protect
+
+######################################################################
+TEAM 99 — adlanheehee · #24 at Sunday Showdown #8 (60 teams) · 2-5
+######################################################################
+Best team for Megas: Absol-Z
+
+Maushold @ Focus Sash
+Ability: Friend Guard
+Relaxed Nature
+- Population Bomb
+- Helping Hand
+- Feint
+- Follow Me
+
+Garchomp @ Garchompite Z
+Ability: Rough Skin
+Timid Nature
+- Draco Meteor
+- Power Gem
+- Protect
+- Earth Power
+
+Absol @ Absolite Z
+Ability: Super Luck
+Jolly Nature
+- Night Slash
+- Shadow Claw
+- Focus Energy
+- Rock Slide
+
+Floette @ Fairy Feather
+Ability: Flower Veil
+Modest Nature
+- Light of Ruin
+- Dazzling Gleam
+- Pollen Puff
+- Protect
+
+Ceruledge @ Life Orb
+Ability: Flash Fire
+Jolly Nature
+- Bitter Blade
+- Shadow Sneak
+- Protect
+- Psycho Cut
+
+Scizor @ Silver Powder
+Ability: Technician
+Adamant Nature
+- Bullet Punch
+- Bug Bite
+- Trailblaze
+- Protect
+
+######################################################################
+TEAM 100 — jedb01 · played Chilled Beans - M-D VGC Testfire 4x Heatran Prizes (20 teams) · 0-0
 ######################################################################
 Best team for Megas: Crabominable
 
@@ -4950,325 +5317,325 @@ Modest Nature
 - Follow Me
 
 ######################################################################
-TEAM 94 — ace1536vgc · #96 at 🍋Sitrus-Series🍋|Champions-MD|#85 (150 teams) · 1-3
+TEAM 101 — nehek · #91 at Alpensee Tour (Reg M-D) #86 (116 teams) · 1-3
 ######################################################################
-Best team for Pairings: Gardevoir + Staraptor
+Best team for Megas: Houndoom
+
+Houndoom @ Houndoominite
+Ability: Flash Fire
+Timid Nature
+- Heat Wave
+- Overheat
+- Protect
+- Dark Pulse
+
+Torkoal @ Passho Berry
+Ability: Drought
+Sassy Nature
+- Helping Hand
+- Lava Plume
+- Weather Ball
+- Clear Smog
+
+Whimsicott @ Focus Sash
+Ability: Prankster
+Modest Nature
+- Moonblast
+- Tailwind
+- Protect
+- Sunny Day
+
+Heliolisk @ Choice Scarf
+Ability: Dry Skin
+Timid Nature
+- Electroweb
+- Glare
+- Discharge
+- Electrify
+
+Sceptile @ Sceptilite
+Ability: Unburden
+Timid Nature
+- Dragon Pulse
+- Leaf Storm
+- Earth Power
+- Protect
+
+Mamoswine @ Adrenaline Orb
+Ability: Oblivious
+Adamant Nature
+- High Horsepower
+- Ice Shard
+- Heavy Slam
+- Protect
+
+######################################################################
+TEAM 102 — guccijoe · #12 at Synchronized Worlds #3 (20 teams) · 1-4
+######################################################################
+Best team for Megas: Manectric
+
+Sylveon @ Choice Specs
+Ability: Pixilate
+Modest Nature
+- Hyper Voice
+- Hyper Beam
+- Quick Attack
+- Draining Kiss
+
+Manectric @ Manectite
+Ability: Lightning Rod
+Timid Nature
+- Volt Switch
+- Snarl
+- Protect
+- Flamethrower
+
+Dondozo @ Leftovers
+Ability: Unaware
+Adamant Nature
+- Wave Crash
+- Order Up
+- Protect
+- Stomping Tantrum
+
+Tatsugiri @ Tatsugirinite
+Ability: Commander
+Modest Nature
+- Surf
+- Draco Meteor
+- Icy Wind
+- Protect
+
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+Sassy Nature
+- Snarl
+- Parting Shot
+- Flare Blitz
+- Fake Out
+
+Oranguru @ Colbur Berry
+Ability: Telepathy
+Sassy Nature
+- Protect
+- Trick Room
+- Psychic
+- Instruct
+
+######################################################################
+TEAM 103 — boots34 · #136 at ⚔️Torre Lotta Cup #5⚔️ 🏆50€ Amazon Gift Cards🏆 (138 teams) · 0-2
+######################################################################
+Best team for Megas: Chimecho
+
+Chimecho @ Chimechite
+Ability: Levitate
+Calm Nature
+- Flash Cannon
+- Trick Room
+- Heal Pulse
+- Psychic
+
+Dragonite @ Choice Band
+Ability: Multiscale
+Adamant Nature
+- Outrage
+- Ice Spinner
+- Extreme Speed
+- Low Kick
+
+Vivillon @ Focus Sash
+Ability: Compound Eyes
+Timid Nature
+- Sleep Powder
+- Hurricane
+- Protect
+- Rage Powder
+
+Conkeldurr @ Flame Orb
+Ability: Guts
+Brave Nature
+- Detect
+- Hammer Arm
+- Thunder Punch
+- Knock Off
 
 Primarina @ Life Orb
 Ability: Liquid Voice
 Modest Nature
 - Hyper Voice
 - Moonblast
-- Calm Mind
 - Protect
+- Haze
 
-Indeedee ♀ @ Sitrus Berry
-Ability: Psychic Surge
-Modest Nature
-- Psychic
-- Psych Up
-- Follow Me
-- Draining Kiss
-
-Zangoose @ Toxic Orb
-Ability: Toxic Boost
-Adamant Nature
-- Facade
-- Fake Out
-- Night Slash
-- Protect
-
-Gardevoir @ Gardevoirite
-Ability: Trace
-Timid Nature
-- Expanding Force
-- Hyper Voice
-- Calm Mind
-- Protect
-
-Whimsicott @ Focus Sash
-Ability: Prankster
-Timid Nature
-- Moonblast
-- Tailwind
-- Charm
-- Encore
-
-Staraptor @ Staraptite
-Ability: Intimidate
-Jolly Nature
-- Brave Bird
-- Roost
-- Close Combat
-- Protect
-
-######################################################################
-TEAM 95 — lexyannnnn · played Chilled Beans - M-D VGC Testfire 4x Heatran Prizes (20 teams) · 0-0
-######################################################################
-Best team for Pairings: Gardevoir + Swampert
-
-Gardevoir @ Gardevoirite
-Ability: Trace
-Modest Nature
-- Hyper Voice
-- Expanding Force
-- Trick Room
-- Protect
-
-Swampert @ Swampertite
-Ability: Torrent
-Adamant Nature
-- Wave Crash
-- High Horsepower
-- Ice Punch
-- Protect
-
-Pelipper @ Choice Scarf
-Ability: Drizzle
-Timid Nature
-- Muddy Water
-- Ice Beam
-- Hurricane
-- Icy Wind
-
-Indeedee ♀ @ Sitrus Berry
-Ability: Psychic Surge
-Relaxed Nature
-- Psychic
-- Follow Me
-- Helping Hand
-- Protect
-
-Armarouge @ Focus Sash
-Ability: Weak Armor
-Modest Nature
-- Armor Cannon
-- Expanding Force
-- Trick Room
-- Protect
-
-Sneasler @ Psychic Seed
-Ability: Unburden
-Adamant Nature
-- Dire Claw
-- Rock Slide
-- Close Combat
-- Protect
-
-######################################################################
-TEAM 96 — darklugia · #19 at Amyverse VGC Arena Reg. M-D Special ⭐ Cash Prize! (26 teams) · 1-4
-######################################################################
-Best team for Megas: Kangaskhan
-
-Kangaskhan @ Kangaskhanite
-Ability: Scrappy
-Jolly Nature
-- Double-Edge
-- Sucker Punch
-- Fake Out
-- Low Kick
-
-Rillaboom @ Assault Vest
+Rillaboom @ Miracle Seed
 Ability: Grassy Surge
 Adamant Nature
 - Grassy Glide
-- Wood Hammer
 - Fake Out
-- U-turn
-
-Whimsicott @ Focus Sash
-Ability: Prankster
-Timid Nature
-- Moonblast
-- Encore
-- Tailwind
-- Worry Seed
-
-Glimmora @ Glimmoranite
-Ability: Toxic Debris
-Timid Nature
-- Earth Power
-- Power Gem
-- Protect
-- Sludge Wave
-
-Dragapult @ Choice Band
-Ability: Clear Body
-Jolly Nature
-- Dragon Darts
-- Phantom Force
-- Sucker Punch
-- U-turn
-
-Milotic @ Sitrus Berry
-Ability: Competitive
-Bold Nature
-- Scald
-- Haze
-- Ice Beam
-- Protect
+- Wood Hammer
+- High Horsepower
 
 ######################################################################
-TEAM 97 — ilextrainer · #26 at London Corviknights VGC Weekly Tour 24! (Reg M-D) (38 teams) · 1-4
+TEAM 104 — sts · played Meeklosh's Fight Night Friday | REG M-D (37 teams) · 0-0
 ######################################################################
-Best team for Pairings: Blaziken + Salamence
+Best team for Megas: Eelektross
 
-Primarina @ Mystic Water
-Ability: Torrent
-Modest Nature
-- Protect
-- Hyper Voice
-- Moonblast
-- Sparkling Aria
-
-Blaziken @ Blazikenite
-Ability: Blaze
-Adamant Nature
-- Thunder Punch
-- Close Combat
-- Detect
-- Flare Blitz
-
-Salamence @ Salamencite
-Ability: Intimidate
-Modest Nature
-- Protect
-- Draco Meteor
-- Tailwind
-- Hyper Voice
-
-Wyrdeer @ Mental Herb
-Ability: Intimidate
-Careful Nature
-- Protect
-- Thunderbolt
-- Psyshock
+Indeedee ♀ @ Psychic Seed
+Ability: Psychic Surge
+Calm Nature
+- Follow Me
+- Psychic
+- Helping Hand
 - Trick Room
 
-Milotic @ Leftovers
-Ability: Competitive
+Primarina @ Sitrus Berry
+Ability: Liquid Voice
 Modest Nature
-- Dragon Pulse
-- Scald
-- Protect
+- Hyper Voice
 - Haze
+- Moonblast
+- Protect
+
+Armarouge @ Life Orb
+Ability: Flash Fire
+Quiet Nature
+- Trick Room
+- Wide Guard
+- Armor Cannon
+- Expanding Force
+
+Metagross @ Assault Vest
+Ability: Clear Body
+Adamant Nature
+- Iron Head
+- Stomping Tantrum
+- Ice Punch
+- Psychic Fangs
+
+Camerupt @ Cameruptite
+Ability: Solid Rock
+Quiet Nature
+- Ancient Power
+- Earth Power
+- Heat Wave
+- Protect
+
+Eelektross @ Eelektrossite
+Ability: Levitate
+Brave Nature
+- Thunder Punch
+- Drain Punch
+- Knock Off
+- Protect
+
+######################################################################
+TEAM 105 — merequetengue_98 · played Covert Cloak Champions #1 (151 teams) · 0-0
+######################################################################
+Best team for Megas: Gyarados
+
+Beedrill @ Beedrillite
+Ability: Sniper
+Jolly Nature
+- Drill Run
+- U-turn
+- Poison Jab
+- Protect
+
+Gyarados @ Gyaradosite
+Ability: Intimidate
+Jolly Nature
+- Crunch
+- Waterfall
+- Dragon Dance
+- Protect
+
+Farigiraf @ Grassy Seed
+Ability: Armor Tail
+Calm Nature
+- Twin Beam
+- Light Screen
+- Protect
+- Rain Dance
+
+Pelipper @ Focus Sash
+Ability: Drizzle
+Modest Nature
+- Wide Guard
+- Weather Ball
+- Hurricane
+- Tailwind
+
+Archaludon @ Assault Vest
+Ability: Stamina
+Bold Nature
+- Electro Shot
+- Dragon Pulse
+- Aura Sphere
+- Flash Cannon
 
 Rillaboom @ Life Orb
 Ability: Grassy Surge
 Adamant Nature
 - Fake Out
 - Wood Hammer
-- Protect
 - Grassy Glide
+- Protect
 
 ######################################################################
-TEAM 98 — pawrawre · #40 at Mons at Noon - #1 - $10 Prize! (51 teams) · 0-3
+TEAM 106 — filmfilm · #17 at Meta Test Unlocked 🔓 ครั้งที่ 1 M-D (17 teams) · 0-1
 ######################################################################
-Best team for Megas: Altaria
+Best team for Megas: Steelix
 
-Altaria @ Altarianite
-Ability: Cloud Nine
-Modest Nature
-- Hyper Voice
-- Draco Meteor
+Steelix @ Steelixite
+Ability: Sturdy
+Brave Nature
+- Heavy Slam
+- Rock Slide
 - Protect
-- Tailwind
+- Earthquake
 
-Espathra @ Mental Herb
-Ability: Speed Boost
-Timid Nature
+Porygon-Z @ Assault Vest
+Ability: Adaptability
+Mild Nature
+- Tri Attack
+- Trick Room
 - Protect
-- Lumina Crash
-- Skill Swap
-- Helping Hand
+- Thunderbolt
 
-Volcarona @ Grassy Seed
-Ability: Flame Body
-Modest Nature
-- Quiver Dance
-- Fiery Dance
-- Giga Drain
-- Protect
-
-Rillaboom @ Assault Vest
+Rillaboom @ Miracle Seed
 Ability: Grassy Surge
 Adamant Nature
-- Fake Out
-- Wood Hammer
 - Grassy Glide
+- Fake Out
+- High Horsepower
+- Wood Hammer
+
+Rotom-Heat @ Choice Scarf
+Ability: Levitate
+Naive Nature
+- Discharge
+- Will-O-Wisp
+- Overheat
+- Trick
+
+Excadrill @ Focus Sash
+Ability: Sand Rush
+Adamant Nature
+- Iron Head
+- Rock Slide
+- Protect
 - High Horsepower
 
-Flamigo @ Choice Band
-Ability: Scrappy
-Jolly Nature
-- Close Combat
-- Brave Bird
-- U-turn
-- Throat Chop
-
-Milotic @ Leftovers
-Ability: Competitive
-Bold Nature
-- Coil
-- Protect
-- Muddy Water
-- Hypnosis
-
-######################################################################
-TEAM 99 — lethal21 · #61 at Tenki's Cart Weekly #129 - Reg M-D (66 teams) · 0-3
-######################################################################
-Best team for Megas: Gyarados
-
-Regieleki @ Focus Sash
-Ability: Transistor
-Timid Nature
-- Volt Switch
-- Electroweb
-- Protect
-- Rain Dance
-
-Froslass @ Froslassite
-Ability: Cursed Body
-Modest Nature
-- Blizzard
-- Protect
-- Shadow Ball
-- Taunt
-
-Regidrago @ Life Orb
-Ability: Dragon's Maw
-Timid Nature
-- Draco Meteor
-- Dragon Energy
-- Protect
-- Earth Power
-
-Gyarados @ Gyaradosite
-Ability: Intimidate
+Tyranitar @ Tyranitarite
+Ability: Sand Stream
 Adamant Nature
-- Waterfall
 - Protect
+- Rock Slide
 - Dragon Dance
-- Crunch
-
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Adamant Nature
-- Grassy Glide
-- Fake Out
-- High Horsepower
-- Wood Hammer
-
-Sneasler @ Grassy Seed
-Ability: Unburden
-Adamant Nature
-- Close Combat
-- Dire Claw
-- Fake Out
-- Protect
+- Knock Off
 
 ######################################################################
-TEAM 100 — cynder · #141 at 🍋Sitrus-Series🍋|Champions-MD|#85 (150 teams) · 0-2
+TEAM 107 — cynder · #141 at 🍋Sitrus-Series🍋|Champions-MD|#85 (150 teams) · 0-2
 ######################################################################
 Best team for Megas: Scolipede
 
@@ -5321,7 +5688,7 @@ Modest Nature
 - Protect
 
 ######################################################################
-TEAM 101 — squirtlex02 · #104 at Alpensee Tour (Reg M-D) #86 (116 teams) · 0-2
+TEAM 108 — squirtlex02 · #104 at Alpensee Tour (Reg M-D) #86 (116 teams) · 0-2
 ######################################################################
 Best team for Megas: Emboar
 
@@ -5372,905 +5739,4 @@ Bold Nature
 - Protect
 - Leaf Storm
 - Giga Drain
-
-######################################################################
-TEAM 102 — vinifil34 · played 𝗡𝗲𝗺𝗲 𝗪𝗲𝗲𝗸𝗹𝘆 𝗠-𝐃 𝗧𝗼𝘂𝗿 🏆 #𝟕𝟖 (41 teams) · 0-0
-######################################################################
-Best team for Pairings: Froslass + Tyranitar
-
-Sneasler @ White Herb
-Ability: Unburden
-Jolly Nature
-- Close Combat
-- Dire Claw
-- Fake Out
-- Protect
-
-Tyranitar @ Tyranitarite
-Ability: Sand Stream
-Adamant Nature
-- Rock Slide
-- crunch
-- dragon dance
-- Protect
-
-Froslass @ Froslassite
-Ability: Snow Cloak
-Timid Nature
-- Blizzard
-- Thunderbolt
-- Protect
-- aurora veil
-
-Whimsicott @ Focus Sash
-Ability: Prankster
-Timid Nature
-- Moonblast
-- Tailwind
-- Encore
-- Protect
-
-Kingambit @ Chople Berry
-Ability: Defiant
-Adamant Nature
-- Kowtow Cleave
-- Sucker Punch
-- Low Kick
-- Protect
-
-Incineroar @ Sitrus Berry
-Ability: Intimidate
-Careful Nature
-- Fake Out
-- Flare Blitz
-- Parting Shot
-- Taunt
-
-######################################################################
-TEAM 103 — tomma · #37 at London Corviknights VGC Weekly Tour 24! (Reg M-D) (38 teams) · 0-1
-######################################################################
-Best team for Pairings: Camerupt + Floette
-
-Incineroar @ White Herb
-Ability: Intimidate
-Brave Nature
-- Flare Blitz
-- Throat Chop
-- Fake Out
-- Parting Shot
-
-Camerupt @ Cameruptite
-Ability: Solid Rock
-Quiet Nature
-- Earth Power
-- Ancient Power
-- Protect
-- Heat Wave
-
-Farigiraf @ Sitrus Berry
-Ability: Armor Tail
-Relaxed Nature
-- Psychic
-- Helping Hand
-- Trick Room
-- Protect
-
-Rillaboom @ Life Orb
-Ability: Grassy Surge
-Brave Nature
-- Wood Hammer
-- Grassy Glide
-- Fake Out
-- U-turn
-
-Regieleki @ Focus Sash
-Ability: Transistor
-Modest Nature
-- Protect
-- Thunderbolt
-- Rain Dance
-- Volt Switch
-
-Floette @ Floettite
-Ability: Flower Veil
-Modest Nature
-- Calm Mind
-- Dazzling Gleam
-- Protect
-- Draining Kiss
-
-######################################################################
-TEAM 104 — tfz_jordan · played VGC Gemeinde Showdown #15 (21 teams) · 0-0
-######################################################################
-Best team for Pairings: Froslass + Raichu-X
-
-Regieleki @ Choice Specs
-Ability: Transistor
-Modest Nature
-- Rising Voltage
-- Thunderbolt
-- Volt Switch
-- Screech
-
-Raichu @ Raichunite X
-Ability: Electric Surge
-Jolly Nature
-- Volt Tackle
-- Volt Switch
-- Fake Out
-- Feint
-
-Milotic @ Sitrus Berry
-Ability: Competitive
-Bold Nature
-- Scald
-- Ice Beam
-- Icy Wind
-- Protect
-
-Garchomp @ Life Orb
-Ability: Rough Skin
-Jolly Nature
-- Earth Power
-- Dragon Claw
-- Rock Slide
-- Protect
-
-Froslass @ Froslassite
-Ability: Snow Warning
-Timid Nature
-- Blizzard
-- Shadow Ball
-- Aurora Veil
-- Protect
-
-Kingambit @ Chople Berry
-Ability: Defiant
-Adamant Nature
-- Kowtow Cleave
-- Sucker Punch
-- Iron Head
-- Low Kick
-
-######################################################################
-TEAM 105 — breadstik · #46 at Mons at Noon - #1 - $10 Prize! (51 teams) · 0-2
-######################################################################
-Best team for Pairings: Lucario-Z + Salamence
-
-Lucario @ Lucarionite Z
-Ability: Inner Focus
-Timid Nature
-- Vacuum Wave
-- Aura Sphere
-- Flash Cannon
-- Protect
-
-Garchomp @ Choice Band
-Ability: Rough Skin
-Jolly Nature
-- Dragon Claw
-- Stomping Tantrum
-- Earthquake
-- Rock Slide
-
-Typhlosion-Hisui @ Choice Scarf
-Ability: Blaze
-Modest Nature
-- Eruption
-- Heat Wave
-- Shadow Ball
-- Flamethrower
-
-Farigiraf @ Sitrus Berry
-Ability: Armor Tail
-Calm Nature
-- Trick Room
-- Hyper Voice
-- Imprison
-- Expanding Force
-
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Adamant Nature
-- Grassy Glide
-- High Horsepower
-- Wood Hammer
-- Protect
-
-Salamence @ Salamencite
-Ability: Intimidate
-Timid Nature
-- Hyper Voice
-- Protect
-- Tailwind
-- Dragon Pulse
-
-######################################################################
-TEAM 106 — stormy3247 · #49 at Tenki's Cart Weekly #129 - Reg M-D (66 teams) · 0-1
-######################################################################
-Best team for Pairings: Charizard-Y + Froslass
-
-Froslass @ Froslassite
-Ability: Snow Cloak
-Timid Nature
-- Blizzard
-- Protect
-- Aurora Veil
-- Shadow Ball
-
-Charizard @ Charizardite Y
-Ability: Blaze
-Modest Nature
-- Heat Wave
-- Protect
-- Weather Ball
-- Solar Beam
-
-Whimsicott @ Focus Sash
-Ability: Prankster
-Timid Nature
-- Tailwind
-- Moonblast
-- Encore
-- Protect
-
-Garchomp @ Life Orb
-Ability: Rough Skin
-Jolly Nature
-- Dragon Claw
-- Rock Slide
-- Protect
-- Stomping Tantrum
-
-Kingambit @ Black Glasses
-Ability: Defiant
-Adamant Nature
-- Sucker Punch
-- Kowtow Cleave
-- Iron Head
-- Protect
-
-Sneasler @ White Herb
-Ability: Unburden
-Adamant Nature
-- Close Combat
-- Protect
-- Dire Claw
-- Fake Out
-
-######################################################################
-TEAM 107 — yegorushhka · #55 at Tenki's Cart Weekly #129 - Reg M-D (66 teams) · 0-1
-######################################################################
-Best team for Pairings: Froslass + Glimmora
-
-Glimmora @ Glimmoranite
-Ability: Toxic Debris
-Modest Nature
-- Sludge Bomb
-- Power Gem
-- Earth Power
-- Spiky Shield
-
-Froslass @ Froslassite
-Ability: Cursed Body
-Modest Nature
-- Blizzard
-- Shadow Ball
-- Aurora Veil
-- Protect
-
-Volcarona @ Charti Berry
-Ability: Flame Body
-Timid Nature
-- Overheat
-- Struggle Bug
-- Rage Powder
-- Tailwind
-
-Regieleki @ Focus Sash
-Ability: Transistor
-Timid Nature
-- Thunderbolt
-- Thunder Cage
-- Electroweb
-- Protect
-
-Kingambit @ Assault Vest
-Ability: Defiant
-Adamant Nature
-- Assurance
-- Sucker Punch
-- Iron Head
-- Low Kick
-
-Latias @ Life Orb
-Ability: Levitate
-Timid Nature
-- Draco Meteor
-- Mist Ball
-- Aura Sphere
-- Protect
-
-######################################################################
-TEAM 108 — nevada · #43 at Off Meta Fight Club #13 (No restrictions) M-D (59 teams) · 0-1
-######################################################################
-Best team for Pairings: Charizard-Y + Gengar
-
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Adamant Nature
-- Grassy Glide
-- Fake Out
-- High Horsepower
-- Wood Hammer
-
-Charizard @ Charizardite Y
-Ability: Blaze
-Modest Nature
-- Heat Wave
-- Protect
-- Weather Ball
-- Helping Hand
-
-Terrakion @ Life Orb
-Ability: Justified
-Jolly Nature
-- Rock Slide
-- Protect
-- Head Smash
-- Close Combat
-
-Gengar @ Gengarite
-Ability: Cursed Body
-Modest Nature
-- Sludge Bomb
-- Disable
-- Protect
-- Shadow Ball
-
-Regidrago @ Dragon Fang
-Ability: Dragon's Maw
-Timid Nature
-- Earth Power
-- Protect
-- Draco Meteor
-- Dragon Energy
-
-Whimsicott @ Focus Sash
-Ability: Prankster
-Jolly Nature
-- Tailwind
-- Encore
-- Protect
-- Moonblast
-
-######################################################################
-TEAM 109 — dinesh2007 · #47 at Off Meta Fight Club #13 (No restrictions) M-D (59 teams) · 0-2
-######################################################################
-Best team for Pairings: Floette + Golisopod
-
-Basculegion-Female @ Focus Sash
-Ability: Swift Swim
-Modest Nature
-- Shadow Ball
-- Ice Beam
-- Muddy Water
-- Protect
-
-Pelipper @ Damp Rock
-Ability: Drizzle
-Bold Nature
-- Wide Guard
-- Weather Ball
-- Hurricane
-- Tailwind
-
-Archaludon @ Leftovers
-Ability: Stamina
-Modest Nature
-- Aura Sphere
-- Dragon Pulse
-- Protect
-- Electro Shot
-
-Golisopod @ Golisopite
-Ability: Emergency Exit
-Brave Nature
-- Leech Life
-- Sucker Punch
-- Protect
-- Iron Head
-
-Sneasler @ White Herb
-Ability: Unburden
-Jolly Nature
-- Close Combat
-- Dire Claw
-- Rock Slide
-- Protect
-
-Floette @ Floettite
-Ability: Flower Veil
-Timid Nature
-- Dazzling Gleam
-- Moonblast
-- Calm Mind
-- Protect
-
-######################################################################
-TEAM 110 — celli1904 · #50 at Off Meta Fight Club #13 (No restrictions) M-D (59 teams) · 0-1
-######################################################################
-Best team for Pairings: Delphox + Froslass
-
-Terrakion @ Grassy Seed
-Ability: Justified
-Jolly Nature
-- Sacred Sword
-- Protect
-- Rock Slide
-- Poison Jab
-
-Whimsicott @ Focus Sash
-Ability: Prankster
-Timid Nature
-- Tailwind
-- Beat Up
-- Protect
-- Moonblast
-
-Garchomp @ Choice Band
-Ability: Rough Skin
-Jolly Nature
-- Earth Power
-- Stomping Tantrum
-- Dragon Claw
-- Rock Slide
-
-Delphox @ Delphoxite
-Ability: Magician
-Modest Nature
-- Protect
-- Nasty Plot
-- Heat Wave
-- Psychic
-
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Adamant Nature
-- Grassy Glide
-- U-turn
-- Wood Hammer
-- Fake Out
-
-Froslass @ Froslassite
-Ability: Snow Cloak
-Timid Nature
-- Blizzard
-- Shadow Ball
-- Aurora Veil
-- Protect
-
-######################################################################
-TEAM 111 — parlusz · #51 at Off Meta Fight Club #13 (No restrictions) M-D (59 teams) · 0-3
-######################################################################
-Best team for Pairings: Charizard-X + Floette
-
-Indeedee @ Rocky Helmet
-Ability: Psychic Surge
-Hasty Nature
-- Expanding Force
-- Fake Out
-- Hyper Voice
-- Protect
-
-Floette @ Floettite
-Ability: Flower Veil
-Timid Nature
-- Light of Ruin
-- Dazzling Gleam
-- Protect
-- Tearful Look
-
-Latios @ Life Orb
-Ability: Levitate
-Timid Nature
-- Dragon Pulse
-- Luster Purge
-- Aura Sphere
-- Calm Mind
-
-Medicham @ Focus Sash
-Ability: Pure Power
-Jolly Nature
-- Close Combat
-- Skill Swap
-- Coaching
-- Helping Hand
-
-Charizard @ Charizardite X
-Ability: Solar Power
-Jolly Nature
-- Protect
-- Protect
-- Fire Punch
-- Dragon Claw
-
-Emboar @ Leftovers
-Ability: Reckless
-Careful Nature
-- Flare Blitz
-- Slack Off
-- Close Combat
-- Bulk Up
-
-######################################################################
-TEAM 112 — azunkurone · #52 at Off Meta Fight Club #13 (No restrictions) M-D (59 teams) · 0-2
-######################################################################
-Best team for Pairings: Camerupt + Staraptor
-
-Regieleki @ Magnet
-Ability: Transistor
-Timid Nature
-- Thunderbolt
-- Volt Switch
-- Round
-- Protect
-
-Sylveon @ Choice Specs
-Ability: Pixilate
-Modest Nature
-- Hyper Voice
-- Round
-- Hyper Beam
-- Baby-Doll Eyes
-
-Farigiraf @ Sitrus Berry
-Ability: Armor Tail
-Bold Nature
-- Psychic
-- Helping Hand
-- Trick Room
-- Protect
-
-Staraptor @ Staraptite
-Ability: Intimidate
-Jolly Nature
-- Close Combat
-- Brave Bird
-- Roost
-- Protect
-
-Camerupt @ Cameruptite
-Ability: Solid Rock
-Quiet Nature
-- Earth Power
-- Heat Wave
-- Roar
-- Protect
-
-Drampa @ Life Orb
-Ability: Cloud Nine
-Quiet Nature
-- Hyper Voice
-- Round
-- Dragon Pulse
-- Protect
-
-######################################################################
-TEAM 113 — charismaacheck · #55 at Off Meta Fight Club #13 (No restrictions) M-D (59 teams) · 0-2
-######################################################################
-Best team for Pairings: Charizard-Y + Venusaur
-
-Garchomp @ Choice Scarf
-Ability: Rough Skin
-Adamant Nature
-- Stomping Tantrum
-- Earthquake
-- Rock Slide
-- Dragon Claw
-
-Charizard @ Charizardite Y
-Ability: Solar Power
-Modest Nature
-- Heat Wave
-- Weather Ball
-- Scorching Sands
-- Protect
-
-Venusaur @ Venusaurite
-Ability: Chlorophyll
-Calm Nature
-- Leech Seed
-- Sleep Powder
-- Giga Drain
-- Protect
-
-Regieleki @ Focus Sash
-Ability: Transistor
-Timid Nature
-- Electroweb
-- Thunderbolt
-- Light Screen
-- Reflect
-
-Farigiraf @ Sitrus Berry
-Ability: Armor Tail
-Bold Nature
-- Helping Hand
-- Psychic
-- Trick Room
-- Protect
-
-Conkeldurr @ Assault Vest
-Ability: Iron Fist
-Brave Nature
-- Drain Punch
-- Mach Punch
-- Ice Punch
-- Rock Slide
-
-######################################################################
-TEAM 114 — chris17c · #59 at Off Meta Fight Club #13 (No restrictions) M-D (59 teams) · 0-1
-######################################################################
-Best team for Pairings: Metagross + Staraptor
-
-Metagross @ Metagrossite
-Ability: Clear Body
-Jolly Nature
-- Iron Head
-- Psychic Fangs
-- Stomping Tantrum
-- Protect
-
-Indeedee @ Choice Scarf
-Ability: Psychic Surge
-Modest Nature
-- Expanding Force
-- Mystical Fire
-- Energy Ball
-- Psychic
-
-Whimsicott @ Focus Sash
-Ability: Prankster
-Timid Nature
-- Moonblast
-- Tailwind
-- Charm
-- Protect
-
-Regidrago @ Dragon Fang
-Ability: Dragon's Maw
-Timid Nature
-- Dragon Energy
-- Earth Power
-- Protect
-- Draco Meteor
-
-Incineroar @ Sitrus Berry
-Ability: Intimidate
-Adamant Nature
-- Flare Blitz
-- Darkest Lariat
-- Fake Out
-- Parting Shot
-
-Staraptor @ Staraptite
-Ability: Intimidate
-Adamant Nature
-- Close Combat
-- Brave Bird
-- Roost
-- Protect
-
-######################################################################
-TEAM 115 — soniclobisomen · #112 at 🍋Sitrus-Series🍋|Champions-MD|#85 (150 teams) · 0-1
-######################################################################
-Best team for Pairings: Blastoise + Charizard-Y
-
-Terrakion @ Life Orb
-Ability: Justified
-Jolly Nature
-- Rock Slide
-- Close Combat
-- Protect
-- High Horsepower
-
-Whimsicott @ Focus Sash
-Ability: Prankster
-Timid Nature
-- Moonblast
-- Beat Up
-- Protect
-- Tailwind
-
-Charizard @ Charizardite Y
-Ability: Drought
-Modest Nature
-- Heat Wave
-- Weather Ball
-- Protect
-- Solar Beam
-
-Regidrago @ Choice Specs
-Ability: Dragon's Maw
-Modest Nature
-- Dragon Energy
-- Draco Meteor
-- Ancient Power
-- Earth Power
-
-Farigiraf @ Sitrus Berry
-Ability: Armor Tail
-Calm Nature
-- Psychic
-- Helping Hand
-- Trick Room
-- Thunderbolt
-
-Blastoise @ Blastoisinite
-Ability: Mega Launcher
-Modest Nature
-- Water Spout
-- Dark Pulse
-- Protect
-- Water Pulse
-
-######################################################################
-TEAM 116 — braxtonbo2025 · #138 at 🍋Sitrus-Series🍋|Champions-MD|#85 (150 teams) · 0-8
-######################################################################
-Best team for Pairings: Blastoise + Kangaskhan
-
-Kangaskhan @ Kangaskhanite
-Ability: Scrappy
-Adamant Nature
-- Fake Out
-- Double-Edge
-- Low Kick
-- Ice Punch
-
-Blastoise @ Blastoisinite
-Ability: Rain Dish
-Modest Nature
-- Water Spout
-- Dark Pulse
-- Shell Smash
-- Fake Out
-
-Farigiraf @ Sitrus Berry
-Ability: Armor Tail
-Quiet Nature
-- Psychic
-- Thunderbolt
-- Trick Room
-- Helping Hand
-
-Torkoal @ Charcoal
-Ability: Drought
-Quiet Nature
-- Eruption
-- Heat Wave
-- Weather Ball
-- Protect
-
-Vivillon @ Choice Scarf
-Ability: Compound Eyes
-Timid Nature
-- Sleep Powder
-- Rage Powder
-- Hurricane
-- Rain Dance
-
-Basculegion-Male @ Focus Sash
-Ability: Adaptability
-Adamant Nature
-- Liquidation
-- Last Respects
-- Aqua Jet
-- Protect
-
-######################################################################
-TEAM 117 — void25o · #140 at 🍋Sitrus-Series🍋|Champions-MD|#85 (150 teams) · 0-8
-######################################################################
-Best team for Pairings: Charizard-Y + Glimmora
-
-Charizard @ Charizardite Y
-Ability: Blaze
-Modest Nature
-- Heat Wave
-- Weather Ball
-- Solar Beam
-- Protect
-
-Glimmora @ Glimmoranite
-Ability: toxic debris
-Modest Nature
-- Sludge Bomb
-- Power Gem
-- Earth Power
-- Spiky Shield
-
-Whimsicott @ Focus Sash
-Ability: Prankster
-Timid Nature
-- Moonblast
-- Tailwind
-- Encore
-- Protect
-
-Farigiraf @ Sitrus Berry
-Ability: Armor Tail
-Bold Nature
-- Trick Room
-- Expanding Force
-- Thunderbolt
-- Helping Hand
-
-Basculegion-Male @ Choice Scarf
-Ability: Adaptability
-Jolly Nature
-- Wave Crash
-- Flip Turn
-- Last Respects
-- Aqua Jet
-
-Regidrago @ Dragon Fang
-Ability: Dragon's Maw
-Timid Nature
-- Dragon Energy
-- Draco Meteor
-- Earth Power
-- Protect
-
-######################################################################
-TEAM 118 — 4tvora · #109 at Alpensee Tour (Reg M-D) #86 (116 teams) · 0-2
-######################################################################
-Best team for Pairings: Metagross + Swampert
-
-Metagross @ Metagrossite
-Ability: Tough Claws
-Adamant Nature
-- Thunder Punch
-- Bullet Punch
-- Psychic Fangs
-- Protect
-
-Archaludon @ Leftovers
-Ability: Stamina
-Modest Nature
-- Electro Shot
-- Dragon Pulse
-- Aura Sphere
-- Protect
-
-Swampert @ Swampertite
-Ability: Swift Swim
-Adamant Nature
-- Earthquake
-- Wave Crash
-- Ice Punch
-- Protect
-
-Grimmsnarl @ Light Clay
-Ability: Prankster
-Careful Nature
-- Spirit Break
-- Sucker Punch
-- Light Screen
-- Reflect
-
-Pelipper @ Sitrus Berry
-Ability: Drizzle
-Calm Nature
-- Weather Ball
-- Hurricane
-- Wide Guard
-- Helping Hand
-
-Incineroar @ Assault Vest
-Ability: Intimidate
-Adamant Nature
-- Fake Out
-- Flare Blitz
-- Darkest Lariat
-- Close Combat
 
