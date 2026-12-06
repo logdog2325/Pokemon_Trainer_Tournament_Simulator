@@ -5,3 +5,4 @@ champions-sim/**/*.log
 # refresh-top-teams.mjs standings cache
 .standings-cache/
 champions-sim/human/policy-net.candidate.json
+champions-sim/human/bot-weights.candidate.json

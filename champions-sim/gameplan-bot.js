@@ -29,6 +29,13 @@ const PROTECT_IDS = ['protect', 'detect', 'kingsshield', 'spikyshield', 'baneful
 // closed team sheets: the bot may only know a foe's REVEALED moves; the rest are guessed from usage
 // (species -> most common move ids), like a human reading a ladder opponent. Set via setHiddenPrior().
 let HIDDEN_PRIOR = {};
+// Tunable scoring weights (config.weights overrides; distill-tune.mjs fits them to the SEARCH's choices so the
+// fast bot plays more like the slow one). Defaults = the hand-set values.
+const DEFAULT_W = { protectThreat: 44, protectTW: 30, protectFakeOut: 30, protectDouble: 26, protectIdle: 8,
+	spreadKO: 50, spreadBoth: 10, koSolo: 60, koCombined: 45, dangerMult: 0.35, tailwindT1: 90, fakeOutT1: 55,
+	switchBelow: 30, trBase: 110 };
+let TUNED_W = {};
+try { TUNED_W = require('./human/bot-weights.json'); } catch (e) { TUNED_W = {}; }
 function setHiddenPrior(table) { HIDDEN_PRIOR = table || {}; }
 class GameplanBot extends RandomPlayerAI {
 	constructor(playerStream, opts = {}) {
@@ -44,6 +51,7 @@ class GameplanBot extends RandomPlayerAI {
 		// optimizer (they need the deterministic heuristic for stable win rates).
 		this._vary = !!opts.vary || !!(this._cfg && this._cfg.vary);   // Bo3: the loser re-picks its bring
 		this._hidden = !!(this._cfg && this._cfg.hidden);              // closed team sheets (ladder)
+		this._W = Object.assign({}, DEFAULT_W, (this._cfg && this._cfg.untuned) ? {} : TUNED_W, (this._cfg && this._cfg.weights) || {});
 		// "humanize": behaviours measured from 24k real Showdown decisions (human-vs-bot-gaps.md) — Protect when
 		// double-targeted / facing Fake Out / to stall their Tailwind, voluntary switches out of a lost slot, and
 		// more spread moves. config.humanize === false restores the old rules (for A/B tests).
@@ -305,7 +313,7 @@ class GameplanBot extends RandomPlayerAI {
 			// wins the next four turns, and the setter moves last anyway so a KO now rarely denies anything
 			if (this.trActive()) return { score: gain > 0.15 ? 70 + 60 * gain : -60 };
 			if (gain <= 0.15) return { score: gain > 0 ? 20 : -40 };
-			return { score: Math.min(260, (turn <= 2 ? 110 : 80) + 80 * gain) };
+			return { score: Math.min(260, (turn <= 2 ? this._W.trBase : this._W.trBase - 30) + 80 * gain) };
 		}
 		if (id === 'perishsong') {
 			// Perish Song beats what can't switch: a commanded Dondozo (Commander traps both), a
@@ -338,9 +346,9 @@ class GameplanBot extends RandomPlayerAI {
 			// only worth a turn if doubling OUR Speed actually flips match-ups (a Trick Room team doesn't want it)
 			const gain = this.speedEdge({ tr: false, myMult: 2 }) - this.speedEdge({ tr: false });
 			// like Trick Room, get the mode online turn 1 — high, but below a clean game-ending KO (>=160)
-			return { score: gain > 0.1 ? (turn <= 1 ? 90 : 55) : 5 };
+			return { score: gain > 0.1 ? (turn <= 1 ? this._W.tailwindT1 : this._W.tailwindT1 - 35) : 5 };
 		}
-		if (id === 'fakeout') return { score: turn <= 1 ? 55 : -40 };  // turn 1 only
+		if (id === 'fakeout') return { score: turn <= 1 ? this._W.fakeOutT1 : -40 };  // turn 1 only
 		if (['ragepowder', 'followme'].includes(id)) {
 			if (!ally || ally.fainted) return { score: -20 };
 			// redirect attacks off a valuable partner — a Mega/sweeper or a frail setter it's protecting
@@ -355,22 +363,22 @@ class GameplanBot extends RandomPlayerAI {
 			// threatened: foes that move BEFORE me (speed, Trick Room, priority) would KO me first
 			const hpPct = me ? 100 * me.hp / me.maxhp : 100;
 			const pre = me ? this.dangerBefore(me, 'tackle') : 0;
-			if (pre >= hpPct) return { score: 44 };
+			if (pre >= hpPct) return { score: this._W.protectThreat };
 			if (this._h && me) {
 				const foeTW = this.foeSide && this.foeSide.sideConditions['tailwind'];
 				// their Tailwind: stall a turn when both foes now outspeed me
-				if (foeTW && !this.trActive() && foes.length && foes.every(f => this.actsFirst(f, 'tackle', me, 'tackle'))) return { score: 30 };
+				if (foeTW && !this.trActive() && foes.length && foes.every(f => this.actsFirst(f, 'tackle', me, 'tackle'))) return { score: this._W.protectTW };
 				// turn 1 vs a Fake Out user: shield the Mega / the mon that matters
 				const fakeOut = turn <= 1 && foes.some(f => this.foeSlots(f).some(ms => b.toID(ms.id) === 'fakeout'));
 				const megaPick = this.bestMegaHolder();
-				if (fakeOut && megaPick && megaPick.mon === me) return { score: 30 };
+				if (fakeOut && megaPick && megaPick.mon === me) return { score: this._W.protectFakeOut };
 				// double-targeted: both foes together take me out this turn even if I move first
 				const total = foes.reduce((a, f) => a + this.bestHitOn(f, me).pct, 0);
-				if (foes.length >= 2 && total >= hpPct) return { score: 26 };
+				if (foes.length >= 2 && total >= hpPct) return { score: this._W.protectDouble };
 			}
 			if (pre >= hpPct * 0.6) return { score: 18 };
 			// don't spam; use when low or to stall a clearly winning board
-			return { score: (me && me.hp / me.maxhp < 0.4) ? 20 : (turn <= 1 ? -5 : 8) };
+			return { score: (me && me.hp / me.maxhp < 0.4) ? 20 : (turn <= 1 ? -5 : this._W.protectIdle) };
 		}
 		if (['irondefense', 'acidarmor', 'cosmicpower', 'curse', 'amnesia', 'coil', 'quiverdance', 'agility'].includes(id)) {
 			// defensive setup: Iron Defense / Curse feed Body Press; useless into Unaware or once maxed
@@ -413,9 +421,9 @@ class GameplanBot extends RandomPlayerAI {
 		let best = { pct: 0, suffix: '' };
 		if (spread) {
 			const total = foes.reduce((a, f) => a + this.estPct(me, id, f) * 0.75, 0);  // spread ×0.75
-			const koBonus = foes.filter(f => this.estPct(me, id, f) * 0.75 >= 100 * f.hp / f.maxhp).length * (this._hSp ? 50 : 40);
+			const koBonus = foes.filter(f => this.estPct(me, id, f) * 0.75 >= 100 * f.hp / f.maxhp).length * (this._hSp ? this._W.spreadKO : 40);
 			// spread chip still lands when one foe Protects — humans click spread moves twice as often as the old rules
-			const both = this._hSp && foes.length >= 2 && foes.every(f => this.estPct(me, id, f) > 0) ? 10 : 0;
+			const both = this._hSp && foes.length >= 2 && foes.every(f => this.estPct(me, id, f) > 0) ? this._W.spreadBoth : 0;
 			best = { pct: total + koBonus + both, suffix: '' };
 		} else if (['self', 'adjacentAlly'].includes(target)) {
 			return { score: 0 };
@@ -439,8 +447,8 @@ class GameplanBot extends RandomPlayerAI {
 				const foeHp = 100 * f.hp / f.maxhp;
 				const already = (planned && planned[slot]) || 0;
 				let pct = dmg;
-				if (dmg >= foeHp) pct += 60;                        // solo KO
-				else if (already + dmg >= foeHp) pct += 45;         // combined focus-fire KO
+				if (dmg >= foeHp) pct += this._W.koSolo;                        // solo KO
+				else if (already + dmg >= foeHp) pct += this._W.koCombined;         // combined focus-fire KO
 				else if (already > 0) pct += 8;                     // chip the already-targeted foe
 				if (prio && dmg >= foeHp) pct += 22;                // priority secures the KO before they move
 				// out-speeding (incl. Trick Room / Tailwind / Scarf) means the KO also denies their attack
@@ -460,7 +468,7 @@ class GameplanBot extends RandomPlayerAI {
 		// if foes acting first (speed, Trick Room, priority) would KO me, this attack probably never happens
 		if (me && score > 0) {
 			const hpPct = 100 * me.hp / me.maxhp;
-			if (this.dangerBefore(me, id) >= hpPct) score *= 0.35;
+			if (this.dangerBefore(me, id) >= hpPct) score *= this._W.dangerMult;
 		}
 		return { score, suffix: best.suffix, foeSlot: best.foeSlot, dmgPct: best.dmgPct };
 	}
@@ -546,7 +554,7 @@ class GameplanBot extends RandomPlayerAI {
 			if (this._hSw && myLive && !active.trapped && !active.maybeTrapped) {
 				const hpPct = 100 * myLive.hp / myLive.maxhp;
 				const protOk = scored.some(x => PROTECT_IDS.includes(this.battle.toID(x.mv.move)) && x.score > 0);
-				if (!protOk && scored[0].score < 30 && this.dangerBefore(myLive, 'tackle') >= hpPct) {
+				if (!protOk && scored[0].score < this._W.switchBelow && this.dangerBefore(myLive, 'tackle') >= hpPct) {
 					const j = this.pickSwitch(request, switching);
 					const cand = j && this.mySide.pokemon[j - 1];
 					if (cand && foes.every(f => this.bestHitOn(f, cand).pct < 55)) { switching.push(j); return `switch ${j}`; }
@@ -830,4 +838,4 @@ class GameplanBot extends RandomPlayerAI {
 	}
 }
 
-module.exports = { GameplanBot, DEFAULT_NET, setHiddenPrior };
+module.exports = { GameplanBot, DEFAULT_NET, setHiddenPrior, DEFAULT_W };
