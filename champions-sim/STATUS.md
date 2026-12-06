@@ -224,3 +224,24 @@ and trickroom.dev. None of those bots are open source; this is our own version o
 - Browser bundle builds with `keepNames` — battle copies rebuild objects by class name.
 
 Caveat: every number is bot-vs-bot. Directional, not perfect play.
+
+## ✅ Step 6 — Reg M-D, policy network, self-play, genetic algorithm (2026-12)
+- **Reg M-D engine** (`patches/regmd-2026-12-02.mjs`): real Serebii learnsets, Mega Tatsugiri Special Order,
+  Battle Bond = +1 Atk/SpA/Spe once. Default format `gen9championsvgc2026regmd`.
+- **Policy network** (`human/policy-net.js`, `train-policy.mjs`): hashed features → 16-d embedding → softmax
+  over the legal moves, trained on ~1,000 public M-D Showdown replays (63% held-out top-1 vs 43% for counting).
+  Used as the opponent model inside search ("hybrid"). `bot-arena.mjs`: hybrid beats the plain bot ~66%.
+- **Self-play** (`human/selfplay.mjs <replayDir> [iters] [games] [gatePairs]`): hybrid plays itself, search's
+  picks become extra training targets, a candidate net replaces `policy-net.json` only if it wins >52%
+  head-to-head (expert iteration with a gate).
+- **Genetic algorithm** (`evolve/evolve-core.js`, `evolve/evolve.mjs`): the Wisp Coach method. Mutate ONE piece
+  (move / item / nature / spread template / whole Pokémon's standard set) using only pieces real Limitless
+  teams used; fitness = win rate vs the top real teams (GameplanBot both sides, sides swapped).
+      node champions-sim/evolve/evolve.mjs team my-team.txt 15 24 40 4 --lock "Heatran:move:Flash Cannon"
+      node champions-sim/evolve/evolve.mjs meta 20 24 40 4 --out evolved-meta.md
+  Team mode keeps a change only if it is ≥2 pts better AND holds up on a 2× re-test. Meta mode: a mutant
+  joins if it beats the current meta ≥52%; the weakest team leaves; the meta re-ranks each round.
+  In the app: Battle Lab → **Evolve this team** (runs on-device). Spreads it picks are templates, not
+  calculated benchmarks — re-check bulk before adopting them.
+- **Arena AI strength**: Game plan / Search / Hybrid. Fixed a long-standing stall: search copies shared the
+  live battle's `log` array, so searching a streamed battle wiped its unsent log.
