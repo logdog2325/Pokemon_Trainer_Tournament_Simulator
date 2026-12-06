@@ -245,3 +245,12 @@ Caveat: every number is bot-vs-bot. Directional, not perfect play.
   calculated benchmarks — re-check bulk before adopting them.
 - **Arena AI strength**: Game plan / Search / Hybrid. Fixed a long-standing stall: search copies shared the
   live battle's `log` array, so searching a streamed battle wiped its unsent log.
+- **GA v2** (after the first runs + the bot research): paired evaluation (parent and children on the same
+  opponents and dice each round), crossover of the two best children that changed different Pokémon,
+  a search-pilot check on every kept change (rejects rules-bot artifacts such as four-attack sets),
+  opponents weighted by real event frequency (Mega / pairing team counts), worst-matchup report,
+  `Species:species` lock (keep the Pokémon, evolve its set). Choice / Assault Vest sets never keep Protect.
+- **Search v2** (from mikumiku37 / Mew's Truck / PokaiTrainer write-ups): reserved Protect and switch lines
+  in the joint shortlist, opponent shortlist ranked by the policy net, optional mixed strategy.
+- **Policy net v2**: context features (threat, speed order, move effectiveness, foe Protected, partner, mons
+  left) — 67.7% vs 63.3% held-out top-1 on 1500+ players; rating + impact weighting available (WEIGHT=1).

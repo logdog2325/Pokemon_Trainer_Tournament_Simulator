@@ -93,7 +93,9 @@ const coherent = team => team.every(m => !badMoves(m).length);
 // only allowed if the stat it lowers has no points in it.
 function mutate(team, db, rng, locks = [], opts = {}) {
 	const t = team.map(m => Object.assign({}, m, { moves: m.moves.slice(), evs: Object.assign({}, m.evs) }));
-	const locked = (i, what, val) => locks.some(l => l.species === t[i].species.replace(/-.*$/, '') && (l.slot === 'mon' || (l.slot === what && (!l.value || l.value === val))));
+	// lock slots: 'mon' freezes the whole set; 'species' keeps the Pokémon but lets its set evolve; else one piece
+	const locked = (i, what, val) => locks.some(l => l.species === t[i].species.replace(/-.*$/, '') &&
+		(l.slot === 'mon' || (l.slot === 'species' && what === 'mon') || (l.slot === what && (!l.value || l.value === val))));
 	const pickW = arr => { const t2 = arr.reduce((a, x) => a + x.w, 0); let u = rng() * t2; for (const x of arr) { u -= x.w; if (u <= 0) return x.v; } return arr[0] && arr[0].v; };
 	for (let tries = 0; tries < 30; tries++) {
 		const i = Math.floor(rng() * t.length); const d = db.species[t[i].species]; const kind = Math.floor(rng() * 6);
@@ -145,6 +147,29 @@ function play(packedA, packedB, aIsP1, seed) {
 	if (!b.ended) return 0.5;
 	return (b.winner === b.sides[aIsP1 ? 0 : 1].name) ? 1 : 0;
 }
+// per-opponent win rates (same seeds for every team evaluated with the same seedBase -> paired comparisons)
+function winRateVec(packed, opponents, games, seedBase = 1, search = false) {
+	return opponents.map((op, k) => { let s = 0; for (let g = 0; g < games; g++) s += (search ? playSearch : play)(packed, op, g % 2 === 0, [seedBase + k * 97 + g, 3, 5, 7]); return s / games; });
+}
+// crossover: a child that takes each changed Pokémon from either of two children of the same parent
+// (only when they changed different slots), so two half-good ideas can combine into one change
+function crossover(parent, a, b) {
+	const ch = kid => kid.team.map((m, i) => JSON.stringify(m) !== JSON.stringify(parent[i]) ? i : -1).filter(i => i >= 0);
+	const ia = ch(a), ib = ch(b); if (!ia.length || !ib.length || ia.some(i => ib.includes(i))) return null;
+	const t = parent.map((m, i) => ia.includes(i) ? a.team[i] : ib.includes(i) ? b.team[i] : m);
+	if (t.some((m, i) => t.some((o, j) => j !== i && o.item === m.item))) return null;     // Item Clause
+	return { team: t, change: `${a.change} + ${b.change}` };
+}
+// real tournament frequency of a meta archetype (named by its Mega holders): pairing count for 2+ Megas,
+// else the Mega's team count — so fitness = expected win rate in the actual field, not a flat average
+function archetypeWeight(name, RESULTS) {
+	const megas = name.split(' / ').map(x => x.trim());
+	if (megas.length >= 2) {
+		const ws = []; for (let i = 0; i < megas.length; i++) for (let j = i + 1; j < megas.length; j++) { const pr = RESULTS.pairs[[megas[i], megas[j]].sort().join(' + ')]; if (pr) ws.push(pr.teams); }
+		if (ws.length) return Math.max(3, Math.min(...ws));
+	}
+	const m = RESULTS.megas[megas[0]]; return Math.max(3, m ? Math.round(m.teams / Math.max(1, megas.length)) : 3);
+}
 // win rate of `packed` vs a list of opponent packed teams, `games` per opponent (even = both sides)
 function winRate(packed, opponents, games, seedBase = 1) {
 	let s = 0, n = 0;
@@ -180,4 +205,4 @@ function winRateSearch(packed, opponents, games, seedBase = 1, cfg) {
 }
 function mulberry(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-module.exports = { buildDB, standardSet, spreadFor, fromPaste, toPaste, pack, valid, coherent, repair, mutate, play, winRate, winRateSearch, mulberry, FORMAT };
+module.exports = { buildDB, standardSet, spreadFor, fromPaste, toPaste, pack, valid, coherent, repair, mutate, crossover, archetypeWeight, play, winRate, winRateVec, winRateSearch, mulberry, FORMAT };

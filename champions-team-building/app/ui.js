@@ -949,6 +949,7 @@ function runEvolve(){
     const kept=r.history.filter(h=>h.kept);
     out.innerHTML=`<div style="margin-top:10px"><b>${pct(r.start)} → ${pct(r.final)}</b> <span class="muted" style="font-size:12px">vs top ${r.opponents} real teams · ${Math.round((Date.now()-t0)/1000)}s</span>
       ${kept.length?kept.map(h=>`<div style="font-size:13px;margin-top:4px">✅ R${h.round}: ${escH(h.change)} → ${pct(h.wr)}</div>`).join(""):`<div class="muted" style="margin-top:4px">No single change beat your team by a reliable margin — it's already well-tuned against this meta.</div>`}
+      ${(r.worst||[]).length?`<div class="muted" style="font-size:12px;margin-top:6px">Worst matchups: ${r.worst.map(w=>`${escH(w.name)} ${pct(w.wr)}`).join(" · ")}</div>`:""}
       <textarea readonly style="width:100%;height:150px;margin-top:8px;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:10px;font:12px/1.4 ui-monospace,monospace">${escH(r.paste)}</textarea>
       <div class="seg" style="margin-top:6px"><button class="btn" id="evouse" style="flex:1">Use in Lab</button><button class="btn" id="evoplay" style="flex:1">Play it in the Arena ▶</button></div></div>`;
     $("#evouse").onclick=()=>{ $("#labpaste").value=r.paste; };
@@ -979,14 +980,14 @@ function renderLab(){
       <button class="btn primary" id="runh2h" style="width:100%;margin-top:8px">⚔ Analyze this matchup</button>
       <div id="h2hout"></div></div>
     <div class="card"><b>🧬 Evolve this team</b> <span class="muted" style="font-size:12px">— genetic algorithm vs the real Reg M-D meta</span>
-      <div class="muted" style="margin-top:4px;font-size:12px">Each round makes mutants that change ONE piece (a move, item, nature, spread, or a whole Pokémon) using only pieces real Limitless teams ran, plays every mutant vs the top real tournament teams, and keeps a change only if it wins ≥2 points more AND holds up on a re-test. Your stat spreads are kept unless you allow spread changes, and Choice / Assault Vest sets never keep Protect.</div>
+      <div class="muted" style="margin-top:4px;font-size:12px">Each round makes mutants that change ONE piece (a move, item, nature, spread, or a whole Pokémon) using only pieces real Limitless teams ran, plays them and your team on the same dice vs the top real tournament teams (weighted by how often each shows up), also tries combining the two best ideas, and keeps a change only if it wins ≥2 points more AND holds up on a re-test. Your stat spreads are kept unless you allow spread changes, and Choice / Assault Vest sets never keep Protect.</div>
       <div class="seg" style="margin-top:8px">
         <div class="field" style="flex:1;margin:0"><label>Length</label>
           <select id="evorounds"><option value="3">Quick (3 rounds)</option><option value="6" selected>Standard (6 rounds)</option><option value="12">Long (12 rounds)</option></select></div>
         <div class="field" style="flex:1;margin:0"><label>Opponents</label>
           <select id="evoopp"><option value="12">Top 12 archetypes</option><option value="24" selected>Top 24</option><option value="40">Top 40</option></select></div>
       </div>
-      <label class="muted" style="display:block;margin-top:8px;font-size:12px">Locks — one per line, <code>Species:move|item|nature|spread|mon:Value</code> (e.g. <code>Heatran:move:Flash Cannon</code>, <code>Latios:mon</code> freezes Latios completely)</label>
+      <label class="muted" style="display:block;margin-top:8px;font-size:12px">Locks — one per line, <code>Species:move|item|nature|spread|mon:Value</code> (e.g. <code>Heatran:move:Flash Cannon</code>, <code>Latios:species</code> keeps Latios but lets its set change, <code>Latios:mon</code> freezes it completely)</label>
       <textarea id="evolocks" style="width:100%;height:54px;margin-top:4px;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,monospace" placeholder="Heatran:move:Flash Cannon"></textarea>
       <label class="muted" style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:12px"><input type="checkbox" id="evospreads"> Allow stat-spread changes (off = keep your calculated spreads)</label>
       <button class="btn primary" id="runevo" style="width:100%;margin-top:8px">🧬 Evolve</button>

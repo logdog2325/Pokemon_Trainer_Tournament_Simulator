@@ -230,27 +230,39 @@ function report(paste, opponent, level, onProgress){
 // time using only pieces real Limitless teams used (a move, item, nature, spread template or a whole Pokemon's
 // standard set), play every child vs the top real Reg M-D teams, keep a change only if it beats the parent by
 // >= 2 points AND holds up on a re-test with twice the games. `RESULTS` = window.RESULTS (results-data.js).
-// opts: { rounds=6, children=10, opponents=16, games=2, locks:[{species,slot:'move'|'item'|'nature'|'spread'|'mon',value}], spreads:false, seed }
+// opts: { rounds=6, children=10, opponents=16, games=2, locks:[{species,slot:'move'|'item'|'nature'|'spread'|'mon'|'species',value}], spreads:false, seed }
+// Paired seeds (parent and children face the same dice), crossover of the two best children, opponents weighted
+// by real event frequency, and the final team's worst matchups.
 // Stat spreads are kept as you calculated them unless opts.spreads; Choice / Assault Vest sets never keep Protect or status moves.
 function evolve(paste, opts, RESULTS, onProgress){
   opts=opts||{}; const rounds=opts.rounds||6, nKids=opts.children||10, nOpp=opts.opponents||16, games=opts.games||2;
   const rng=evo.mulberry(opts.seed||((Date.now()%1e9)>>>0)); const db=evo.buildDB(RESULTS);
-  const opponents=Object.values(META).map(p=>{ try{ const t=evo.fromPaste(autospread(normalizePaste(p))); return evo.valid(t)?evo.pack(t):null; }catch(e){ return null; } }).filter(Boolean).slice(0,nOpp);
+  const field=Object.entries(META).map(([name,p])=>{ try{ const t=evo.fromPaste(autospread(normalizePaste(p))); return evo.valid(t)?{name,packed:evo.pack(t)}:null; }catch(e){ return null; } }).filter(Boolean).slice(0,nOpp);
+  const opponents=field.map(x=>x.packed), W=field.map(x=>evo.archetypeWeight(x.name,RESULTS));
+  const wavg=v=>{ let a=0,t=0; v.forEach((x,i)=>{ a+=x*W[i]; t+=W[i]; }); return t?a/t:0.5; };
+  const score=(team,g,seed)=>wavg(evo.winRateVec(evo.pack(team),opponents,g,seed));
   let team; try{ team=evo.fromPaste(autospread(normalizePaste(paste))); }catch(e){ return { error:'Could not read that team.' }; }
   if(!evo.valid(team)) return { error:'Your team does not pass the Reg M-D validator — fix it first (Validate).' };
   const total=1+rounds; const say=(stage,done,extra)=>onProgress&&onProgress(Object.assign({stage,done,total},extra||{}));
   say('Scoring your team',0);
-  let best={ team, wr:evo.winRate(evo.pack(team),opponents,games*2,1) }; const start=best.wr; const history=[];
+  const keep={keepSpreads:opts.spreads!==true};
+  let best={ team, wr:score(team,games*2,1) }; const start=best.wr; const history=[];
   for(let r=1;r<=rounds;r++){
-    const kids=[]; for(let c=0;c<nKids;c++){ const m=evo.mutate(best.team,db,rng,opts.locks||[],{keepSpreads:opts.spreads!==true}); if(m&&evo.valid(m.team)&&evo.coherent(m.team)) kids.push(m); }
-    kids.forEach((k,i)=>{ say(`Round ${r}: testing ${k.change}`, r-1+i/kids.length, { best:best.wr }); k.wr=evo.winRate(evo.pack(k.team),opponents,games,100+r*10); });
-    kids.sort((a,b)=>b.wr-a.wr); let took=null;
-    for(const k of kids.slice(0,3)){ if(k.wr<best.wr+0.02) break; const re=evo.winRate(evo.pack(k.team),opponents,games*2,5000+r); if(re>=best.wr+0.01){ took=Object.assign(k,{wr:(k.wr+2*re)/3}); break; } }
-    if(took){ best={team:took.team,wr:took.wr}; history.push({round:r,kept:true,change:took.change,wr:took.wr}); }
-    else history.push({round:r,kept:false,change:kids[0]?kids[0].change:null,wr:kids[0]?kids[0].wr:null,best:best.wr});
+    const seedR=100+r*10; const pw=score(best.team,games,seedR);             // paired: same opponents + dice for parent and kids
+    const kids=[]; for(let c=0;c<nKids;c++){ const m=evo.mutate(best.team,db,rng,opts.locks||[],keep); if(m&&evo.valid(m.team)&&evo.coherent(m.team)) kids.push(m); }
+    kids.forEach((k,i)=>{ say(`Round ${r}: testing ${k.change}`, r-1+i/(kids.length+1), { best:best.wr }); k.d=score(k.team,games,seedR)-pw; });
+    kids.sort((a,b)=>b.d-a.d);
+    const x=kids.length>=2&&kids[0].d>0&&kids[1].d>0?evo.crossover(best.team,kids[0],kids[1]):null;      // combine the two best ideas
+    if(x&&evo.valid(x.team)&&evo.coherent(x.team)){ x.d=score(x.team,games,seedR)-pw; kids.push(x); kids.sort((a,b)=>b.d-a.d); }
+    let took=null;
+    for(const k of kids.slice(0,3)){ if(k.d<0.02) break; const re=score(k.team,games*2,5000+r)-score(best.team,games*2,5000+r); if(re>=0.01){ took=Object.assign(k,{re}); break; } }
+    if(took){ best={team:took.team,wr:best.wr+(took.d+2*took.re)/3}; history.push({round:r,kept:true,change:took.change,wr:best.wr}); }
+    else history.push({round:r,kept:false,change:kids[0]?kids[0].change:null,wr:null,best:best.wr});
     say(took?`Round ${r}: kept ${took.change}`:`Round ${r}: nothing beat ${(100*best.wr).toFixed(0)}%`, r, { best:best.wr, history });
   }
-  return { start, final:best.wr, history, paste:evo.toPaste(best.team), opponents:opponents.length, games:games };
+  const fv=evo.winRateVec(evo.pack(best.team),opponents,games*2,7777);
+  const worst=field.map((x,i)=>({name:x.name,wr:fv[i],seen:W[i]})).sort((a,b)=>a.wr-b.wr).slice(0,5);
+  return { start, final:best.wr, history, worst, paste:evo.toPaste(best.team), opponents:opponents.length, games:games };
 }
 globalThis.ChampSim = { evolve, opponents:Object.keys(META), teams:META, sprites:SPRITEMAP, defaultTeam:MY_TEAM, validate, matrix, optimize, report, analyze, startBattle, choose };
 globalThis.simReady = true;
