@@ -198,8 +198,11 @@ const battles={}; let bid=1;
 function startBattle(oppName, myPaste, onLine, level){
   const id=String(bid++); const bs=new BattleStream(); const streams=getPlayerStreams(bs);
   // Arena opponent: vary a strong bring each game so you get fresh practice reps.
-  const opts={battle:bs,side:'p2',vary:true};
-  const bot=(level==='search'||level==='hybrid')?new SearchingBot(streams.p2,opts,level):new GameplanBot(streams.p2,opts);
+  // rules level: a varied strong bring each game (practice reps); search / hybrid: preview SEARCH picks the
+  // four and leads by simulating the options vs your six (won its gate 62% ± 9.8)
+  const smart=(level==='search'||level==='hybrid');
+  const opts=smart?{battle:bs,side:'p2',config:{previewSearch:2}}:{battle:bs,side:'p2',vary:true};
+  const bot=smart?new SearchingBot(streams.p2,opts,level):new GameplanBot(streams.p2,opts);
   bot.battleStream=bs; bot.start();
   battles[id]={streams,bs,done:false};
   (async()=>{for await(const chunk of streams.p1){for(const line of chunk.split('\n')){if(!line)continue;onLine(line);if(line.startsWith('|win|')||/^\|tie\b/.test(line))battles[id].done=true;}}})();

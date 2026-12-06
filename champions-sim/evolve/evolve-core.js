@@ -270,7 +270,8 @@ function playSearch(packedA, packedB, aIsP1, seed, cfg) {
 			const req = s.activeRequest; let ch = null;
 			const perish = s.active.some(m => m && m.volatiles && m.volatiles.perishsong && m.volatiles.perishsong.duration <= 1);
 			if (req.active && !req.forceSwitch && !req.teamPreview && !perish) { try { const r = _search(b, s.id, c); ch = r && r.best && r.best.choice; } catch (e) {} }
-			return [s.id, ch || policyChoice(b, s.id)];
+			// team preview: simulate a few bring/lead options (preview search won its gate 62% ± 9.8)
+			return [s.id, ch || policyChoice(b, s.id, req.teamPreview && MODE() !== 'ladder' ? { previewSearch: 2 } : undefined)];
 		});
 		for (const [id, ch] of picks) submit(b, id, ch);
 	}
