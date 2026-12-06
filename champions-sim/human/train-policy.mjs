@@ -7,6 +7,12 @@
  * Holds out 10% of replays to report top-1 accuracy vs the counting baseline (most-clicked move).
  * Optional self-play data (selfplay JSONL of {view, options, chosen}) is mixed in.
  *
+ * Learning from WINNING play (WEIGHT=0 turns it off): each decision is weighted by
+ *   rating  — the player's ladder rating (a 1650 player's click counts ~4x a 1200 player's), and
+ *   impact  — how much that turn moved the player's win chance, per the replay-trained value model
+ *             (value-model.json): clicks that swung the game toward the clicker count more, clicks
+ *             followed by a collapse count less (advantage-weighted imitation).
+ *
  *   node champions-sim/human/train-policy.mjs <replayDir> [out=champions-sim/human/policy-net.json] [epochs=4] [selfplay.jsonl]
  */
 import fs from 'fs';
@@ -16,6 +22,12 @@ import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const { PolicyNet } = require('./policy-net.js');
+const { valueOf } = require('./value-model.js');
+const { Dex } = require('../../pokemon-showdown/dist/sim');
+const sdex = Dex.mod('championsregmd');
+const WEIGHT = process.env.WEIGHT !== '0';
+let VM = null; try { VM = JSON.parse(fs.readFileSync(path.join(__dirname, 'value-model.json'), 'utf8')); } catch (e) {}
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
 const [dir, outArg, epochsArg = '4', selfplay] = process.argv.slice(2);
 if (!dir) { console.error('usage: train-policy.mjs <replayDir> [out] [epochs] [selfplay.jsonl]'); process.exit(2); }
@@ -26,6 +38,14 @@ function parse(log) {
 	const lines = log.split('\n'); const slot = {}, hp = {}, last = {}, revealed = {}, mega = { p1: false, p2: false };
 	let turn = 0, weather = '', terrain = '', tr = false; const tw = { p1: false, p2: false };
 	const decisions = []; let snap = null; const done = new Set();
+	const rating = { p1: 1300, p2: 1300 }, names = {}; let winner = null; const V = [];   // V[turn] = p1 win chance at turn start
+	const seen = { p1: {}, p2: {} }; let trTurns = 0; const twTurns = { p1: 0, p2: 0 };
+	const pos = () => {
+		const sd = s => { const ms = Object.values(seen[s]); const unseen = Math.max(0, 4 - ms.length); const live = ms.filter(m => m.hp > 0);
+			return { alive: live.length + unseen, hp: ms.reduce((a, m) => a + m.hp / 100, 0) + unseen, megaUsed: mega[s] ? 1 : 0, tw: twTurns[s],
+				spe: live.length ? live.reduce((a, m) => a + m.spe, 0) / live.length : 80 }; };
+		return { sides: [sd('p1'), sd('p2')], tr: trTurns, turn };
+	};
 	const key = s => s.slice(0, 3);              // p1a
 	const side = s => s.slice(0, 2);
 	const view = (k) => {
@@ -36,24 +56,47 @@ function parse(log) {
 	};
 	for (const l of lines) {
 		const p = l.split('|'); const t = p[1];
-		if (t === 'turn') { turn = +p[2]; snap = {}; for (const k of Object.keys(slot)) snap[k] = view(k); done.clear(); }
-		else if (t === 'switch' || t === 'drag' || t === 'replace') { const k = key(p[2]); slot[k] = base(p[3]); hp[k] = parseInt(p[4]) || 0; last[k] = ''; }
-		else if (t === '-damage' || t === '-heal' || t === '-sethp') { const k = key(p[2]); const v = parseInt(p[3]); if (!isNaN(v)) hp[k] = /fnt/.test(p[3]) ? 0 : v; }
-		else if (t === 'faint') hp[key(p[2])] = 0;
+		if (t === 'player' && p[3]) { names[p[2]] = p[3]; if (+p[5]) rating[p[2]] = +p[5]; }
+		else if (t === 'win') winner = p[2] === names.p1 ? 'p1' : p[2] === names.p2 ? 'p2' : null;
+		else if (t === 'turn') {
+			turn = +p[2]; if (turn > 1) { trTurns = Math.max(0, trTurns - 1); twTurns.p1 = Math.max(0, twTurns.p1 - 1); twTurns.p2 = Math.max(0, twTurns.p2 - 1); }
+			if (VM) V[turn] = valueOf(VM, pos());
+			snap = {}; for (const k of Object.keys(slot)) snap[k] = view(k); done.clear();
+		}
+		else if (t === 'switch' || t === 'drag' || t === 'replace') {
+			const k = key(p[2]); slot[k] = base(p[3]); hp[k] = parseInt(p[4]) || 0; last[k] = '';
+			const nm = p[2].slice(5).trim(); const sp = sdex.species.get(p[3].split(',')[0]);
+			seen[side(k)][nm] = Object.assign(seen[side(k)][nm] || { spe: sp.exists ? sp.baseStats.spe : 80 }, { hp: hp[k], slotKey: k });
+		}
+		else if (t === '-damage' || t === '-heal' || t === '-sethp') { const k = key(p[2]); const v = parseInt(p[3]); if (!isNaN(v)) hp[k] = /fnt/.test(p[3]) ? 0 : v;
+			const m = seen[side(k)][p[2].slice(5).trim()]; if (m) m.hp = hp[k]; }
+		else if (t === 'faint') { hp[key(p[2])] = 0; const m = seen[side(key(p[2]))][p[2].slice(5).trim()]; if (m) m.hp = 0; }
 		else if (t === '-weather') weather = p[2] === 'none' ? '' : p[2];
-		else if (t === '-fieldstart') { if (/Trick Room/.test(p[2])) tr = true; else if (/Terrain/.test(p[2])) terrain = p[2].replace('move: ', ''); }
-		else if (t === '-fieldend') { if (/Trick Room/.test(p[2])) tr = false; else if (/Terrain/.test(p[2])) terrain = ''; }
-		else if (t === '-sidestart' && /Tailwind/.test(p[3] || '')) tw[p[2].slice(0, 2)] = true;
-		else if (t === '-sideend' && /Tailwind/.test(p[3] || '')) tw[p[2].slice(0, 2)] = false;
+		else if (t === '-fieldstart') { if (/Trick Room/.test(p[2])) { tr = true; trTurns = 5; } else if (/Terrain/.test(p[2])) terrain = p[2].replace('move: ', ''); }
+		else if (t === '-fieldend') { if (/Trick Room/.test(p[2])) { tr = false; trTurns = 0; } else if (/Terrain/.test(p[2])) terrain = ''; }
+		else if (t === '-sidestart' && /Tailwind/.test(p[3] || '')) { tw[p[2].slice(0, 2)] = true; twTurns[p[2].slice(0, 2)] = 4; }
+		else if (t === '-sideend' && /Tailwind/.test(p[3] || '')) { tw[p[2].slice(0, 2)] = false; twTurns[p[2].slice(0, 2)] = 0; }
 		else if (t === '-mega') mega[side(p[2])] = true;
 		else if (t === 'move') {
 			const k = key(p[2]); const mv = p[3]; const called = l.includes('[from]');
 			if (!called) { const sp = side(k) + '|' + slot[k]; (revealed[sp] = revealed[sp] || new Set()).add(mv); }
-			if (!called && snap && snap[k] && !done.has(k) && turn > 0) { decisions.push({ k, view: snap[k], move: mv }); done.add(k); }
+			if (!called && snap && snap[k] && !done.has(k) && turn > 0) { decisions.push({ k, view: snap[k], move: mv, turn }); done.add(k); }
 			if (!called) last[k] = mv;
 		}
 	}
-	return decisions.map(d => { const opts = [...(revealed[side(d.k) + '|' + d.view.species] || [])]; return { view: d.view, options: opts, chosen: opts.indexOf(d.move) }; })
+	// weight = rating x impact. Impact: change in the clicker's win chance from this turn to the next
+	// (the final result after the last turn), so clicks that swung the game toward the clicker count more.
+	const lastV = winner ? (winner === 'p1' ? 1 : 0) : null;
+	const weightOf = d => {
+		if (!WEIGHT) return 1;
+		const sd = side(d.k); const r = clamp((rating[sd] - 1100) / 300, 0.3, 2);
+		let imp = 1;
+		if (VM && V[d.turn] != null) {
+			const nxt = V[d.turn + 1] != null ? V[d.turn + 1] : lastV; if (nxt != null) { const adv = (nxt - V[d.turn]) * (sd === 'p1' ? 1 : -1); imp = clamp(Math.exp(3 * adv), 0.4, 2.5); }
+		}
+		return r * imp;
+	};
+	return decisions.map(d => { const opts = [...(revealed[side(d.k) + '|' + d.view.species] || [])]; return { view: d.view, options: opts, chosen: opts.indexOf(d.move), w: weightOf(d), rating: rating[side(d.k)] }; })
 		.filter(d => d.options.length >= 2 && d.chosen >= 0);
 }
 
@@ -68,13 +111,16 @@ const cnt = {}; for (const d of train) { const s = d.view.species; const m = d.o
 const baseAcc = test.filter(d => { const c = cnt[d.view.species] || {}; let b = 0; d.options.forEach((o, i) => { if ((c[o] || 0) > (c[d.options[b]] || 0)) b = i; }); return b === d.chosen; }).length / (test.length || 1);
 
 const net = new PolicyNet();
-const acc = () => test.filter(d => { const p = net.probs(d.view, d.options); return p.indexOf(Math.max(...p)) === d.chosen; }).length / (test.length || 1);
+const accOn = set => set.filter(d => { const p = net.probs(d.view, d.options); return p.indexOf(Math.max(...p)) === d.chosen; }).length / (set.length || 1);
+const acc = () => accOn(test);
+const topTest = test.filter(d => d.rating >= 1500);     // how well it predicts the STRONG players
 for (let ep = 0; ep < +epochsArg; ep++) {
 	for (let i = train.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [train[i], train[j]] = [train[j], train[i]]; }
 	let loss = 0; const lr = 0.05 / (1 + ep);
-	for (const d of train) loss += net.train(d.view, d.options, d.chosen, lr);
-	console.log(`epoch ${ep + 1}: train loss ${(loss / train.length).toFixed(3)}  held-out top-1 ${(100 * acc()).toFixed(1)}%  (counting baseline ${(100 * baseAcc).toFixed(1)}%)`);
+	const wMean = train.reduce((a, d) => a + (d.w || 1), 0) / train.length;
+	for (const d of train) loss += net.train(d.view, d.options, d.chosen, lr * (d.w || 1) / wMean);
+	console.log(`epoch ${ep + 1}: train loss ${(loss / train.length).toFixed(3)}  held-out top-1 ${(100 * acc()).toFixed(1)}%  on 1500+ players ${(100 * accOn(topTest)).toFixed(1)}% (n=${topTest.length})  (counting baseline ${(100 * baseAcc).toFixed(1)}%)`);
 }
-net.meta = { replays: files.length, decisions: train.length, heldOutTop1: +(100 * acc()).toFixed(1), baselineTop1: +(100 * baseAcc).toFixed(1), builtAt: new Date().toISOString().slice(0, 10) };
+net.meta = { replays: files.length, decisions: train.length, weighted: WEIGHT, heldOutTop1: +(100 * acc()).toFixed(1), heldOutTop1Rated1500: +(100 * accOn(topTest)).toFixed(1), baselineTop1: +(100 * baseAcc).toFixed(1), builtAt: new Date().toISOString().slice(0, 10) };
 fs.writeFileSync(OUT, JSON.stringify(net.toJSON()));
 console.log(`wrote ${OUT} (${(fs.statSync(OUT).size / 1024).toFixed(0)} KB)`);

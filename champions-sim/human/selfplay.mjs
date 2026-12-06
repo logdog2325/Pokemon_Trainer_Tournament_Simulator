@@ -1,27 +1,32 @@
 /*
- * Self-play improvement loop for the battle AI (expert iteration, AlphaZero-style at small scale):
- *   1. the hybrid bot (search + policy net) plays itself on real Reg M-D meta teams;
- *   2. every move decision the SEARCH made (better than the raw net) becomes a training example;
- *   3. the net is retrained on replays + self-play examples (train-policy.mjs);
- *   4. the new net must BEAT the current one (both sides searching, sides swapped) to replace it.
+ * Self-play reinforcement loop for the battle AI (expert iteration — the AlphaZero recipe at small scale):
+ *   1. the hybrid bot (search + policy net) plays itself on real Reg M-D meta teams (all CPU cores);
+ *   2. every move the SEARCH picked (stronger than the raw net) becomes a training target, weighted up
+ *      when that side went on to WIN the game and down when it lost (outcome-weighted);
+ *   3. every turn's position + the final result is logged for the value model (selfplay-value.jsonl);
+ *   4. the net is retrained on rated replays (rating + impact weighted) + all self-play so far;
+ *   5. GATE: the new net must beat the current one (both sides searching, sides swapped) by a clear margin
+ *      over many games, or it is thrown away. Repeat.
  *
- *   node champions-sim/human/selfplay.mjs <replayDir> [iterations=1] [games=40] [gatePairs=30]
+ *   node champions-sim/human/selfplay.mjs <replayDir> [iterations=1] [games=120] [gatePairs=100] [threshold=0.53]
  */
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
+import { Worker, isMainThread, parentPort, workerData } from 'worker_threads';
 const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const { newBattle, policyChoice, pending, submit, pack } = require('../search/sync-battle.js');
 const { searchTurn } = require('../search/search.js');
 const { PolicyNet, viewFromBattle } = require('./policy-net.js');
+const { positionOf } = require('./value-model.js');
 const { META } = await import('../meta-teams.mjs');
 
-const [replayDir, itArg = '1', gamesArg = '40', gateArg = '30'] = process.argv.slice(2);
-if (!replayDir) { console.error('usage: selfplay.mjs <replayDir> [iterations] [games] [gatePairs]'); process.exit(2); }
 const NET = path.join(__dirname, 'policy-net.json'); const SP = path.join(__dirname, 'selfplay.jsonl');
+const SPV = path.join(__dirname, 'selfplay-value.jsonl');
 const SEARCH = { k: 4, kFoe: 4, perMon: 2, samples: 2, horizon: 3 };
 const names = Object.keys(META);
 const loadNet = f => PolicyNet.fromJSON(JSON.parse(fs.readFileSync(f, 'utf8')));
@@ -37,7 +42,7 @@ function decide(b, side, net, rec) {
 					const m = part.trim().match(/^move (\d+)/); if (!m || !req.active[i] || !side.active[i]) return;
 					const options = req.active[i].moves.filter(x => !x.disabled).map(x => x.move);
 					const chosen = options.indexOf(req.active[i].moves[+m[1] - 1].move);
-					if (options.length >= 2 && chosen >= 0) rec.push({ view: viewFromBattle(b, side, i), options, chosen });
+					if (options.length >= 2 && chosen >= 0) rec.push({ side: side.id, view: viewFromBattle(b, side, i), options, chosen });
 				});
 				return r.best.choice;
 			}
@@ -45,34 +50,59 @@ function decide(b, side, net, rec) {
 	}
 	return policyChoice(b, side.id);
 }
-function game(tA, tB, netA, netB, aIsP1, seed, rec) {
-	const b = newBattle(aIsP1 ? tA : tB, aIsP1 ? tB : tA, seed); let guard = 0;
+// returns 1/0/0.5 for side A; fills rec (decisions) and pos (positions) when given
+function game(tA, tB, netA, netB, aIsP1, seed, rec, pos) {
+	const b = newBattle(aIsP1 ? tA : tB, aIsP1 ? tB : tA, seed); let guard = 0; let lastTurn = -1;
+	const myRec = rec ? [] : null, myPos = pos ? [] : null;
 	while (!b.ended && guard++ < 400) {
 		const p = pending(b); if (!p.length) break;
-		const picks = p.map(s => { const isA = (s.id === 'p1') === aIsP1; return [s.id, decide(b, s, isA ? netA : netB, rec)]; });
+		if (myPos && b.turn !== lastTurn && b.turn > 0) { myPos.push(positionOf(b)); lastTurn = b.turn; }
+		const picks = p.map(s => { const isA = (s.id === 'p1') === aIsP1; return [s.id, decide(b, s, isA ? netA : netB, myRec)]; });
 		for (const [id, c] of picks) submit(b, id, c);
 	}
+	const p1won = b.ended ? (b.winner === b.sides[0].name ? 1 : b.winner === b.sides[1].name ? 0 : 0.5) : 0.5;
+	// outcome weighting: the search's picks by the side that went on to win count more
+	if (myRec) for (const r of myRec) { const won = (r.side === 'p1') === (p1won === 1); r.w = p1won === 0.5 ? 2 : won ? 3 : 1.5; delete r.side; rec.push(r); }
+	if (myPos && p1won !== 0.5) for (const s of myPos) pos.push({ s, y: p1won });
 	return b.ended ? ((b.winner === b.sides[aIsP1 ? 0 : 1].name) ? 1 : 0) : 0.5;
 }
 
-for (let it = 1; it <= +itArg; it++) {
-	const cur = loadNet(NET); const rec = []; const t0 = Date.now();
-	for (let g = 0; g < +gamesArg; g++) {
-		const a = pack(META[names[Math.floor(Math.random() * names.length)]]), b = pack(META[names[Math.floor(Math.random() * names.length)]]);
-		game(a, b, cur, cur, true, [it * 1000 + g, 11, 13, 17], rec);
+if (!isMainThread) {
+	// worker: play a batch of self-play games or gate games
+	const { kind, jobs, netFile, candFile } = workerData;
+	const cur = loadNet(netFile), cand = candFile ? loadNet(candFile) : null;
+	const rec = [], pos = []; let w = 0, n = 0;
+	for (const j of jobs) {
+		const tA = pack(META[j.a]), tB = pack(META[j.b]);
+		if (kind === 'self') game(tA, tB, cur, cur, true, j.seed, rec, pos);
+		else { w += game(tA, tB, cand, cur, j.aIsP1, j.seed, null, null); n++; }
 	}
-	// self-play examples count 3x (they are the search's improved decisions)
-	fs.appendFileSync(SP, rec.flatMap(r => [r, r, r]).map(r => JSON.stringify(r)).join('\n') + '\n');
-	console.log(`iteration ${it}: ${+gamesArg} self-play games -> ${rec.length} search decisions (${Math.round((Date.now() - t0) / 1000)}s)`);
-	const cand = path.join(__dirname, 'policy-net.candidate.json');
-	execFileSync('node', [path.join(__dirname, 'train-policy.mjs'), replayDir, cand, '3', SP], { stdio: 'inherit' });
-	const nxt = loadNet(cand); let w = 0, n = 0;
-	for (let i = 0; i < +gateArg; i++) {
-		const tA = pack(META[names[(i * 7) % names.length]]), tB = pack(META[names[(i * 7 + 3) % names.length]]);
-		for (const aIsP1 of [true, false]) { w += game(tA, tB, nxt, cur, aIsP1, [i + 1, 7, 13, 29], null); n++; }
+	parentPort.postMessage({ rec, pos, w, n });
+} else {
+	const [replayDir, itArg = '1', gamesArg = '120', gateArg = '100', thrArg = '0.53'] = process.argv.slice(2);
+	if (!replayDir) { console.error('usage: selfplay.mjs <replayDir> [iterations] [games] [gatePairs] [threshold]'); process.exit(2); }
+	const N = Math.max(1, os.cpus().length);
+	const run = (kind, jobs, candFile) => Promise.all(Array.from({ length: N }, (_, k) => new Promise((res, rej) => {
+		const mine = jobs.filter((_, i) => i % N === k); if (!mine.length) return res({ rec: [], pos: [], w: 0, n: 0 });
+		const wk = new Worker(fileURLToPath(import.meta.url), { workerData: { kind, jobs: mine, netFile: NET, candFile } });
+		wk.on('message', res); wk.on('error', rej);
+	})));
+	for (let it = 1; it <= +itArg; it++) {
+		const t0 = Date.now(); const seedBase = Date.now() % 100000;
+		const jobs = Array.from({ length: +gamesArg }, (_, g) => ({ a: names[Math.floor(Math.random() * names.length)], b: names[Math.floor(Math.random() * names.length)], seed: [seedBase + g, 11, 13, 17] }));
+		const out = await run('self', jobs);
+		const rec = out.flatMap(o => o.rec), pos = out.flatMap(o => o.pos);
+		fs.appendFileSync(SP, rec.map(r => JSON.stringify(r)).join('\n') + '\n');
+		fs.appendFileSync(SPV, pos.map(r => JSON.stringify(r)).join('\n') + '\n');
+		console.log(`iteration ${it}: ${+gamesArg} self-play games -> ${rec.length} search decisions, ${pos.length} positions (${Math.round((Date.now() - t0) / 1000)}s)`);
+		const cand = path.join(__dirname, 'policy-net.candidate.json');
+		execFileSync('node', [path.join(__dirname, 'train-policy.mjs'), replayDir, cand, '3', SP], { stdio: 'inherit' });
+		const gjobs = []; for (let i = 0; i < +gateArg; i++) for (const aIsP1 of [true, false]) gjobs.push({ a: names[(i * 7) % names.length], b: names[(i * 7 + 3) % names.length], aIsP1, seed: [i + 1, 7, 13, 29] });
+		const g = await run('gate', gjobs, cand);
+		const w = g.reduce((a, o) => a + o.w, 0), n = g.reduce((a, o) => a + o.n, 0); const rate = w / n;
+		const ci = 1.96 * Math.sqrt(0.25 / n);
+		if (rate >= +thrArg) { fs.copyFileSync(cand, NET); console.log(`gate: new net beats current ${(100 * rate).toFixed(1)}% ± ${(100 * ci).toFixed(1)} over ${n} games -> ACCEPTED`); }
+		else console.log(`gate: new net ${(100 * rate).toFixed(1)}% ± ${(100 * ci).toFixed(1)} over ${n} games vs current -> kept the current net`);
+		fs.unlinkSync(cand);
 	}
-	const rate = w / n;
-	if (rate > 0.52) { fs.copyFileSync(cand, NET); console.log(`gate: new net beats current ${(100 * rate).toFixed(1)}% -> ACCEPTED`); }
-	else console.log(`gate: new net ${(100 * rate).toFixed(1)}% vs current -> kept the current net`);
-	fs.unlinkSync(cand);
 }

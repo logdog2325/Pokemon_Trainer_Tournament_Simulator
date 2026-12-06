@@ -4,14 +4,15 @@
  * position features that BOTH a replay log and a live battle expose:
  *   alive (of 4 brought), HP sum, Trick Room turns × who it favours (base Speed), Tailwind turns per side,
  *   Mega used, + their products with turn number. Written p1-perspective, mirrored for symmetry.
- *   node champions-sim/human/train-value.mjs <replayDir> [out=champions-sim/human/value-model.json]
+ *   node champions-sim/human/train-value.mjs <replayDir> [out=champions-sim/human/value-model.json] [selfplay-value.jsonl]
+ * Self-play positions (selfplay.mjs logs every turn + the result) are added to the training set when given.
  */
 import fs from 'fs'; import path from 'path'; import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
 const { valueFeatures } = require('./value-model.js');
 const { Dex } = require('../../pokemon-showdown/dist/sim');
 const dex = Dex.mod('championsregmd');
-const [dir, out = path.join(path.dirname(new URL(import.meta.url).pathname), 'value-model.json')] = process.argv.slice(2);
+const [dir, out = path.join(path.dirname(new URL(import.meta.url).pathname), 'value-model.json'), spv] = process.argv.slice(2);
 
 // replay log -> per-turn snapshots { sides:[{alive, hp, megaUsed, tw, spe}], tr, trFor, turn } + winner
 function parse(log) {
@@ -55,6 +56,7 @@ let data = [];
 for (const f of files) { try { data = data.concat(parse(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).log || '').map(d => Object.assign(d, { f }))); } catch (e) {} }
 // split by replay so a game's turns never sit on both sides
 const test = data.filter(d => (parseInt(d.f.replace(/\D/g, '').slice(-3)) % 10) === 0), train = data.filter(d => !test.includes(d));
+if (spv && fs.existsSync(spv)) { const extra = fs.readFileSync(spv, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)); train.push(...extra); console.log(`+ ${extra.length} self-play positions`); }
 const X = d => valueFeatures(d.s);
 // mirror each example (swap sides, flip label) so the model is side-symmetric
 const mirror = d => ({ s: { sides: [d.s.sides[1], d.s.sides[0]], tr: d.s.tr, turn: d.s.turn }, y: 1 - d.y });

@@ -28,8 +28,11 @@ async function get(url) {
 
 let saved = fs.readdirSync(outDir).filter(f => f.endsWith('.json')).length;
 let before = null, pages = 0;
+// TOP=1: walk the ladder's highest-rated games first (sort=rating, page=N) down to MIN_RATING
+const TOP = process.env.TOP === '1';
 while (saved < MAX && pages < 400) {
-	const list = await get(`${BASE}/search.json?format=${FORMAT}${before ? `&before=${before}` : ''}`);
+	const list = await get(TOP ? `${BASE}/search.json?format=${FORMAT}&sort=rating&page=${pages + 1}` : `${BASE}/search.json?format=${FORMAT}${before ? `&before=${before}` : ''}`);
+	if (TOP && list.length && (list[0].rating || 0) < MIN_RATING) break;
 	pages++;
 	await sleep(1000);
 	if (!list.length) break;
