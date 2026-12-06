@@ -109,6 +109,8 @@ if (!isMainThread) {
 		const W = field.map(x => x.w != null ? x.w : core.archetypeWeight(x.name, w.RESULTS));   // ladder: times seen
 		const tier = W.map(x => oppA !== 'all' ? +gamesA : Math.max(2, Math.round((x >= 50 ? 6 : x >= 12 ? 4 : 2) * +gamesA / 4)));
 		const G = tier, G2 = tier.map(g => g * 2);
+		const DETAIL = (OUT || file.replace(/\.txt$/, '') + '-evolved.md').replace(/\.md$/, '') + '-detail.log';
+		try { fs.writeFileSync(DETAIL, ''); } catch (e) {}
 		const top16 = W.map((x, i) => [x, i]).sort((a, b) => b[0] - a[0]).slice(0, 24).map(x => x[1]);   // the 24 most-faced archetypes (smart-bot check)
 		// benchmark threats = every Pokémon in the field, weighted by how often its team shows up
 		const threats = args.includes('--no-bench') ? null : field.flatMap((x, i) => x.team.map(mon => ({ mon, w: W[i] })));
@@ -148,6 +150,10 @@ if (!isMainThread) {
 			kids.sort((a, b) => b.d / (b.se || 1) - a.d / (a.se || 1));
 			const x = kids.length >= 2 && kids[0].d > 0 && kids[1].d > 0 ? core.crossover(mem.best.team, kids[0], kids[1]) : null;
 			if (x && core.valid(x.team) && core.coherent(x.team)) { Object.assign(x, pairedDiff(await wrGames(core.pack(x.team), opponents, G, seedR), pg, W)); kids.push(x); kids.sort((a, b) => b.d / (b.se || 1) - a.d / (a.se || 1)); }
+			// detail log: EVERY mutant tested this round (paired gain ± error vs the current team)
+			const detail = (line) => { try { fs.appendFileSync(DETAIL, line + '\n'); } catch (e) {} };
+			detail(`${tag}round ${r} — ${kids.length} candidates tested (paired, same dice as the current team):`);
+			for (const k of kids) detail(`   ${k.d >= 0 ? '+' : ''}${(100 * k.d).toFixed(1)} ± ${(100 * k.se).toFixed(1)}  ${k.change}`);
 			let took = null, note = '';
 			const pre = await wrGames(core.pack(mem.best.team), opponents, G2, 5000 + r);
 			for (const k of kids.slice(0, 4)) {
@@ -155,14 +161,15 @@ if (!isMainThread) {
 				// re-test on fresh dice; keep if the COMBINED paired gain is significant (one-sided 95%) and >= 0.5 pt
 				const re = pairedDiff(await wrGames(core.pack(k.team), opponents, G2, 5000 + r), pre, W);
 				const dc = (k.d + 2 * re.d) / 3, sec = Math.sqrt(k.se ** 2 + 4 * re.se ** 2) / 3;
-				if (re.d <= 0 || dc < 0.005 || dc / sec < 1.64) { note = ` (${k.change}: ${(100 * dc).toFixed(1)} ± ${(100 * sec).toFixed(1)} pts, not significant)`; continue; }
+				if (re.d <= 0 || dc < 0.005 || dc / sec < 1.64) { note = ` (${k.change}: ${(100 * dc).toFixed(1)} ± ${(100 * sec).toFixed(1)} pts, not significant)`; detail(`   → re-test: ${k.change}: ${(100 * dc).toFixed(1)} ± ${(100 * sec).toFixed(1)} — not significant`); continue; }
 				if (smart) {
 					// THE SMART BOT DECIDES: the fast rules bot only shortlists. A change is kept only if it ALSO wins
 					// at least as much with the search bot piloting both sides — paired games (same dice, sides swapped)
 					// vs the 24 most-faced archetypes.
 					const ops = top16.map(i => [].concat(opponents[i])[0]), ws = top16.map(i => W[i]);
 					const sd = await wr(core.pack(k.team), ops, 2, 9000 + r, true, ws) - await wr(core.pack(mem.best.team), ops, 2, 9000 + r, true, ws);
-					if (sd < 0) { note = ` (${k.change}: fast bot +${(100 * dc).toFixed(1)} but smart bot ${(100 * sd).toFixed(1)} pts — not kept)`; continue; }
+					if (sd < 0) { note = ` (${k.change}: fast bot +${(100 * dc).toFixed(1)} but smart bot ${(100 * sd).toFixed(1)} pts — not kept)`; detail(`   → smart bot: ${k.change}: ${(100 * sd).toFixed(1)} pts — rejected`); continue; }
+					detail(`   → smart bot: ${k.change}: +${(100 * sd).toFixed(1)} pts — confirmed`);
 					k.sd = sd;
 				}
 				took = Object.assign(k, { dc, sec }); break;
