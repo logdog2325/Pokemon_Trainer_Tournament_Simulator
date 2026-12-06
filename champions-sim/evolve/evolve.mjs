@@ -115,32 +115,38 @@ if (!isMainThread) {
 		best.wr = await wr(core.pack(best.team), opponents, G2, 1, false, W);
 		say(`# Evolving ${path.basename(file)} [${FORMAT_MODE === 'ladder' ? 'CLOSED team sheets, Bo1 ladder — field from Showdown replays' : FORMAT_MODE === 'bo3' ? 'OPEN team sheets, best of 3 — Limitless field' : 'open team sheets, Bo1 — Limitless field'}] vs ${oppA === 'all' ? 'all' : 'the top'} ${opponents.length} real Reg M-D archetypes (weighted by how often they show up; ${G.reduce((a, b) => a + b, 0)} games per candidate)\nstart: ${(100 * best.wr).toFixed(1)}%  (locks: ${locks.map(l => `${l.species} ${l.slot} ${l.value || ''}`).join(', ') || 'none'}; spreads ${threats ? 'change only to calculated benchmarks' : keepSpreads ? 'kept as calculated' : 'mutable'}; ${smart ? 'search-pilot check each round' : 'rules bot only'})`);
 		// GA v3: significance-based acceptance, near-miss memory, and bigger jumps when stuck
-		let stale = 0; let nearMiss = [];      // patches: [{ i, base (JSON of the parent's mon), mon }] + change + d
 		const patchOf = (kid, parent) => kid.team.map((m, i) => JSON.stringify(m) !== JSON.stringify(parent[i]) ? { i, base: JSON.stringify(parent[i]), mon: m } : null).filter(Boolean);
 		const applyPatch = (team, patch) => { if (!patch.every(p => JSON.stringify(team[p.i]) === p.base)) return null; const t = team.slice(); for (const p of patch) t[p.i] = p.mon; return t; };
-		for (let r = 1; r <= +roundsA; r++) {
+		// POPULATION (--pop K, default 1): K versions of the team evolve side by side with their own random changes
+		// and near-miss memories; every 3 rounds the weakest is replaced by a cross of the two best (or a copy of
+		// the best), so good discoveries spread and the run can't lock onto one path.
+		const pi = args.indexOf('--pop'); const POP = pi >= 0 ? Math.max(1, +args[pi + 1]) : 1;
+		const kidsPer = Math.max(6, Math.round(+childA / POP));
+		const pop = Array.from({ length: POP }, (_, k) => ({ id: String.fromCharCode(65 + k), best: { team: best.team, wr: best.wr, changes: [] }, stale: 0, nearMiss: [] }));
+		async function step(mem, r) {
+			const tag = POP > 1 ? `[${mem.id}] ` : '';
 			const seedR = 100 + r * 10;
-			const nKids = Math.round(+childA * (stale >= 4 ? 1.5 : 1));
+			const nKids = Math.round(kidsPer * (mem.stale >= 4 ? 1.5 : 1));
 			const kids = [];
 			for (let c = 0; c < nKids; c++) {
-				let m = core.mutate(best.team, db, rng, locks, { keepSpreads, threats });
+				let m = core.mutate(mem.best.team, db, rng, locks, { keepSpreads, threats });
 				// stuck: half the children make TWO changes at once (a bigger jump out of the local optimum)
-				if (m && stale >= 2 && c % 2 === 1) { const m2 = core.mutate(m.team, db, rng, locks, { keepSpreads, threats }); if (m2) m = { team: m2.team, change: `${m.change} + ${m2.change}` }; }
+				if (m && mem.stale >= 2 && c % 2 === 1) { const m2 = core.mutate(m.team, db, rng, locks, { keepSpreads, threats }); if (m2) m = { team: m2.team, change: `${m.change} + ${m2.change}` }; }
 				if (m && core.valid(m.team) && core.coherent(m.team)) kids.push(m);
 			}
 			// near-miss memory: earlier promising changes re-tested on today's team, singly and in pairs
-			const live = nearMiss.map(n => ({ n, t: applyPatch(best.team, n.patch) })).filter(x => x.t);
+			const live = mem.nearMiss.map(n => ({ n, t: applyPatch(mem.best.team, n.patch) })).filter(x => x.t);
 			for (const x of live) kids.push({ team: x.t, change: `${x.n.change} (near-miss, retried)` });
 			for (let a2 = 0; a2 < live.length; a2++) for (let b2 = a2 + 1; b2 < live.length && kids.length < nKids + 10; b2++) {
 				const t = applyPatch(live[a2].t, live[b2].n.patch); if (t && core.valid(t) && core.coherent(t)) kids.push({ team: t, change: `${live[a2].n.change} + ${live[b2].n.change} (near-miss combo)` });
 			}
-			const pg = await wrGames(core.pack(best.team), opponents, G, seedR);
+			const pg = await wrGames(core.pack(mem.best.team), opponents, G, seedR);
 			for (const k of kids) Object.assign(k, pairedDiff(await wrGames(core.pack(k.team), opponents, G, seedR), pg, W));
 			kids.sort((a, b) => b.d / (b.se || 1) - a.d / (a.se || 1));
-			const x = kids.length >= 2 && kids[0].d > 0 && kids[1].d > 0 ? core.crossover(best.team, kids[0], kids[1]) : null;
+			const x = kids.length >= 2 && kids[0].d > 0 && kids[1].d > 0 ? core.crossover(mem.best.team, kids[0], kids[1]) : null;
 			if (x && core.valid(x.team) && core.coherent(x.team)) { Object.assign(x, pairedDiff(await wrGames(core.pack(x.team), opponents, G, seedR), pg, W)); kids.push(x); kids.sort((a, b) => b.d / (b.se || 1) - a.d / (a.se || 1)); }
 			let took = null, note = '';
-			const pre = await wrGames(core.pack(best.team), opponents, G2, 5000 + r);
+			const pre = await wrGames(core.pack(mem.best.team), opponents, G2, 5000 + r);
 			for (const k of kids.slice(0, 4)) {
 				if (k.d <= 0) break;
 				// re-test on fresh dice; keep if the COMBINED paired gain is significant (one-sided 95%) and >= 0.5 pt
@@ -149,26 +155,43 @@ if (!isMainThread) {
 				if (re.d <= 0 || dc < 0.005 || dc / sec < 1.64) { note = ` (${k.change}: ${(100 * dc).toFixed(1)} ± ${(100 * sec).toFixed(1)} pts, not significant)`; continue; }
 				if (smart) {
 					const ops = top16.map(i => [].concat(opponents[i])[0]), ws = top16.map(i => W[i]);
-					const sd = await wr(core.pack(k.team), ops, 2, 9000 + r, true, ws) - await wr(core.pack(best.team), ops, 2, 9000 + r, true, ws);
+					const sd = await wr(core.pack(k.team), ops, 2, 9000 + r, true, ws) - await wr(core.pack(mem.best.team), ops, 2, 9000 + r, true, ws);
 					if (sd < -0.05) { note = ` (${k.change} rejected: ${(100 * sd).toFixed(0)} pts with the search pilot)`; continue; }
 					k.sd = sd;
 				}
 				took = Object.assign(k, { dc, sec }); break;
 			}
 			// remember the best positive non-accepted changes as patches against the parent they came from
-			const fresh = kids.filter(k => k !== took && k.d > 0 && !/near-miss/.test(k.change)).slice(0, 6).map(k => ({ patch: patchOf(k, best.team), change: k.change, d: k.d }));
+			const fresh = kids.filter(k => k !== took && k.d > 0 && !/near-miss/.test(k.change)).slice(0, 6).map(k => ({ patch: patchOf(k, mem.best.team), change: k.change, d: k.d }));
 			if (took) {
-				const parent = best.team;
-				best = { team: took.team, wr: best.wr + took.dc, changes: best.changes.concat([`round ${r}: ${took.change}`]) };
-				say(`round ${r}: ✅ ${took.change}  → ${(100 * best.wr).toFixed(1)}%  (+${(100 * took.dc).toFixed(1)} ± ${(100 * took.sec).toFixed(1)} pts${took.sd != null ? `, search pilot ${took.sd >= 0 ? '+' : ''}${(100 * took.sd).toFixed(1)}` : ''})`);
-				stale = 0; nearMiss = nearMiss.concat(fresh).filter(n => applyPatch(best.team, n.patch)).sort((a, b) => b.d - a.d).slice(0, 6);
+				const parent = mem.best.team;
+				mem.best = { team: took.team, wr: mem.best.wr + took.dc, changes: mem.best.changes.concat([`round ${r}: ${took.change}`]) };
+				say(`${tag}round ${r}: ✅ ${took.change}  → ${(100 * mem.best.wr).toFixed(1)}%  (+${(100 * took.dc).toFixed(1)} ± ${(100 * took.sec).toFixed(1)} pts${took.sd != null ? `, search pilot ${took.sd >= 0 ? '+' : ''}${(100 * took.sd).toFixed(1)}` : ''})`);
+				mem.stale = 0; mem.nearMiss = mem.nearMiss.concat(fresh).filter(n => applyPatch(mem.best.team, n.patch)).sort((a, b) => b.d - a.d).slice(0, 6);
 				void parent;
 			} else {
-				stale++;
-				nearMiss = nearMiss.concat(fresh).sort((a, b) => b.d - a.d).filter((n, i, arr) => arr.findIndex(o => o.change === n.change) === i).slice(0, 6);
-				say(`round ${r}: no change beat ${(100 * best.wr).toFixed(1)}% (best try: ${kids[0] ? kids[0].change + ' ' + (kids[0].d >= 0 ? '+' : '') + (100 * kids[0].d).toFixed(1) + ' ± ' + (100 * kids[0].se).toFixed(1) + ' pts' : '-'})${note}${stale >= 2 ? ` · stuck ${stale} rounds → ${stale >= 4 ? 'more children + ' : ''}double mutations` : ''}`);
+				mem.stale++;
+				mem.nearMiss = mem.nearMiss.concat(fresh).sort((a, b) => b.d - a.d).filter((n, i, arr) => arr.findIndex(o => o.change === n.change) === i).slice(0, 6);
+				say(`${tag}round ${r}: no change beat ${(100 * mem.best.wr).toFixed(1)}% (best try: ${kids[0] ? kids[0].change + ' ' + (kids[0].d >= 0 ? '+' : '') + (100 * kids[0].d).toFixed(1) + ' ± ' + (100 * kids[0].se).toFixed(1) + ' pts' : '-'})${note}${mem.stale >= 2 ? ` · stuck ${mem.stale} rounds → ${mem.stale >= 4 ? 'more children + ' : ''}double mutations` : ''}`);
+			}
+				}
+		for (let r = 1; r <= +roundsA; r++) {
+			for (const mem of pop) await step(mem, r);
+			if (POP > 1 && r % 3 === 0 && r < +roundsA) {
+				// migration: measure every member on the same dice, replace the weakest
+				for (const m of pop) m.mwr = await wr(core.pack(m.best.team), opponents, G, 6000 + r, false, W);
+				pop.sort((a, b) => b.mwr - a.mwr);
+				const [p1, p2] = pop, worst = pop[pop.length - 1];
+				const x = core.crossover(start, { team: p1.best.team, change: p1.id }, { team: p2.best.team, change: p2.id });
+				const child = x && core.valid(x.team) && core.coherent(x.team) ? x.team : p1.best.team;
+				worst.best = { team: child, wr: p1.best.wr, changes: (x ? p1.best.changes.concat(p2.best.changes) : p1.best.changes).slice() };
+				worst.stale = 0; worst.nearMiss = [];
+				say(`  migration after round ${r}: ${pop.map(m => `${m.id} ${(100 * m.mwr).toFixed(1)}%`).join(' · ')} → ${worst.id} becomes ${x ? `a cross of ${p1.id} + ${p2.id}` : `a copy of ${p1.id}`}`);
 			}
 		}
+		// final: the best member, measured on the same dice
+		if (POP > 1) { for (const m of pop) m.mwr = await wr(core.pack(m.best.team), opponents, G2, 6500, false, W); pop.sort((a, b) => b.mwr - a.mwr); say(`\nfinal population: ${pop.map(m => `${m.id} ${(100 * m.mwr).toFixed(1)}%`).join(' · ')} → keeping ${pop[0].id}`); }
+		best = pop[0].best; if (POP > 1) best.wr = pop[0].mwr;
 		say(`\nfinal: ${(100 * best.wr).toFixed(1)}%  (${Math.round((Date.now() - t0) / 1000)}s)`);
 		// tournaments are lost to auto-losses: list the worst matchups of the final team
 		const fv = await wrVec(core.pack(best.team), opponents, G2, 7777);
