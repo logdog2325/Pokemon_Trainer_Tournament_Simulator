@@ -272,6 +272,8 @@ function evolve(paste, opts, RESULTS, onProgress){
   const patchOf=(kid,par)=>kid.map((m,i)=>JSON.stringify(m)!==JSON.stringify(par[i])?{i,base:JSON.stringify(par[i]),mon:m}:null).filter(Boolean);
   const applyP=(t,pt)=>{ if(!pt.every(p=>JSON.stringify(t[p.i])===p.base)) return null; const n=t.slice(); for(const p of pt) n[p.i]=p.mon; return n; };
   let stale=0, near=[];
+  const smartIdx=W.map((x,i)=>[x,i]).sort((a,b)=>b[0]-a[0]).slice(0,opts.smartOpponents||8).map(x=>x[1]);
+  const smartOps=smartIdx.map(i=>[].concat(opponents[i])[0]);
   for(let r=1;r<=rounds;r++){
     const seedR=100+r*10; const pg=run(best.team,games1,seedR);
     const kids=[]; for(let c=0;c<nKids;c++){ let m=evo.mutate(best.team,db,rng,opts.locks||[],keep);
@@ -286,18 +288,28 @@ function evolve(paste, opts, RESULTS, onProgress){
     if(x&&evo.valid(x.team)&&evo.coherent(x.team)){ Object.assign(x,paired(run(x.team,games1,seedR),pg)); kids.push(x); kids.sort((a,b)=>b.d/(b.se||1)-a.d/(a.se||1)); }
     let took=null; const pre=run(best.team,games2,5000+r);
     for(const k of kids.slice(0,3)){ if(k.d<=0) break; const re=paired(run(k.team,games2,5000+r),pre);
-      const dc=(k.d+2*re.d)/3, sec=Math.sqrt(k.se**2+4*re.se**2)/3; if(re.d>0&&dc>=0.005&&dc/sec>=1.64){ took=Object.assign(k,{dc,sec}); break; } }
+      const dc=(k.d+2*re.d)/3, sec=Math.sqrt(k.se**2+4*re.se**2)/3; if(!(re.d>0&&dc>=0.005&&dc/sec>=1.64)) continue;
+      // SMART BOT DECIDES (opt-out: opts.smart===false): the search bot pilots both sides, paired, on the most-faced
+      // archetypes; the change is kept only if it doesn't lose there
+      if(opts.smart!==false){ say(`Round ${r}: smart bot checking ${k.change}`, r-0.1, { best:best.wr, history });
+        const sd=evo.winRateSearch(evo.pack(k.team),smartOps,2,9000+r)-evo.winRateSearch(evo.pack(best.team),smartOps,2,9000+r);
+        if(sd<0) continue; k.sd=sd; }
+      took=Object.assign(k,{dc,sec}); break; }
     const fresh=kids.filter(k=>k!==took&&k.d>0&&!/near-miss/.test(k.change)).slice(0,4).map(k=>({patch:patchOf(k.team,best.team),change:k.change,d:k.d}));
-    if(took){ best={team:took.team,wr:best.wr+took.dc}; stale=0; history.push({round:r,kept:true,change:took.change,wr:best.wr,pm:took.sec});
+    if(took){ best={team:took.team,wr:best.wr+took.dc}; stale=0; history.push({round:r,kept:true,change:took.change,wr:best.wr,pm:took.sec,smart:took.sd});
       near=near.concat(fresh).filter(n=>applyP(best.team,n.patch)).sort((a,b)=>b.d-a.d).slice(0,5); }
     else { stale++; history.push({round:r,kept:false,change:kids[0]?kids[0].change:null,wr:null,best:best.wr});
       near=near.concat(fresh).sort((a,b)=>b.d-a.d).filter((n,i,arr)=>arr.findIndex(o=>o.change===n.change)===i).slice(0,5); }
     say(took?`Round ${r}: kept ${took.change}`:`Round ${r}: nothing significant${stale>=2?' — trying bigger jumps':''}`, r, { best:best.wr, history });
   }
+  // the headline number from the SMART bot: start vs final with the search bot piloting both sides
+  let smartStart=null, smartFinal=null;
+  if(opts.smart!==false && history.some(h=>h.kept)){ say('Smart bot: final check (start vs evolved)', rounds, { best:best.wr, history });
+    smartStart=evo.winRateSearch(evo.pack(team),smartOps,2,7000); smartFinal=evo.winRateSearch(evo.pack(best.team),smartOps,2,7000); }
   const fv=evo.winRateVec(evo.pack(best.team),opponents,games*2,7777);
   const worst=field.map((x,i)=>({name:x.name,wr:fv[i],seen:W[i]})).sort((a,b)=>a.wr-b.wr).slice(0,5);
   evo.setMode(null);
-  return { start, final:best.wr, history, worst, format, paste:evo.toPaste(best.team), opponents:opponents.length, games:games };
+  return { start, final:best.wr, smartStart, smartFinal, history, worst, format, paste:evo.toPaste(best.team), opponents:opponents.length, games:games };
 }
 globalThis.ChampSim = { evolve, opponents:Object.keys(META), teams:META, sprites:SPRITEMAP, defaultTeam:MY_TEAM, validate, matrix, optimize, report, analyze, startBattle, choose };
 globalThis.simReady = true;

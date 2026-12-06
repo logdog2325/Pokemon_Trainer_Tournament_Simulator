@@ -934,7 +934,7 @@ function runEvolve(){
   const out=$("#evoout"), btn=$("#runevo"); const paste=$("#labpaste").value.trim();
   if(!paste){ out.innerHTML=`<div class="muted" style="margin-top:8px">Paste or build a team first.</div>`; return; }
   const locks=$("#evolocks").value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{ const [species,slot,...v]=l.split(":"); return { species:(species||"").trim(), slot:(slot||"").trim().toLowerCase(), value:v.join(":").trim()||undefined }; }).filter(l=>l.species&&l.slot);
-  const opts={ rounds:+$("#evorounds").value, opponents:+$("#evoopp").value, children:10, games:2, locks, spreads:$("#evospreads").checked, format:$("#evoformat").value };
+  const opts={ rounds:+$("#evorounds").value, opponents:+$("#evoopp").value, children:10, games:2, locks, spreads:$("#evospreads").checked, format:$("#evoformat").value, smart:$("#evosmart").checked };
   btn.disabled=true; const t0=Date.now();
   const pct=x=>x==null?"–":(100*x).toFixed(0)+"%";
   out.innerHTML=`<div class="muted" style="margin-top:8px">Starting… (runs on-device; Standard takes a few minutes)</div>`;
@@ -948,6 +948,7 @@ function runEvolve(){
     if(!r||r.error){ out.innerHTML=`<div style="color:var(--bad);margin-top:8px">${escH(r&&r.error||"failed")}</div>`; return; }
     const kept=r.history.filter(h=>h.kept);
     out.innerHTML=`<div style="margin-top:10px"><b>${pct(r.start)} → ${pct(r.final)}</b> <span class="muted" style="font-size:12px">vs top ${r.opponents} real teams · ${Math.round((Date.now()-t0)/1000)}s</span>
+      ${r.smartStart!=null?`<div style="font-size:13px;margin-top:4px">Smart bot (search piloting both sides): <b>${pct(r.smartStart)} → ${pct(r.smartFinal)}</b></div>`:""}
       ${kept.length?kept.map(h=>`<div style="font-size:13px;margin-top:4px">✅ R${h.round}: ${escH(h.change)} → ${pct(h.wr)}</div>`).join(""):`<div class="muted" style="margin-top:4px">No single change beat your team by a reliable margin — it's already well-tuned against this meta.</div>`}
       ${(r.worst||[]).length?`<div class="muted" style="font-size:12px;margin-top:6px">Worst matchups: ${r.worst.map(w=>`${escH(w.name)} ${pct(w.wr)}`).join(" · ")}</div>`:""}
       <textarea readonly style="width:100%;height:150px;margin-top:8px;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:10px;font:12px/1.4 ui-monospace,monospace">${escH(r.paste)}</textarea>
@@ -992,6 +993,7 @@ function renderLab(){
       <label class="muted" style="display:block;margin-top:8px;font-size:12px">Locks — one per line, <code>Species:move|item|nature|spread|mon:Value</code> (e.g. <code>Heatran:move:Flash Cannon</code>, <code>Latios:species</code> keeps Latios but lets its set change, <code>Latios:mon</code> freezes it completely)</label>
       <textarea id="evolocks" style="width:100%;height:54px;margin-top:4px;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,monospace" placeholder="Heatran:move:Flash Cannon"></textarea>
       <label class="muted" style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:12px"><input type="checkbox" id="evospreads"> Allow calculated spread changes — each one survives a named real threat 16/16 (off = keep yours)</label>
+      <label class="muted" style="display:flex;gap:6px;align-items:center;margin-top:4px;font-size:12px"><input type="checkbox" id="evosmart" checked> Smart bot decides (the search bot must confirm every change — slower, recommended)</label>
       <button class="btn primary" id="runevo" style="width:100%;margin-top:8px">🧬 Evolve</button>
       <div id="evoout"></div></div>
     <div id="labout"></div>`;

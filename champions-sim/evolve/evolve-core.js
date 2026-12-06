@@ -257,12 +257,17 @@ function winRate(packed, opponents, games, seedBase = 1) {
 // The pilot is the HYBRID bot (search + the current policy-net.json), so every network the self-play gate
 // accepts automatically sharpens this check; falls back to the ladder-click prior if no net is available.
 let _search = null, _prior = null, _net = null;
+// extra search options that won their gates (set by the caller, e.g. { halving: true })
+let SMART_OPTS = {}; function setSmartOpts(o) { SMART_OPTS = o || {}; }
 function playSearch(packedA, packedB, aIsP1, seed, cfg) {
 	if (!_search) {
 		_search = require('../search/search.js').searchTurn; _prior = require('../human/move-prior.json');
 		try { const { PolicyNet } = require('../human/policy-net.js'); _net = PolicyNet.fromJSON(require('../human/policy-net.json')); } catch (e) { _net = null; }
 	}
-	const c = Object.assign({ k: 3, kFoe: 3, perMon: 2, samples: 1, horizon: 2 }, _net ? { net: _net } : { prior: _prior }, cfg || {});
+	// full strength by default (the same settings the bot gates use); GA_SEARCH=fast for the old cheap pilot
+	const fast = typeof process !== 'undefined' && process.env && process.env.GA_SEARCH === 'fast';
+	const base = fast ? { k: 3, kFoe: 3, perMon: 2, samples: 1, horizon: 2 } : { k: 4, kFoe: 4, perMon: 2, samples: 2, horizon: 3 };
+	const c = Object.assign(base, _net ? { net: _net } : { prior: _prior }, SMART_OPTS, cfg || {});
 	const b = newBattle(aIsP1 ? packedA : packedB, aIsP1 ? packedB : packedA, seed); let guard = 0;
 	while (!b.ended && guard++ < 400) {
 		const p = pending(b); if (!p.length) break;
@@ -285,4 +290,4 @@ function winRateSearch(packed, opponents, games, seedBase = 1, cfg) {
 }
 function mulberry(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-module.exports = { ladderField, MODE, setMode, spreadVariants, buildDB, standardSet, spreadFor, fromPaste, toPaste, pack, valid, coherent, repair, mutate, crossover, archetypeWeight, play, winRate, winRateVec, winRateGames, winRateSearch, mulberry, FORMAT };
+module.exports = { setSmartOpts, ladderField, MODE, setMode, spreadVariants, buildDB, standardSet, spreadFor, fromPaste, toPaste, pack, valid, coherent, repair, mutate, crossover, archetypeWeight, play, winRate, winRateVec, winRateGames, winRateSearch, mulberry, FORMAT };
