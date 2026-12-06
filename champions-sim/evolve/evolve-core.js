@@ -158,7 +158,8 @@ function mutate(team, db, rng, locks = [], opts = {}) {
 //   'bo3'    open team sheets, BEST OF 3: a "game" is a whole series; the loser of each game re-picks its bring
 //   'ladder' closed team sheets, best of 1: both bots only know the moves a foe has REVEALED (rest guessed
 //            from ladder usage), and bring/leads are picked without seeing the opponent's sets
-const MODE = () => (typeof process !== 'undefined' && process.env && process.env.EVO_MODE) || 'ots';
+let _modeOverride = null; function setMode(m) { _modeOverride = m || null; }     // the app sets it directly
+const MODE = () => _modeOverride || (typeof process !== 'undefined' && process.env && process.env.EVO_MODE) || 'ots';
 let _hidden = false;
 function ensureHiddenPrior() {
 	if (_hidden) return; _hidden = true;
@@ -278,4 +279,4 @@ function winRateSearch(packed, opponents, games, seedBase = 1, cfg) {
 }
 function mulberry(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-module.exports = { ladderField, MODE, spreadVariants, buildDB, standardSet, spreadFor, fromPaste, toPaste, pack, valid, coherent, repair, mutate, crossover, archetypeWeight, play, winRate, winRateVec, winRateGames, winRateSearch, mulberry, FORMAT };
+module.exports = { ladderField, MODE, setMode, spreadVariants, buildDB, standardSet, spreadFor, fromPaste, toPaste, pack, valid, coherent, repair, mutate, crossover, archetypeWeight, play, winRate, winRateVec, winRateGames, winRateSearch, mulberry, FORMAT };

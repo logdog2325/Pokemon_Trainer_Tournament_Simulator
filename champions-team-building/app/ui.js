@@ -934,7 +934,7 @@ function runEvolve(){
   const out=$("#evoout"), btn=$("#runevo"); const paste=$("#labpaste").value.trim();
   if(!paste){ out.innerHTML=`<div class="muted" style="margin-top:8px">Paste or build a team first.</div>`; return; }
   const locks=$("#evolocks").value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{ const [species,slot,...v]=l.split(":"); return { species:(species||"").trim(), slot:(slot||"").trim().toLowerCase(), value:v.join(":").trim()||undefined }; }).filter(l=>l.species&&l.slot);
-  const opts={ rounds:+$("#evorounds").value, opponents:+$("#evoopp").value, children:10, games:2, locks, spreads:$("#evospreads").checked };
+  const opts={ rounds:+$("#evorounds").value, opponents:+$("#evoopp").value, children:10, games:2, locks, spreads:$("#evospreads").checked, format:$("#evoformat").value };
   btn.disabled=true; const t0=Date.now();
   const pct=x=>x==null?"–":(100*x).toFixed(0)+"%";
   out.innerHTML=`<div class="muted" style="margin-top:8px">Starting… (runs on-device; Standard takes a few minutes)</div>`;
@@ -984,6 +984,8 @@ function renderLab(){
       <div class="seg" style="margin-top:8px">
         <div class="field" style="flex:1;margin:0"><label>Length</label>
           <select id="evorounds"><option value="3">Quick (3 rounds)</option><option value="6" selected>Standard (6 rounds)</option><option value="12">Long (12 rounds)</option></select></div>
+        <div class="field" style="flex:1;margin:0"><label>Format</label>
+          <select id="evoformat"><option value="ots">Open sheets · Bo1 (tournament teams)</option><option value="bo3">Open sheets · Best of 3 (tournament teams)</option><option value="ladder">Closed sheets · Ladder Bo1 (Showdown ladder teams)</option></select></div>
         <div class="field" style="flex:1;margin:0"><label>Opponents</label>
           <select id="evoopp"><option value="12">Top 12 archetypes</option><option value="24" selected>Top 24</option><option value="40">Top 40</option></select></div>
       </div>

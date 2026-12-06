@@ -242,8 +242,12 @@ function report(paste, opponent, level, onProgress){
 function evolve(paste, opts, RESULTS, onProgress){
   opts=opts||{}; const rounds=opts.rounds||6, nKids=opts.children||10, nOpp=opts.opponents||16, games=opts.games||2;
   const rng=evo.mulberry(opts.seed||((Date.now()%1e9)>>>0)); const db=evo.buildDB(RESULTS);
-  const field=Object.entries(META).map(([name,p])=>{ try{ const t=evo.fromPaste(autospread(normalizePaste(p))); return evo.valid(t)?{name,team:t,packed:evo.pack(t)}:null; }catch(e){ return null; } }).filter(Boolean).slice(0,nOpp);
-  const opponents=field.map(x=>x.packed), W=field.map(x=>evo.archetypeWeight(x.name,RESULTS));
+  // format: 'ots' (open sheets Bo1, Limitless field) | 'bo3' (open sheets, best-of-3 series) | 'ladder' (closed
+  // sheets Bo1: field = real ladder teams from Showdown replays, bots only know revealed moves)
+  const format=opts.format||'ots'; evo.setMode(format);
+  const src=format==='ladder'?evo.ladderField().map(x=>({name:x.name,p:x.paste,w:x.w})):Object.entries(META).map(([name,p])=>({name,p}));
+  const field=src.map(x=>{ try{ const t=evo.fromPaste(autospread(normalizePaste(x.p))); return evo.valid(t)?{name:x.name,w:x.w,team:t,packed:evo.spreadVariants(t)}:null; }catch(e){ return null; } }).filter(Boolean).slice(0,nOpp);
+  const opponents=field.map(x=>x.packed), W=field.map(x=>x.w!=null?x.w:evo.archetypeWeight(x.name,RESULTS));
   const wavg=v=>{ let a=0,t=0; v.forEach((x,i)=>{ a+=x*W[i]; t+=W[i]; }); return t?a/t:0.5; };
   const score=(team,g,seed)=>wavg(evo.winRateVec(evo.pack(team),opponents,g,seed));
   let team; try{ team=evo.fromPaste(autospread(normalizePaste(paste))); }catch(e){ return { error:'Could not read that team.' }; }
@@ -268,7 +272,8 @@ function evolve(paste, opts, RESULTS, onProgress){
   }
   const fv=evo.winRateVec(evo.pack(best.team),opponents,games*2,7777);
   const worst=field.map((x,i)=>({name:x.name,wr:fv[i],seen:W[i]})).sort((a,b)=>a.wr-b.wr).slice(0,5);
-  return { start, final:best.wr, history, worst, paste:evo.toPaste(best.team), opponents:opponents.length, games:games };
+  evo.setMode(null);
+  return { start, final:best.wr, history, worst, format, paste:evo.toPaste(best.team), opponents:opponents.length, games:games };
 }
 globalThis.ChampSim = { evolve, opponents:Object.keys(META), teams:META, sprites:SPRITEMAP, defaultTeam:MY_TEAM, validate, matrix, optimize, report, analyze, startBattle, choose };
 globalThis.simReady = true;
