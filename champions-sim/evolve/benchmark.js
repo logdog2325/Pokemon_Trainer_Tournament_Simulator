@@ -65,36 +65,85 @@ function solve(att, moveId, def) {
 	for (let t = 1; t <= 64; t++) for (let h = Math.min(32, t); h >= Math.max(0, t - 32); h--) if (at(h, t - h)) return { hp: h, [defStat]: t - h, total: t, defStat };
 	return null;
 }
+// two benchmarks at once (one physical, one special): HP is shared, so search HP and take the fewest
+// Def + SpD that survive each — fewest total points overall
+function solve2(attP, mvP, attS, mvS, def) {
+	const PP = pair(attP, def), PS = pair(attS, def);
+	const ok = (P, mv, st, h, x) => { const r = maxRoll(P, mv, st, h, x, def); return r.dmg < r.hp; };
+	let best = null;
+	for (let h = 0; h <= 32; h++) {
+		let d = 0; while (d <= 32 && !ok(PP, mvP, 'def', h, d)) d++;
+		let sp = 0; while (sp <= 32 && !ok(PS, mvS, 'spd', h, sp)) sp++;
+		if (d > 32 || sp > 32) continue;
+		const total = h + d + sp; if (total > 66) continue;
+		if (!best || total < best.total) best = { hp: h, def: d, spd: sp, total };
+	}
+	return best;
+}
+// Speed benchmark: fewest Speed points to outspeed `target` (its real Speed incl. Mega base); null if impossible
+function speedPoints(mon, target) {
+	const me = dex.species.get(megaOf(mon) || mon.species), them = dex.species.get(megaOf(target) || target.species);
+	const theirs = stOf(them.baseStats.spe, (target.evs && target.evs.spe) || 0, natMult(target.nature, 'spe'));
+	for (let p = 0; p <= 32; p++) if (stOf(me.baseStats.spe, p, natMult(mon.nature, 'spe')) > theirs) return { pts: p, theirs };
+	return null;
+}
 // build the full spread around a solved benchmark: bulk exactly as solved, then offense, then Speed
-function spreadAround(mon, bulk) {
+function spreadAround(mon, bulk, speedFirst = 0) {
 	const evs = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
-	evs.hp = bulk.hp; evs[bulk.defStat] = bulk[bulk.defStat];
+	evs.hp = bulk.hp; if (bulk.defStat) evs[bulk.defStat] = bulk[bulk.defStat]; else { evs.def = bulk.def || 0; evs.spd = bulk.spd || 0; }
 	let left = 66 - bulk.total;
+	if (speedFirst) { const add = Math.min(speedFirst, left, 32); evs.spe += add; left -= add; }
 	const cats = mon.moves.map(m => dex.moves.get(m)).filter(m => m.category !== 'Status');
 	const phys = cats.filter(m => m.category === 'Physical' && m.id !== 'bodypress').length, spec = cats.filter(m => m.category === 'Special').length;
 	const press = mon.moves.some(m => dex.moves.get(m).id === 'bodypress');
 	const off = press && !phys && !spec ? null : (phys > spec ? 'atk' : spec ? 'spa' : null);
 	if (off) { const add = Math.min(32 - evs[off], left); evs[off] += add; left -= add; }
 	const nat = dex.natures.get(mon.nature);
-	if (nat.minus !== 'spe' && left > 0) { const add = Math.min(32, left); evs.spe += add; left -= add; }
+	if (nat.minus !== 'spe' && left > 0) { const add = Math.min(32 - evs.spe, left); evs.spe += add; left -= add; }
 	return evs;
 }
-// GA operator: pick a real threat this mon can be made to survive, solve it, rebuild the spread.
-// threats = [{ mon (set), w (how often its team shows up) }]
-function benchmarkSpread(mon, threats, rng, tries = 14) {
-	const pool = threats.filter(t => t.mon.species !== mon.species);
-	const tot = pool.reduce((a, t) => a + t.w, 0); if (!tot) return null;
-	for (let i = 0; i < tries; i++) {
+// GA operator: pick real threat(s) this mon can be made to survive, solve, optionally add a Speed benchmark,
+// rebuild the spread. threats = [{ mon (set), w (how often its team shows up) }]
+const SKIP = ['bodypress', 'foulplay', 'counter', 'mirrorcoat', 'metalburst', 'superfang', 'ruination', 'endeavor'];
+function drawAttack(pool, tot, rng, cat) {
+	for (let k = 0; k < 8; k++) {
 		let u = rng() * tot, th = pool[0]; for (const t of pool) { u -= t.w; if (u <= 0) { th = t; break; } }
-		const attacks = th.mon.moves.filter(m => { const d = dex.moves.get(m); return d.category !== 'Status' && !['bodypress', 'foulplay', 'counter', 'mirrorcoat', 'metalburst', 'superfang', 'ruination', 'endeavor'].includes(d.id); });
-		if (!attacks.length) continue;
-		const mv = attacks[Math.floor(rng() * attacks.length)];
-		let s; try { s = solve(th.mon, mv, mon); } catch (e) { continue; }
-		if (!s || s.total === 0) continue;                                 // impossible, or already survives with no bulk
-		const evs = spreadAround(mon, s);
-		const atkName = (megaOf(th.mon) || th.mon.species);
-		return { evs, label: `survive ${atkName}'s ${dex.moves.get(mv).name} 16/16 → ${s.hp} HP / ${s[s.defStat]} ${s.defStat === 'def' ? 'Def' : 'SpD'}, rest ${STATS.filter(k => !['hp', s.defStat].includes(k) && evs[k]).map(k => evs[k] + ' ' + k).join(' / ') || 'unassigned'}` };
+		const attacks = th.mon.moves.filter(m => { const d = dex.moves.get(m); return d.category !== 'Status' && !SKIP.includes(d.id) && (!cat || d.category === cat); });
+		if (attacks.length) return { th, mv: attacks[Math.floor(rng() * attacks.length)] };
 	}
 	return null;
 }
-module.exports = { solve, benchmarkSpread, spreadAround, hpOf, stOf };
+const nm = th => megaOf(th.mon) || th.mon.species;
+function benchmarkSpread(mon, threats, rng, tries = 14) {
+	const pool = threats.filter(t => t.mon.species !== mon.species);
+	const tot = pool.reduce((a, t) => a + t.w, 0); if (!tot) return null;
+	const nat = dex.natures.get(mon.nature);
+	for (let i = 0; i < tries; i++) {
+		let bulk, label;
+		try {
+			if (rng() < 0.4) {                                           // two benchmarks: one physical + one special
+				const a = drawAttack(pool, tot, rng, 'Physical'), b = drawAttack(pool, tot, rng, 'Special'); if (!a || !b) continue;
+				const s2 = solve2(a.th.mon, a.mv, b.th.mon, b.mv, mon); if (!s2 || s2.total === 0) continue;
+				bulk = s2; label = `survive ${nm(a.th)}'s ${dex.moves.get(a.mv).name} + ${nm(b.th)}'s ${dex.moves.get(b.mv).name} 16/16 → ${s2.hp} HP / ${s2.def} Def / ${s2.spd} SpD`;
+			} else {
+				const a = drawAttack(pool, tot, rng); if (!a) continue;
+				const s1 = solve(a.th.mon, a.mv, mon); if (!s1 || s1.total === 0) continue;
+				bulk = s1; label = `survive ${nm(a.th)}'s ${dex.moves.get(a.mv).name} 16/16 → ${s1.hp} HP / ${s1[s1.defStat]} ${s1.defStat === 'def' ? 'Def' : 'SpD'}`;
+			}
+		} catch (e) { continue; }
+		// Speed benchmark (not on -Spe natures): outspeed a real field Pokémon with the points left
+		let sp = 0;
+		if (nat.minus !== 'spe' && rng() < 0.5) {
+			const left = 66 - bulk.total;
+			for (let k = 0; k < 6; k++) {
+				const t = pool[Math.floor(rng() * pool.length)]; const r = speedPoints(mon, t.mon);
+				if (r && r.pts > 0 && r.pts <= Math.min(32, left)) { sp = r.pts; label += `; outspeed ${nm(t)} (${r.theirs}) with ${r.pts} Spe`; break; }
+			}
+		}
+		const evs = spreadAround(mon, bulk, sp);
+		const rest = STATS.filter(k => !['hp', 'def', 'spd'].includes(k) && evs[k] && !(k === 'spe' && sp && evs.spe === sp)).map(k => evs[k] + ' ' + k);
+		return { evs, label: `${label}${rest.length ? ', rest ' + rest.join(' / ') : ''}` };
+	}
+	return null;
+}
+module.exports = { solve, solve2, speedPoints, benchmarkSpread, spreadAround, hpOf, stOf };

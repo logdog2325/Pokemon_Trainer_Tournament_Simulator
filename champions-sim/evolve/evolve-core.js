@@ -202,12 +202,24 @@ function ladderField(minSeen = 3) {
 // per-opponent, per-game results (1 / 0.5 / 0); same seeds for every team at the same seedBase -> paired
 function winRateGames(packed, opponents, games, seedBase = 1, search = false) {
 	return opponents.map((op, k) => { const gk = Array.isArray(games) ? games[k] : games; const out = [];
-		for (let g = 0; g < gk; g++) out.push((search ? playSearch : play)(packed, op, g % 2 === 0, [seedBase + k * 97 + g, 3, 5, 7])); return out; });
+		for (let g = 0; g < gk; g++) out.push((search ? playSearch : play)(packed, pickVariant(op, g), g % 2 === 0, [seedBase + k * 97 + g, 3, 5, 7])); return out; });
+}
+// an opponent may be a list of spread variants (Limitless/replays show no spreads): game g uses variant
+// floor(g/2) mod n, so both sides of a pairing see the same spread and every team faces the same schedule
+const pickVariant = (op, g) => Array.isArray(op) ? op[Math.floor(g / 2) % op.length] : op;
+// spread variants of one opponent team: as auto-filled, bulky offense (32 HP / 32 attack), speed-creep
+function spreadVariants(team) {
+	const out = [pack(team)];
+	for (const v of [1, 4]) {
+		const t = team.map(m => { const evs = spreadFor(m.nature, m.moves, v); return Object.assign({}, m, { evs }); });
+		if (valid(t)) out.push(pack(t));
+	}
+	return out;
 }
 // per-opponent win rates (same seeds for every team evaluated with the same seedBase -> paired comparisons)
 function winRateVec(packed, opponents, games, seedBase = 1, search = false) {
 	// games: a number, or one count per opponent (common archetypes get more games)
-	return opponents.map((op, k) => { let s = 0; const games_k = Array.isArray(games) ? games[k] : games; if (!games_k) return 0.5; for (let g = 0; g < games_k; g++) s += (search ? playSearch : play)(packed, op, g % 2 === 0, [seedBase + k * 97 + g, 3, 5, 7]); return s / games_k; });
+	return opponents.map((op, k) => { let s = 0; const games_k = Array.isArray(games) ? games[k] : games; if (!games_k) return 0.5; for (let g = 0; g < games_k; g++) s += (search ? playSearch : play)(packed, pickVariant(op, g), g % 2 === 0, [seedBase + k * 97 + g, 3, 5, 7]); return s / games_k; });
 }
 // crossover: a child that takes each changed Pokémon from either of two children of the same parent
 // (only when they changed different slots), so two half-good ideas can combine into one change
@@ -266,4 +278,4 @@ function winRateSearch(packed, opponents, games, seedBase = 1, cfg) {
 }
 function mulberry(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-module.exports = { ladderField, MODE, buildDB, standardSet, spreadFor, fromPaste, toPaste, pack, valid, coherent, repair, mutate, crossover, archetypeWeight, play, winRate, winRateVec, winRateGames, winRateSearch, mulberry, FORMAT };
+module.exports = { ladderField, MODE, spreadVariants, buildDB, standardSet, spreadFor, fromPaste, toPaste, pack, valid, coherent, repair, mutate, crossover, archetypeWeight, play, winRate, winRateVec, winRateGames, winRateSearch, mulberry, FORMAT };

@@ -101,7 +101,8 @@ if (!isMainThread) {
 		const [, file, roundsA = '12', childA = '24', oppA = 'all', gamesA = '4'] = args;
 		const smart = !args.includes('--no-smart');
 		const field = oppA === 'all' ? metaTeams : metaTeams.slice(0, +oppA);
-		const opponents = field.map(x => core.pack(x.team));
+		// each opponent = 3 plausible spreads (auto-filled / bulky / speed-creep), cycled game by game
+		const opponents = field.map(x => args.includes('--one-spread') ? core.pack(x.team) : core.spreadVariants(x.team));
 		const W = field.map(x => x.w != null ? x.w : core.archetypeWeight(x.name, w.RESULTS));   // ladder: times seen
 		const tier = W.map(x => oppA !== 'all' ? +gamesA : Math.max(2, Math.round((x >= 50 ? 6 : x >= 12 ? 4 : 2) * +gamesA / 4)));
 		const G = tier, G2 = tier.map(g => g * 2);
@@ -147,7 +148,7 @@ if (!isMainThread) {
 				const dc = (k.d + 2 * re.d) / 3, sec = Math.sqrt(k.se ** 2 + 4 * re.se ** 2) / 3;
 				if (re.d <= 0 || dc < 0.005 || dc / sec < 1.64) { note = ` (${k.change}: ${(100 * dc).toFixed(1)} ± ${(100 * sec).toFixed(1)} pts, not significant)`; continue; }
 				if (smart) {
-					const ops = top16.map(i => opponents[i]), ws = top16.map(i => W[i]);
+					const ops = top16.map(i => [].concat(opponents[i])[0]), ws = top16.map(i => W[i]);
 					const sd = await wr(core.pack(k.team), ops, 2, 9000 + r, true, ws) - await wr(core.pack(best.team), ops, 2, 9000 + r, true, ws);
 					if (sd < -0.05) { note = ` (${k.change} rejected: ${(100 * sd).toFixed(0)} pts with the search pilot)`; continue; }
 					k.sd = sd;
@@ -175,7 +176,7 @@ if (!isMainThread) {
 		say(`worst matchups: ${worst.map(m => `${m.name} ${(100 * m.wr).toFixed(0)}% (seen on ${m.w} teams)`).join(' · ')}`);
 		if (confirm && best.changes.length) {
 			// re-play start vs final with the SEARCH pilot on both sides (weighs Protect / reads) on the top 20
-			const ops = opponents.slice(0, 20), ws = W.slice(0, 20);
+			const ops = opponents.slice(0, 20).map(o => [].concat(o)[0]), ws = W.slice(0, 20);
 			const [ws0, wf] = [await wr(core.pack(start), ops, 4, 777, true, ws), await wr(core.pack(best.team), ops, 4, 777, true, ws)];
 			say(`confirm (search pilot both sides, top ${ops.length} × 4 games): start ${(100 * ws0).toFixed(1)}% → final ${(100 * wf).toFixed(1)}%  ${wf > ws0 + 0.02 ? '✅ holds up' : wf >= ws0 - 0.02 ? '≈ no clear gain with a smarter pilot' : '⚠ worse with a smarter pilot — rules-bot artifact'}`);
 		}
