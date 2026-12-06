@@ -200,9 +200,11 @@ function searchTurn(battle, sideId, opts = {}) {
 	const theirs = jointActions(battle, foeId, kFoe, perMon, reserve ? rankFoe : null, reserve);
 	const seeds = Array.from({ length: samples }, () => PRNG.generateSeed());
 	const M = ours.map(() => theirs.map(() => 0));
-	ours.forEach((a, i) => theirs.forEach((b, j) => {
-		let tot = 0;
-		for (const seed of seeds) {
+	const N = ours.map(() => theirs.map(() => 0));
+	// halving (Foul Play / Mew's Truck: spend the budget on promising lines): one seed for every pair first,
+	// then the rest of the seeds only on our better half of lines — same total rollouts, more where it matters
+	const play = (i, j, seedList) => { const a = ours[i], b = theirs[j]; let tot = M[i][j] * N[i][j];
+		for (const seed of seedList) {
 			const c = clone(battle, seed);
 			// a live battle may already hold one side's submitted choice (e.g. the Arena bot) — replace it
 			for (const sd of c.sides) sd.clearChoice();
@@ -212,8 +214,15 @@ function searchTurn(battle, sideId, opts = {}) {
 			const r = rollout(c, { maxTurns: horizon, value });  // p1 perspective
 			tot += sideId === 'p1' ? r : 1 - r;
 		}
-		M[i][j] = tot / samples;
-	}));
+		N[i][j] += seedList.length; M[i][j] = tot / N[i][j]; };
+	if (opts.halving && samples >= 2 && ours.length >= 4) {
+		ours.forEach((_, i) => theirs.forEach((_, j) => play(i, j, seeds.slice(0, 1))));
+		const rowVal = M.map(row => row.reduce((a, v) => a + v, 0) / row.length);
+		const keep = rowVal.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).slice(0, Math.ceil(ours.length / 2)).map(x => x[1]);
+		const extra = Math.floor((samples - 1) * ours.length / keep.length);      // re-spend the dropped half's budget
+		const more = Array.from({ length: extra }, () => PRNG.generateSeed());
+		for (const i of keep) theirs.forEach((_, j) => play(i, j, more));
+	} else ours.forEach((_, i) => theirs.forEach((_, j) => play(i, j, seeds)));
 	const sol = solve(M);
 	const worst = M.map(row => Math.min(...row));
 	let bi = 0, human = null, vsHuman = null;

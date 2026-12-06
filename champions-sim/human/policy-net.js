@@ -102,12 +102,15 @@ class PolicyNet {
 		return e.map(x => x / t);
 	}
 	// one softmax-cross-entropy SGD step on a decision (options, index of the chosen one)
-	train(view, options, chosen, lr = 0.05, l2 = 1e-5) {
+	// smooth: "zero-avoiding" target (Jaxcalibur) — a little probability stays on every legal option so
+	// self-play can't erase rare-but-right moves (Encore, Trick Room reversal, Perish Song)
+	train(view, options, chosen, lr = 0.05, l2 = 1e-5, smooth = 0.03) {
 		const fs = options.map(o => features(view, o, this.ctx)); const fw = fs.map(f => this._forward(f));
 		const mx = Math.max(...fw.map(r => r.y)); const e = fw.map(r => Math.exp(r.y - mx)); const t = e.reduce((a, b) => a + b, 0);
 		const p = e.map(x => x / t); const loss = -Math.log(Math.max(p[chosen], 1e-9));
 		fw.forEach((r, k) => {
-			const g = p[k] - (k === chosen ? 1 : 0); if (Math.abs(g) < 1e-4) return;
+			const tgt = (k === chosen ? 1 - smooth : 0) + smooth / options.length;
+			const g = p[k] - tgt; if (Math.abs(g) < 1e-4) return;
 			const gh = new Float32Array(DIM);
 			for (let j = 0; j < DIM; j++) { if (r.h[j] <= 0) continue; gh[j] = g * this.v[j]; this.v[j] -= lr * (g * r.h[j] + l2 * this.v[j]); }
 			const gx = new Float32Array(DIM);
