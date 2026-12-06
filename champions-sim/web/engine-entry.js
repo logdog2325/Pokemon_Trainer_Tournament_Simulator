@@ -12,6 +12,9 @@ const { autospread } = require('../autospread.mjs');
 const { matchupReport } = require('../search/report-core.js');
 const { searchTurn } = require('../search/search.js');
 const HUMAN_PRIOR = require('../human/move-prior.json');   // what ladder players click (build-prior.mjs)
+const { PolicyNet } = require('../human/policy-net.js');
+const POLICY_NET = PolicyNet.fromJSON(require('../human/policy-net.json'));   // trained on Showdown replays (+ self-play)
+const evo = require('../evolve/evolve-core.js');
 const FORMAT = 'gen9championsvgc2026regmd';
 const cdex = Dex.mod('championsregmd');
 const validator = new TeamValidator(FORMAT);
@@ -162,12 +165,37 @@ async function optimize(paste, oppName, N, onProgress){
   return {best:pretty(field[0]),runnersUp:field.slice(1,4).map(pretty),configs:C};
 }
 
-// live battle: you = p1 (driven from the UI), AI = p2 GameplanBot
+// live battle: you = p1 (driven from the UI), AI = p2.
+// Bot levels: 'rules'  = GameplanBot (hand-written game plan: modes, Trick Room/Tailwind, Mega choice)
+//             'search' = GameplanBot + one-turn search each move turn, opponent modelled by what ladder humans click
+//             'hybrid' = GameplanBot + search, opponent modelled by the replay-trained policy network (strongest)
+// Team preview, forced switches and Perish turns always use the game plan.
+const BOT_CFG = { k: 4, kFoe: 4, perMon: 2, samples: 2, horizon: 3 };
+class SearchingBot extends GameplanBot {
+  constructor(stream, opts, level) { super(stream, opts); this.level = level; }
+  receiveRequest(request) {
+    const b = this.battleStream && this.battleStream.battle;
+    if (b && !request.wait && !request.forceSwitch && !request.teamPreview && request.active) {
+      const side = b.sides[1];
+      const perish = side.active.some(m => m && m.volatiles && m.volatiles.perishsong && m.volatiles.perishsong.duration <= 1);
+      if (!perish) {
+        try {
+          const cfg = Object.assign(this.level === 'hybrid' ? { net: POLICY_NET } : { prior: HUMAN_PRIOR }, BOT_CFG);
+          const r = searchTurn(b, 'p2', cfg);
+          if (r && r.best && r.best.choice) return this.choose(r.best.choice);
+        } catch (e) { /* fall back to the game plan */ }
+      }
+    }
+    return super.receiveRequest(request);
+  }
+}
 const battles={}; let bid=1;
-function startBattle(oppName, myPaste, onLine){
+function startBattle(oppName, myPaste, onLine, level){
   const id=String(bid++); const bs=new BattleStream(); const streams=getPlayerStreams(bs);
   // Arena opponent: vary a strong bring each game so you get fresh practice reps.
-  new GameplanBot(streams.p2,{battle:bs,side:'p2',vary:true}).start();
+  const opts={battle:bs,side:'p2',vary:true};
+  const bot=(level==='search'||level==='hybrid')?new SearchingBot(streams.p2,opts,level):new GameplanBot(streams.p2,opts);
+  bot.battleStream=bs; bot.start();
   battles[id]={streams,bs,done:false};
   (async()=>{for await(const chunk of streams.p1){for(const line of chunk.split('\n')){if(!line)continue;onLine(line);if(line.startsWith('|win|')||/^\|tie\b/.test(line))battles[id].done=true;}}})();
   streams.omniscient.write('>start '+JSON.stringify({formatid:FORMAT})+'\n>player p1 '+JSON.stringify({name:'You',team:pack(myPaste&&myPaste.trim()?myPaste:MY_TEAM)})+'\n>player p2 '+JSON.stringify({name:'AI · '+oppName,team:pack(META[oppName]||Object.values(META)[0])}));
@@ -198,5 +226,30 @@ function report(paste, opponent, level, onProgress){
   const theirs = META[opponent] || opponent;
   return matchupReport(normalizePaste(paste), normalizePaste(theirs), { level: level || 'quick', prior: HUMAN_PRIOR }, onProgress);
 }
-globalThis.ChampSim = { opponents:Object.keys(META), teams:META, sprites:SPRITEMAP, defaultTeam:MY_TEAM, validate, matrix, optimize, report, analyze, startBattle, choose };
+// Genetic algorithm (the "137 million games" method, scaled to a browser): mutate ONE piece of your team at a
+// time using only pieces real Limitless teams used (a move, item, nature, spread template or a whole Pokemon's
+// standard set), play every child vs the top real Reg M-D teams, keep a change only if it beats the parent by
+// >= 2 points AND holds up on a re-test with twice the games. `RESULTS` = window.RESULTS (results-data.js).
+// opts: { rounds=6, children=10, opponents=16, games=2, locks:[{species,slot:'move'|'item'|'nature'|'spread'|'mon',value}], seed }
+function evolve(paste, opts, RESULTS, onProgress){
+  opts=opts||{}; const rounds=opts.rounds||6, nKids=opts.children||10, nOpp=opts.opponents||16, games=opts.games||2;
+  const rng=evo.mulberry(opts.seed||((Date.now()%1e9)>>>0)); const db=evo.buildDB(RESULTS);
+  const opponents=Object.values(META).map(p=>{ try{ const t=evo.fromPaste(autospread(normalizePaste(p))); return evo.valid(t)?evo.pack(t):null; }catch(e){ return null; } }).filter(Boolean).slice(0,nOpp);
+  let team; try{ team=evo.fromPaste(autospread(normalizePaste(paste))); }catch(e){ return { error:'Could not read that team.' }; }
+  if(!evo.valid(team)) return { error:'Your team does not pass the Reg M-D validator — fix it first (Validate).' };
+  const total=1+rounds; const say=(stage,done,extra)=>onProgress&&onProgress(Object.assign({stage,done,total},extra||{}));
+  say('Scoring your team',0);
+  let best={ team, wr:evo.winRate(evo.pack(team),opponents,games*2,1) }; const start=best.wr; const history=[];
+  for(let r=1;r<=rounds;r++){
+    const kids=[]; for(let c=0;c<nKids;c++){ const m=evo.mutate(best.team,db,rng,opts.locks||[]); if(m&&evo.valid(m.team)) kids.push(m); }
+    kids.forEach((k,i)=>{ say(`Round ${r}: testing ${k.change}`, r-1+i/kids.length, { best:best.wr }); k.wr=evo.winRate(evo.pack(k.team),opponents,games,100+r*10); });
+    kids.sort((a,b)=>b.wr-a.wr); let took=null;
+    for(const k of kids.slice(0,3)){ if(k.wr<best.wr+0.02) break; const re=evo.winRate(evo.pack(k.team),opponents,games*2,5000+r); if(re>=best.wr+0.01){ took=Object.assign(k,{wr:(k.wr+2*re)/3}); break; } }
+    if(took){ best={team:took.team,wr:took.wr}; history.push({round:r,kept:true,change:took.change,wr:took.wr}); }
+    else history.push({round:r,kept:false,change:kids[0]?kids[0].change:null,wr:kids[0]?kids[0].wr:null,best:best.wr});
+    say(took?`Round ${r}: kept ${took.change}`:`Round ${r}: nothing beat ${(100*best.wr).toFixed(0)}%`, r, { best:best.wr, history });
+  }
+  return { start, final:best.wr, history, paste:evo.toPaste(best.team), opponents:opponents.length, games:games };
+}
+globalThis.ChampSim = { evolve, opponents:Object.keys(META), teams:META, sprites:SPRITEMAP, defaultTeam:MY_TEAM, validate, matrix, optimize, report, analyze, startBattle, choose };
 globalThis.simReady = true;

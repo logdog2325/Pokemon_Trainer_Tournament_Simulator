@@ -929,6 +929,32 @@ function renderPartners(){
 function b64paste(str){try{return btoa(unescape(encodeURIComponent(str))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}catch(e){return'';}}
 let SIM=null;
 function sim(){ if(!SIM) SIM=new SimClient('sim/worker.js'); return SIM; }
+function runEvolve(){
+  const escH=x=>String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+  const out=$("#evoout"), btn=$("#runevo"); const paste=$("#labpaste").value.trim();
+  if(!paste){ out.innerHTML=`<div class="muted" style="margin-top:8px">Paste or build a team first.</div>`; return; }
+  const locks=$("#evolocks").value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{ const [species,slot,...v]=l.split(":"); return { species:(species||"").trim(), slot:(slot||"").trim().toLowerCase(), value:v.join(":").trim()||undefined }; }).filter(l=>l.species&&l.slot);
+  const opts={ rounds:+$("#evorounds").value, opponents:+$("#evoopp").value, children:10, games:2, locks };
+  btn.disabled=true; const t0=Date.now();
+  const pct=x=>x==null?"–":(100*x).toFixed(0)+"%";
+  out.innerHTML=`<div class="muted" style="margin-top:8px">Starting… (runs on-device; Standard takes a few minutes)</div>`;
+  sim().ready.then(()=>sim().evolve(paste,opts,(p)=>{
+    const bar=Math.round(100*(p.done||0)/(p.total||1));
+    out.innerHTML=`<div style="margin-top:8px"><div class="muted" style="font-size:12px">${escH(p.stage||"")}${p.best!=null?` · current best ${pct(p.best)}`:""}</div>
+      <div style="height:6px;background:var(--card2);border-radius:4px;margin-top:6px"><div style="height:6px;width:${bar}%;background:var(--acc,#6cf);border-radius:4px"></div></div>
+      ${(p.history||[]).map(h=>`<div style="font-size:12px;margin-top:4px">${h.kept?"✅":"·"} R${h.round}: ${h.kept?escH(h.change)+" → "+pct(h.wr):"no change held up"}</div>`).join("")}</div>`;
+  })).then(r=>{
+    btn.disabled=false;
+    if(!r||r.error){ out.innerHTML=`<div style="color:var(--bad);margin-top:8px">${escH(r&&r.error||"failed")}</div>`; return; }
+    const kept=r.history.filter(h=>h.kept);
+    out.innerHTML=`<div style="margin-top:10px"><b>${pct(r.start)} → ${pct(r.final)}</b> <span class="muted" style="font-size:12px">vs top ${r.opponents} real teams · ${Math.round((Date.now()-t0)/1000)}s</span>
+      ${kept.length?kept.map(h=>`<div style="font-size:13px;margin-top:4px">✅ R${h.round}: ${escH(h.change)} → ${pct(h.wr)}</div>`).join(""):`<div class="muted" style="margin-top:4px">No single change beat your team by a reliable margin — it's already well-tuned against this meta.</div>`}
+      <textarea readonly style="width:100%;height:150px;margin-top:8px;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:10px;font:12px/1.4 ui-monospace,monospace">${escH(r.paste)}</textarea>
+      <div class="seg" style="margin-top:6px"><button class="btn" id="evouse" style="flex:1">Use in Lab</button><button class="btn" id="evoplay" style="flex:1">Play it in the Arena ▶</button></div></div>`;
+    $("#evouse").onclick=()=>{ $("#labpaste").value=r.paste; };
+    $("#evoplay").onclick=()=>window.open(`arena/arena.html?team=${b64paste(r.paste)}`,"_blank");
+  }).catch(e=>{ btn.disabled=false; out.innerHTML=`<div style="color:var(--bad);margin-top:8px">${escH(String(e.message||e))}</div>`; });
+}
 function renderLab(){
   titleEl.textContent="Battle Lab"; backBtn.classList.remove("hidden"); exportBtn.classList.add("hidden"); teambar.classList.add("hidden");
   const havePaste=STATE.team&&STATE.team.length>=1;
@@ -952,11 +978,24 @@ function renderLab(){
         <select id="h2hlevel"><option value="quick">Quick (~1 min)</option><option value="standard">Standard (~3 min)</option></select></div></div>
       <button class="btn primary" id="runh2h" style="width:100%;margin-top:8px">⚔ Analyze this matchup</button>
       <div id="h2hout"></div></div>
+    <div class="card"><b>🧬 Evolve this team</b> <span class="muted" style="font-size:12px">— genetic algorithm vs the real Reg M-D meta</span>
+      <div class="muted" style="margin-top:4px;font-size:12px">Each round makes mutants that change ONE piece (a move, item, nature, spread, or a whole Pokémon) using only pieces real Limitless teams ran, plays every mutant vs the top real tournament teams, and keeps a change only if it wins ≥2 points more AND holds up on a re-test. Spreads it picks are templates — re-check bulk benchmarks before using them.</div>
+      <div class="seg" style="margin-top:8px">
+        <div class="field" style="flex:1;margin:0"><label>Length</label>
+          <select id="evorounds"><option value="3">Quick (3 rounds)</option><option value="6" selected>Standard (6 rounds)</option><option value="12">Long (12 rounds)</option></select></div>
+        <div class="field" style="flex:1;margin:0"><label>Opponents</label>
+          <select id="evoopp"><option value="12">Top 12 archetypes</option><option value="24" selected>Top 24</option><option value="40">Top 40</option></select></div>
+      </div>
+      <label class="muted" style="display:block;margin-top:8px;font-size:12px">Locks — one per line, <code>Species:move|item|nature|spread|mon:Value</code> (e.g. <code>Heatran:move:Flash Cannon</code>, <code>Latios:mon</code> freezes Latios completely)</label>
+      <textarea id="evolocks" style="width:100%;height:54px;margin-top:4px;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,monospace" placeholder="Heatran:move:Flash Cannon"></textarea>
+      <button class="btn primary" id="runevo" style="width:100%;margin-top:8px">🧬 Evolve</button>
+      <div id="evoout"></div></div>
     <div id="labout"></div>`;
   backBtn.onclick=()=>go(havePaste?"builder":"start");
   const status=$("#labstatus");
   sim().ready.then(()=>{ status.innerHTML=`<span style="color:var(--good)">● engine ready</span> <span class="muted">— runs 100% offline, on-device.</span>`; });
   $("#runmx").onclick=()=>runMatrix();
+  $("#runevo").onclick=()=>runEvolve();
   $("#runh2h").onclick=()=>{ const opp=$("#h2hpaste").value.trim(); if(!opp){$("#h2hout").innerHTML=`<div class="muted" style="margin-top:8px">Paste the opponent's team first.</div>`;return;} runReport($("#labpaste").value.trim(), opp, $("#h2hlevel").value, $("#h2hout")); };
 }
 // head-to-head matchup report (search/report-core.js running in the sim worker)

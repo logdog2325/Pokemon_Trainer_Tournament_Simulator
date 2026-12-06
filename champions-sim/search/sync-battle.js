@@ -108,7 +108,9 @@ function clone(battle, seed) {
 	c.resetRNG(seed || PRNG.generateSeed());
 	// the copy must not print or send anywhere
 	c.send = () => {};
-	c.log.length = 0; c.sentLogPos = 0;
+	// fresh arrays: the deserialized copy can share the live battle's log/inputLog arrays, and clearing them
+	// in place would wipe a streamed battle's unsent log (the Arena then never sees the turn resolve)
+	c.log = []; c.sentLogPos = 0; c.inputLog = [];
 	return c;
 }
 

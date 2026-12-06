@@ -360,8 +360,18 @@ function renderSetup(handoff, preOpp) {
 		<div class="setup"><label>You pilot</label>
 			<select id="pilotSel">${opts}</select>
 			<textarea id="pilotPaste" class="hidden" placeholder="paste a Showdown export / Champions team…"></textarea></div>
+		<div class="setup" style="margin-top:10px"><label>AI strength</label>
+			<select id="levelSel">
+				<option value="rules">Game plan — fast, hand-written strategy</option>
+				<option value="search">Search — thinks ahead each turn (~2s)</option>
+				<option value="hybrid">Hybrid — search + neural net trained on Showdown replays (strongest)</option>
+			</select></div>
 		<h2 style="margin-top:14px">Opponent <span class="muted">(AI-piloted)</span></h2>
 		<div id="oppList"></div>`;
+	const lv = $('#levelSel');
+	try { lv.value = localStorage.getItem('ctb_arena_level') || 'rules'; } catch (e) {}
+	lv.onchange = () => { BOT_LEVEL = lv.value; try { localStorage.setItem('ctb_arena_level', lv.value); } catch (e) {} };
+	BOT_LEVEL = lv.value;
 	const sel = $('#pilotSel'), ta = $('#pilotPaste');
 	sel.onchange = () => {
 		const v = sel.value;
@@ -385,8 +395,9 @@ function renderSetup(handoff, preOpp) {
 		list.appendChild(b);
 	});
 }
+let BOT_LEVEL = (() => { try { return localStorage.getItem('ctb_arena_level') || 'rules'; } catch (e) { return 'rules'; } })();
 function startBattle(opponent) {
-	battleId = SIM.startBattle(opponent, MY_PASTE, (line) => enqueue(line));
+	battleId = SIM.startBattle(opponent, MY_PASTE, (line) => enqueue(line), BOT_LEVEL);
 	$('#start').style.display = 'none'; $('#game').style.display = '';
 }
 boot();

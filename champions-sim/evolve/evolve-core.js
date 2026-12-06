@@ -1,0 +1,127 @@
+/*
+ * Team evolution (genetic algorithm), after Wisp Coach's "137 million games" method:
+ *   take real tournament teams, copy one, change ONE small thing — a move, an item, a nature, a spread,
+ *   or a whole Pokémon — using only pieces that already exist in real tournament teams (nothing invented),
+ *   test the copy against the current meta, and keep it only if it wins more than half its games.
+ *   The meta then adapts (the population is the meta) and the next round begins.
+ * Shared by the Node runner (evolve.mjs) and the in-app engine (no Node-only APIs here).
+ *
+ * piece database: RESULTS (app/results-data.js shape) — per species: moves / items / abilities / natures with usage %.
+ */
+const { Teams, Dex } = require('../../pokemon-showdown/dist/sim');
+const { TeamValidator } = require('../../pokemon-showdown/dist/sim/team-validator');
+const { newBattle, policyChoice, pending, submit } = require('../search/sync-battle.js');
+
+const FORMAT = 'gen9championsvgc2026regmd';
+const dex = Dex.mod('championsregmd');
+const validator = new TeamValidator(FORMAT);
+const SP_FIX = { 'Basculegion-Male': 'Basculegion', 'Basculegion-Female': 'Basculegion-F', 'Floette': 'Floette-Eternal', 'Meowstic-Male': 'Meowstic', 'Meowstic-Female': 'Meowstic-F' };
+const STATS = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
+const NAT = { Adamant: ['atk', 'spa'], Jolly: ['spe', 'spa'], Modest: ['spa', 'atk'], Timid: ['spe', 'atk'], Brave: ['atk', 'spe'], Quiet: ['spa', 'spe'],
+	Impish: ['def', 'spa'], Bold: ['def', 'atk'], Careful: ['spd', 'spa'], Calm: ['spd', 'atk'], Relaxed: ['def', 'spe'], Sassy: ['spd', 'spe'] };
+
+// ---- piece database from real tournament usage --------------------------------------------------
+function buildDB(RESULTS, minTeams = 8) {
+	const db = { species: {}, list: [] };
+	for (const [name, m] of Object.entries(RESULTS.mons || {})) {
+		if (m.teams < minTeams) continue;
+		const species = SP_FIX[name] || name; if (!dex.species.get(species).exists) continue;
+		const pick = arr => (arr || []).filter(x => x[0] && x[1] >= 2).map(x => ({ v: x[0], w: x[1] }));
+		db.species[species] = { teams: m.teams, moves: pick(m.moves), items: pick(m.items), abilities: pick(m.abilities), natures: pick(m.natures) };
+		db.list.push(species);
+	}
+	return db;
+}
+// a real tournament set for a species: its most common item/ability/nature and top-4 moves
+function standardSet(db, species, rng) {
+	const d = db.species[species]; if (!d) return null;
+	const wpick = (arr, r) => { if (!arr.length) return null; const t = arr.reduce((a, x) => a + x.w, 0); let u = r() * t; for (const x of arr) { u -= x.w; if (u <= 0) return x.v; } return arr[0].v; };
+	const moves = d.moves.slice(0, 4).map(x => x.v);
+	const nature = (d.natures[0] || { v: 'Hardy' }).v;
+	return { species, item: rng ? wpick(d.items, rng) : (d.items[0] || {}).v || '', ability: (d.abilities[0] || {}).v || '', nature, moves, evs: spreadFor(nature, moves, 0) };
+}
+
+// ---- spreads (Limitless has none): a few role templates in the 66-point system -------------------
+function spreadFor(nature, moves, variant) {
+	const [up, down] = NAT[nature] || ['spe', 'atk'];
+	const phys = moves.some(m => dex.moves.get(m).category === 'Physical') && !moves.some(m => dex.moves.get(m).category === 'Special' && dex.moves.get(m).basePower);
+	const off = up === 'atk' || up === 'spa' ? up : (down === 'atk' ? 'spa' : down === 'spa' ? 'atk' : (phys ? 'atk' : 'spa'));
+	const T = [
+		{ [off]: 32, spe: 32, hp: 2 },            // fast offense
+		{ hp: 32, [off]: 32, spd: 2 },            // bulky offense / Trick Room
+		{ hp: 32, def: 32, spd: 2 },              // physical wall
+		{ hp: 32, spd: 32, def: 2 },              // special wall
+		{ hp: 20, [off]: 32, spe: 14 },           // speed-creep
+	];
+	if (variant == null) variant = up === 'spe' ? 0 : down === 'spe' ? 1 : ['def', 'spd'].includes(up) ? (up === 'def' ? 2 : 3) : 0;
+	const t = T[variant % T.length]; const evs = {}; for (const s of STATS) evs[s] = t[s] || 0; return evs;
+}
+
+// ---- team <-> paste ----------------------------------------------------------------------------------
+function fromPaste(paste) {
+	return Teams.import(paste).map(s => ({ species: s.species, item: s.item, ability: s.ability, nature: s.nature || 'Hardy',
+		moves: s.moves.slice(), evs: Object.assign({ hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 }, s.evs || {}), gender: s.gender }));
+}
+function toSets(team) { return team.map(m => ({ name: '', species: m.species, item: m.item, ability: m.ability, nature: m.nature, moves: m.moves, evs: m.evs, ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, level: 50, gender: m.gender || '' })); }
+const toPaste = team => Teams.export(toSets(team));
+const pack = team => Teams.pack(toSets(team));
+function valid(team) { try { return !validator.validateTeam(toSets(team)); } catch (e) { return false; } }
+
+// ---- mutation: change ONE piece, using only pieces seen in real teams --------------------------------
+function mutate(team, db, rng, locks = []) {
+	const t = team.map(m => Object.assign({}, m, { moves: m.moves.slice(), evs: Object.assign({}, m.evs) }));
+	const locked = (i, what, val) => locks.some(l => l.species === t[i].species.replace(/-.*$/, '') && (l.slot === 'mon' || (l.slot === what && (!l.value || l.value === val))));
+	const pickW = arr => { const t2 = arr.reduce((a, x) => a + x.w, 0); let u = rng() * t2; for (const x of arr) { u -= x.w; if (u <= 0) return x.v; } return arr[0] && arr[0].v; };
+	for (let tries = 0; tries < 30; tries++) {
+		const i = Math.floor(rng() * t.length); const d = db.species[t[i].species]; const kind = Math.floor(rng() * 6);
+		if (kind <= 1 && d) {                                             // move (twice as likely: most real changes are moves)
+			const j = Math.floor(rng() * 4); const old = t[i].moves[j]; if (locked(i, 'move', old)) continue;
+			const cand = d.moves.filter(x => !t[i].moves.includes(x.v)); if (!cand.length) continue;
+			t[i].moves[j] = pickW(cand); return { team: t, change: `${t[i].species}: ${old} → ${t[i].moves[j]}` };
+		}
+		if (kind === 2 && d) {                                            // item (Item Clause: not held by a teammate)
+			if (locked(i, 'item', t[i].item)) continue;
+			const cand = d.items.filter(x => x.v !== t[i].item && !t.some(o => o.item === x.v)); if (!cand.length) continue;
+			const old = t[i].item; t[i].item = pickW(cand); return { team: t, change: `${t[i].species}: ${old} → ${t[i].item}` };
+		}
+		if (kind === 3 && d) {                                            // nature (spread re-fitted to the role)
+			if (locked(i, 'nature', t[i].nature)) continue;
+			const cand = d.natures.filter(x => x.v !== t[i].nature); if (!cand.length) continue;
+			const old = t[i].nature; t[i].nature = pickW(cand); t[i].evs = spreadFor(t[i].nature, t[i].moves);
+			return { team: t, change: `${t[i].species}: ${old} → ${t[i].nature} nature` };
+		}
+		if (kind === 4) {                                                 // spread template
+			if (locked(i, 'spread')) continue;
+			const v = Math.floor(rng() * 5); t[i].evs = spreadFor(t[i].nature, t[i].moves, v);
+			return { team: t, change: `${t[i].species}: spread → ${STATS.filter(s => t[i].evs[s]).map(s => t[i].evs[s] + ' ' + s).join('/')}` };
+		}
+		if (kind === 5) {                                                 // swap in a whole Pokémon (its real tournament set)
+			if (locked(i, 'mon')) continue;
+			const have = new Set(t.map(m => dex.species.get(m.species).baseSpecies));
+			const cand = db.list.filter(s => !have.has(dex.species.get(s).baseSpecies)).map(s => ({ v: s, w: db.species[s].teams }));
+			const sp = pickW(cand); const set = standardSet(db, sp, rng); if (!set) continue;
+			if (t.some((o, k) => k !== i && o.item === set.item)) { const alt = db.species[sp].items.find(x => !t.some((o, k) => k !== i && o.item === x.v)); if (!alt) continue; set.item = alt.v; }
+			const old = t[i].species; t[i] = set; return { team: t, change: `${old} → ${sp}` };
+		}
+	}
+	return null;
+}
+
+// ---- fitness: real Champions games, GameplanBot on both sides, sides swapped ---------------------
+function play(packedA, packedB, aIsP1, seed) {
+	const b = newBattle(aIsP1 ? packedA : packedB, aIsP1 ? packedB : packedA, seed);
+	let guard = 0;
+	while (!b.ended && guard++ < 400) { const p = pending(b); if (!p.length) break; const picks = p.map(s => [s.id, policyChoice(b, s.id)]); for (const [id, c] of picks) submit(b, id, c); }
+	if (!b.ended) return 0.5;
+	return (b.winner === b.sides[aIsP1 ? 0 : 1].name) ? 1 : 0;
+}
+// win rate of `packed` vs a list of opponent packed teams, `games` per opponent (even = both sides)
+function winRate(packed, opponents, games, seedBase = 1) {
+	let s = 0, n = 0;
+	opponents.forEach((op, k) => { for (let g = 0; g < games; g++) { s += play(packed, op, g % 2 === 0, [seedBase + k * 97 + g, 3, 5, 7]); n++; } });
+	return n ? s / n : 0.5;
+}
+
+function mulberry(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+module.exports = { buildDB, standardSet, spreadFor, fromPaste, toPaste, pack, valid, mutate, play, winRate, mulberry, FORMAT };
