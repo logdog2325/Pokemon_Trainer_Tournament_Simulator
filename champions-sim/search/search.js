@@ -21,6 +21,7 @@ const { policyChoice, rollout, clone, PRNG } = require('./sync-battle');
 const { GameplanBot } = require('../gameplan-bot.js');
 
 const dummyStream = { write() {}, [Symbol.asyncIterator]() { return { next: () => new Promise(() => {}) }; } };
+const RNET = { p1: { useNet: true }, p2: { useNet: true } };
 const PROTECTS = new Set(['protect', 'detect', 'kingsshield', 'spikyshield', 'banefulbunker', 'silktrap', 'burningbulwark']);
 
 // ---------------------------------------------------------------- candidates
@@ -213,7 +214,9 @@ function searchTurn(battle, sideId, opts = {}) {
 			const okA = c.choose(sideId, a.choice); if (!okA) { c.sides.find(s => s.id === sideId).clearChoice(); c.choose(sideId, 'default'); }
 			const okB = c.choose(foeId, b.choice); if (!okB) { c.sides.find(s => s.id === foeId).clearChoice(); c.choose(foeId, 'default'); }
 			c.log.length = 0; c.sentLogPos = 0;
-			const r = rollout(c, { maxTurns: horizon, value });  // p1 perspective
+			// rolloutNet: the imagined turns are played by the rules bot BLENDED with the policy net (what strong
+			// players / the search would click) instead of the plain rules
+			const r = rollout(c, { maxTurns: horizon, value, configs: opts.rolloutNet ? RNET : {} });  // p1 perspective
 			tot += sideId === 'p1' ? r : 1 - r;
 		}
 		N[i][j] += seedList.length; M[i][j] = tot / N[i][j]; };
