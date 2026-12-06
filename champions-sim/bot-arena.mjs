@@ -29,8 +29,13 @@ let value = null; try { value = require('./human/value-model.json'); } catch (e)
 // "+v" suffix (search+v, hybrid+v): score cut-off look-aheads with the replay-trained value model
 // "hybrid@file.json": hybrid with a different policy net (A/B two nets)
 const nets = {}; const netAt = f => nets[f] || (nets[f] = PolicyNet.fromJSON(JSON.parse(fs.readFileSync(f, 'utf8'))));
-const cfgOf = bot => { const v = /\+v$/.test(bot) ? { value } : {}; const [b0, file] = bot.replace(/\+v$/, '').split('@');
-	return b0 === 'search' ? Object.assign({ prior }, base, v) : b0 === 'hybrid' ? Object.assign({ net: file ? netAt(file) : net }, base, v) : null; };
+// ":" options after the name: old (no reserved Protect/switch lines), t0.05 (mixed strategy temperature),
+// h1 / s6 / k5 (horizon, samples, k) — e.g. hybrid:h1:s6 vs hybrid
+const cfgOf = bot => {
+	const [head, ...flags] = bot.split(':'); const v = /\+v$/.test(head) ? { value } : {}; const [b0, file] = head.replace(/\+v$/, '').split('@');
+	const o = {}; for (const f of flags) { if (f === 'old') o.reserve = false; else if (/^t[\d.]+$/.test(f)) o.temperature = +f.slice(1);
+		else if (/^h\d+$/.test(f)) o.horizon = +f.slice(1); else if (/^s\d+$/.test(f)) o.samples = +f.slice(1); else if (/^k\d+$/.test(f)) { o.k = +f.slice(1); o.kFoe = o.k; } }
+	return b0 === 'search' ? Object.assign({ prior }, base, v, o) : b0 === 'hybrid' ? Object.assign({ net: file ? netAt(file) : net }, base, v, o) : null; };
 const pack = p => Teams.pack(Teams.import(autospread(p)));
 
 function choose(b, side, bot) {

@@ -25,7 +25,7 @@ const PROTECTS = new Set(['protect', 'detect', 'kingsshield', 'spikyshield', 'ba
 
 // ---------------------------------------------------------------- candidates
 // Per active Pokemon: every legal move (and target), scored by GameplanBot; keep the best few.
-function monOptions(battle, sideId, idx, perMon) {
+function monOptions(battle, sideId, idx, perMon, withSwitch = true) {
 	const side = battle.sides.find(s => s.id === sideId);
 	const req = side.activeRequest;
 	const active = req.active[idx];
@@ -62,6 +62,11 @@ function monOptions(battle, sideId, idx, perMon) {
 	const keep = opts.slice(0, perMon);
 	const prot = opts.find(o => o.protect);
 	if (prot && !keep.includes(prot)) keep.push(prot);       // Protect is always a real option in doubles
+	// one switch option (best bench mon) — strong players switch ~9% of actions; never searched before
+	if (withSwitch && !active.trapped && !active.maybeTrapped) {
+		const j = bot.pickSwitch(req, []);
+		if (j) keep.push({ choice: `switch ${j}`, label: `switch → ${req.side.pokemon[j - 1].details.split(',')[0]}`, score: -5, protect: false, isSwitch: true, slot: idx });
+	}
 	return keep.length ? keep : [{ choice: 'default', label: 'default', score: 0 }];
 }
 
@@ -74,26 +79,37 @@ function megaSlot(battle, sideId) {
 
 // joint actions for a side: cartesian product of per-mon options, best K by summed score,
 // always including the plain GameplanBot choice so the search can only improve on it
-function jointActions(battle, sideId, k, perMon) {
+// Reserved slots (lesson from PokaiTrainer: a shortlist ranked by attack scores dropped Protect on ~half the
+// turns it was legal; fixing that was worth +16 points): the best joint line with each mon Protecting and
+// the best with a switch always make the cut. With `rank` (the policy net), candidates are ordered by how
+// likely a strong player is to pick them instead of by the rules bot's scores.
+function jointActions(battle, sideId, k, perMon, rank = null, useReserve = true) {
 	const side = battle.sides.find(s => s.id === sideId);
 	const n = side.activeRequest.active.length;
-	const per = Array.from({ length: n }, (_, i) => monOptions(battle, sideId, i, perMon));
+	const per = Array.from({ length: n }, (_, i) => monOptions(battle, sideId, i, perMon, useReserve));
 	const mega = megaSlot(battle, sideId);
 	let combos = [[]];
 	for (const opts of per) combos = combos.flatMap(c => opts.map(o => c.concat([o])));
-	const joint = combos.map(c => ({
+	// both mons can't switch to the same bench slot
+	combos = combos.filter(c => { const sw = c.filter(o => o.isSwitch).map(o => o.choice); return new Set(sw).size === sw.length; });
+	let joint = combos.map(c => ({
 		parts: c,
 		choice: c.map((o, i) => o.choice + (i === mega && o.choice.startsWith('move') ? ' mega' : '')).join(', '),
 		label: c.map((o, i) => o.label + (i === mega && o.choice.startsWith('move') ? ' (Mega)' : '')).join(' + '),
 		score: c.reduce((a, o) => a + o.score, 0),
 	})).sort((a, b) => b.score - a.score);
+	if (rank) { const w = rank(joint); joint.forEach((j, i) => { j.p = w[i]; }); joint.sort((a, b) => b.p - a.p); }
 	const base = policyChoice(battle, sideId);
 	const out = [];
 	const baseHit = joint.find(j => j.choice === base);
 	if (baseHit) out.push(Object.assign({ bot: true }, baseHit));
-	for (const j of joint) { if (out.length >= k) break; if (!out.includes(j) && j.choice !== base) out.push(j); }
+	const reserve = [];
+	if (useReserve) for (let i = 0; i < n; i++) { const pj = joint.find(j => j.parts[i] && j.parts[i].protect); if (pj) reserve.push(pj); }
+	const sj = useReserve && joint.find(j => j.parts.some(o => o.isSwitch)); if (sj) reserve.push(sj);
+	for (const j of reserve) if (!out.includes(j) && j.choice !== base) out.push(j);
+	for (const j of joint) { if (out.length >= k + reserve.length) break; if (!out.includes(j) && j.choice !== base) out.push(j); }
 	if (!baseHit && base) out.unshift({ choice: base, label: base, score: 0, bot: true, parts: [] });
-	return out.slice(0, Math.max(k, 1));
+	return out.slice(0, Math.max(k + reserve.length + 1, 1));
 }
 
 // ---------------------------------------------------------------- human prior
@@ -175,10 +191,13 @@ function solve(M, iters = 3000) {
 
 // ---------------------------------------------------------------- search
 function searchTurn(battle, sideId, opts = {}) {
-	const { k = 6, kFoe = k, perMon = 3, samples = 8, horizon = 8, prior = null, humanBlend = 0.5, net = null, value = null } = opts;
+	const { k = 6, kFoe = k, perMon = 3, samples = 8, horizon = 8, prior = null, humanBlend = 0.5, net = null, value = null,
+		temperature = 0, reserve = true } = opts;
 	const foeId = sideId === 'p1' ? 'p2' : 'p1';
-	const ours = jointActions(battle, sideId, k, perMon);
-	const theirs = jointActions(battle, foeId, kFoe, perMon);
+	// opponent shortlist ranked by the policy net (what strong players actually pick), ours by the rules
+	const rankFoe = net ? (js => netWeights(battle, foeId, js, net)) : null;
+	const ours = jointActions(battle, sideId, k, perMon, null, reserve);
+	const theirs = jointActions(battle, foeId, kFoe, perMon, reserve ? rankFoe : null, reserve);
 	const seeds = Array.from({ length: samples }, () => PRNG.generateSeed());
 	const M = ours.map(() => theirs.map(() => 0));
 	ours.forEach((a, i) => theirs.forEach((b, j) => {
@@ -207,6 +226,13 @@ function searchTurn(battle, sideId, opts = {}) {
 	} else {
 		// highest equilibrium weight; ties -> better worst case
 		sol.x.forEach((p, i) => { if (p > sol.x[bi] + 1e-9 || (Math.abs(p - sol.x[bi]) < 1e-9 && worst[i] > worst[bi])) bi = i; });
+	}
+	// mixed strategy (top bots sample instead of always clicking the argmax, so they can't be read):
+	// quantal response over each line's expected value, sharpness 1/temperature
+	if (temperature > 0) {
+		const val = vsHuman || M.map(row => row.reduce((a, v, j) => a + v * sol.y[j], 0));
+		const mx = Math.max(...val); const ws = val.map(v => Math.exp((v - mx) / temperature)); const tot = ws.reduce((a, b) => a + b, 0);
+		let u = Math.random() * tot; for (let i = 0; i < ws.length; i++) { u -= ws[i]; if (u <= 0) { bi = i; break; } }
 	}
 	return {
 		best: ours[bi], ours, theirs, table: M, ourStrategy: sol.x, theirStrategy: sol.y, value: sol.value,
