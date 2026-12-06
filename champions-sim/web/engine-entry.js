@@ -14,6 +14,9 @@ const { searchTurn } = require('../search/search.js');
 const HUMAN_PRIOR = require('../human/move-prior.json');   // what ladder players click (build-prior.mjs)
 const { PolicyNet } = require('../human/policy-net.js');
 const POLICY_NET = PolicyNet.fromJSON(require('../human/policy-net.json'));   // trained on Showdown replays (+ self-play)
+// the Arena AI plays a HUMAN (you): model you with the context net — best at predicting real players
+// (67.7% vs 63.3% top-1 on 1500+ players), even though it doesn't help in bot-vs-bot games
+const HUMAN_NET = PolicyNet.fromJSON(require('../human/policy-net-human.json'));
 const evo = require('../evolve/evolve-core.js');
 const FORMAT = 'gen9championsvgc2026regmd';
 const cdex = Dex.mod('championsregmd');
@@ -170,7 +173,9 @@ async function optimize(paste, oppName, N, onProgress){
 //             'search' = GameplanBot + one-turn search each move turn, opponent modelled by what ladder humans click
 //             'hybrid' = GameplanBot + search, opponent modelled by the replay-trained policy network (strongest)
 // Team preview, forced switches and Perish turns always use the game plan.
-const BOT_CFG = { k: 4, kFoe: 4, perMon: 2, samples: 2, horizon: 3 };
+// temperature: a small mixed strategy (top bots sample instead of always clicking the argmax) so you can't
+// read the AI's patterns; lines within ~2% win chance of the best get real weight
+const BOT_CFG = { k: 4, kFoe: 4, perMon: 2, samples: 2, horizon: 3, temperature: 0.02 };
 class SearchingBot extends GameplanBot {
   constructor(stream, opts, level) { super(stream, opts); this.level = level; }
   receiveRequest(request) {
@@ -180,7 +185,7 @@ class SearchingBot extends GameplanBot {
       const perish = side.active.some(m => m && m.volatiles && m.volatiles.perishsong && m.volatiles.perishsong.duration <= 1);
       if (!perish) {
         try {
-          const cfg = Object.assign(this.level === 'hybrid' ? { net: POLICY_NET } : { prior: HUMAN_PRIOR }, BOT_CFG);
+          const cfg = Object.assign(this.level === 'hybrid' ? { net: HUMAN_NET } : { prior: HUMAN_PRIOR }, BOT_CFG);
           const r = searchTurn(b, 'p2', cfg);
           if (r && r.best && r.best.choice) return this.choose(r.best.choice);
         } catch (e) { /* fall back to the game plan */ }

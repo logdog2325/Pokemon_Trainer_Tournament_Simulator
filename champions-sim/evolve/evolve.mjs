@@ -62,8 +62,15 @@ if (!isMainThread) {
 		const rs = await Promise.all(chunks.map(c => evalTeam(packed, c.ops, Array.isArray(games) ? games.slice(c.off, c.off + c.ops.length) : games, seed + c.off * 97, false, true)));
 		return rs.flat();
 	}
-	// weighted mean paired difference (kid - parent) and its standard error
+	// weighted mean paired difference (kid - parent) and its standard error. Auto-loss penalty: Swiss runs end
+	// on auto-losses, so a change that drags common matchups further below 30% pays half of that extra loss
+	const AUTOLOSS = process.argv.includes('--no-autoloss') ? 0 : 0.5;
+	const lossTerm = (vs, w) => { let a = 0, t = 0; vs.forEach((g, i) => { if (!g.length) return; const m = g.reduce((x, y) => x + y, 0) / g.length; a += w[i] * Math.max(0, 0.3 - m); t += w[i]; }); return t ? a / t : 0; };
 	function pairedDiff(kid, par, w) {
+		const pen = AUTOLOSS * (lossTerm(kid, w) - lossTerm(par, w));
+		const r = pairedDiffRaw(kid, par, w); return { d: r.d - pen, se: r.se, raw: r.d };
+	}
+	function pairedDiffRaw(kid, par, w) {
 		let D = 0, V = 0, T = 0; const all = [];
 		kid.forEach((ks, i) => ks.forEach((x, g) => all.push(x - par[i][g])));
 		const pooled = all.length > 1 ? all.reduce((a, x) => a + x * x, 0) / all.length - (all.reduce((a, x) => a + x, 0) / all.length) ** 2 : 0.25;

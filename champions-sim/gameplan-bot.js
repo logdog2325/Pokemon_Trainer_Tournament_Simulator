@@ -97,7 +97,12 @@ class GameplanBot extends RandomPlayerAI {
 	// Real in-battle Speed: boosts, Choice Scarf, Tailwind, paralysis, Unburden, weather abilities.
 	effSpe(p) {
 		if (!p) return 0;
-		try { return p.getStat('spe', false, false); } catch (e) { return p.getStat('spe', false, true); }
+		// the modified Speed runs the engine's event system (Tailwind, paralysis, Scarf, abilities) — memoized
+		// per decision like estPct, since speedEdge compares every pair of Pokémon several times
+		if (!this._speMemo) this._speMemo = new Map();
+		let v = this._speMemo.get(p);
+		if (v === undefined) { try { v = p.getStat('spe', false, false); } catch (e) { v = p.getStat('spe', false, true); } this._speMemo.set(p, v); }
+		return v;
 	}
 	// effective priority of a move for this user (Grassy Glide in terrain, Prankster, Gale Wings, Triage)
 	movePriority(p, moveId) {
@@ -201,7 +206,17 @@ class GameplanBot extends RandomPlayerAI {
 	// We run out of live battle context, so we can't fire the sim's ability/item modify
 	// events (they crash) — instead we fold the modifiers that actually swing decisions
 	// (Technician, Adaptability, weather, Life Orb, multi-hit, etc.) in by hand.
+	// damage estimates are pure functions of the board, which can't change inside one decision: memoize per
+	// decision (cleared at the start of every receiveRequest) — rollouts call this thousands of times
 	estPct(attacker, moveId, defender) {
+		if (!attacker || !defender) return 0;
+		if (!this._memo) this._memo = new Map();
+		let ma = this._memo.get(attacker); if (!ma) { ma = new Map(); this._memo.set(attacker, ma); }
+		const k = moveId + '|' + (defender.side ? defender.side.id : '') + (defender.position != null ? defender.position : '') + defender.species.id;
+		let v = ma.get(k); if (v === undefined) { v = this._estPct(attacker, moveId, defender); ma.set(k, v); }
+		return v;
+	}
+	_estPct(attacker, moveId, defender) {
 		const b = this.battle; if (!b || !attacker || !defender) return 0;
 		const m = b.dex.moves.get(moveId);
 		if (!m.basePower || m.category === 'Status') return 0;
@@ -424,6 +439,7 @@ class GameplanBot extends RandomPlayerAI {
 
 	// ---------- main decision ----------
 	receiveRequest(request) {
+		this._memo = null; this._speMemo = null;
 		if (request.wait) return;
 		if (request.forceSwitch) {
 			// send in the mon that best threatens the current foes (no double-picking)
