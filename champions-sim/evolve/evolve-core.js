@@ -259,6 +259,7 @@ function winRate(packed, opponents, games, seedBase = 1) {
 let _search = null, _prior = null, _net = null;
 // extra search options that won their gates (set by the caller, e.g. { halving: true })
 let SMART_OPTS = {}; function setSmartOpts(o) { SMART_OPTS = o || {}; }
+try { if (typeof process !== 'undefined' && process.env && process.env.GA_SMART_OPTS) SMART_OPTS = JSON.parse(process.env.GA_SMART_OPTS); } catch (e) {}   // workers inherit env
 function playSearch(packedA, packedB, aIsP1, seed, cfg) {
 	if (!_search) {
 		_search = require('../search/search.js').searchTurn; _prior = require('../human/move-prior.json');
