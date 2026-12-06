@@ -985,7 +985,7 @@ function renderLab(){
         <div class="field" style="flex:1;margin:0"><label>Length</label>
           <select id="evorounds"><option value="3">Quick (3 rounds)</option><option value="6" selected>Standard (6 rounds)</option><option value="12">Long (12 rounds)</option></select></div>
         <div class="field" style="flex:1;margin:0"><label>Format</label>
-          <select id="evoformat"><option value="ots">Open sheets · Bo1 (tournament teams)</option><option value="bo3">Open sheets · Best of 3 (tournament teams)</option><option value="ladder">Closed sheets · Ladder Bo1 (Showdown ladder teams)</option></select></div>
+          <select id="evoformat"><option value="bo3">Tournament · open sheets, best of 3 (Limitless teams)</option><option value="ladder">Ladder · closed sheets, best of 1 (Showdown ladder teams)</option></select></div>
         <div class="field" style="flex:1;margin:0"><label>Opponents</label>
           <select id="evoopp"><option value="12">Top 12 archetypes</option><option value="24" selected>Top 24</option><option value="40">Top 40</option></select></div>
       </div>

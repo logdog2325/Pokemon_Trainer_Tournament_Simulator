@@ -1,7 +1,7 @@
 /*
  * Evolve teams against the real Reg M-D tournament meta (see evolve-core.js for the method).
  *
- *   node champions-sim/evolve/evolve.mjs team <paste.txt> [rounds=12] [children=24] [opponents=all] [games=4] [--format ots|bo3|ladder] [--lock "Heatran:move:Flash Cannon"]...
+ *   node champions-sim/evolve/evolve.mjs team <paste.txt> [rounds=12] [children=24] [opponents=all] [games=4] [--format bo3|ladder] [--lock "Heatran:move:Flash Cannon"]...
  *       improve ONE team (yours) against the top real teams; a change is kept only if it beats its parent's
  *       win rate by >= 2 points AND holds up on a re-test with twice the games (noise guard). Your stat
  *       spreads are kept (they're calculated benchmarks) unless you pass --spreads. The finalist is re-played
@@ -34,9 +34,10 @@ if (!isMainThread) {
 	for (let i = args.indexOf('--lock'); i >= 0; i = args.indexOf('--lock')) { const [species, slot, value] = args.splice(i, 2)[1].split(':'); locks.push({ species, slot, value }); }
 	const spreadsIdx = args.indexOf('--spreads'); const keepSpreads = spreadsIdx < 0; if (spreadsIdx >= 0) args.splice(spreadsIdx, 1);
 	const confIdx = args.indexOf('--no-confirm'); const confirm = confIdx < 0; if (confIdx >= 0) args.splice(confIdx, 1);
-	// --format ots (open sheets, Bo1; default) | bo3 (open sheets, best of 3 series) | ladder (closed sheets,
-	// Bo1, field = real ladder teams from Showdown replays, bots only know revealed moves)
-	const fi = args.indexOf('--format'); const FORMAT_MODE = fi >= 0 ? args.splice(fi, 2)[1] : 'ots';
+	// --format bo3 (DEFAULT: tournament play — open team sheets, best-of-3 series, Limitless field) | ladder
+	// (Showdown ladder — closed sheets, Bo1, field = real ladder teams from replays, bots only know revealed
+	// moves). 'ots' (open sheets Bo1) isn't a real format; it stays only as a fast internal approximation.
+	const fi = args.indexOf('--format'); const FORMAT_MODE = fi >= 0 ? args.splice(fi, 2)[1] : 'bo3';
 	process.env.EVO_MODE = FORMAT_MODE;          // workers inherit it
 	const mode = args[0];
 	const { META } = await import('../meta-teams.mjs');
@@ -113,7 +114,7 @@ if (!isMainThread) {
 		if (!core.valid(best.team)) { console.error('your team does not validate'); process.exit(1); }
 		const start = best.team;
 		best.wr = await wr(core.pack(best.team), opponents, G2, 1, false, W);
-		say(`# Evolving ${path.basename(file)} [${FORMAT_MODE === 'ladder' ? 'CLOSED team sheets, Bo1 ladder — field from Showdown replays' : FORMAT_MODE === 'bo3' ? 'OPEN team sheets, best of 3 — Limitless field' : 'open team sheets, Bo1 — Limitless field'}] vs ${oppA === 'all' ? 'all' : 'the top'} ${opponents.length} real Reg M-D archetypes (weighted by how often they show up; ${G.reduce((a, b) => a + b, 0)} games per candidate)\nstart: ${(100 * best.wr).toFixed(1)}%  (locks: ${locks.map(l => `${l.species} ${l.slot} ${l.value || ''}`).join(', ') || 'none'}; spreads ${threats ? 'change only to calculated benchmarks' : keepSpreads ? 'kept as calculated' : 'mutable'}; ${smart ? 'search-pilot check each round' : 'rules bot only'})`);
+		say(`# Evolving ${path.basename(file)} [${FORMAT_MODE === 'ladder' ? 'LADDER: closed team sheets, best of 1 — field from Showdown replays' : FORMAT_MODE === 'bo3' ? 'TOURNAMENT: open team sheets, best of 3 — Limitless field' : 'open sheets Bo1 (fast approximation) — Limitless field'}] vs ${oppA === 'all' ? 'all' : 'the top'} ${opponents.length} real Reg M-D archetypes (weighted by how often they show up; ${G.reduce((a, b) => a + b, 0)} games per candidate)\nstart: ${(100 * best.wr).toFixed(1)}%  (locks: ${locks.map(l => `${l.species} ${l.slot} ${l.value || ''}`).join(', ') || 'none'}; spreads ${threats ? 'change only to calculated benchmarks' : keepSpreads ? 'kept as calculated' : 'mutable'}; ${smart ? 'search-pilot check each round' : 'rules bot only'})`);
 		// GA v3: significance-based acceptance, near-miss memory, and bigger jumps when stuck
 		const patchOf = (kid, parent) => kid.team.map((m, i) => JSON.stringify(m) !== JSON.stringify(parent[i]) ? { i, base: JSON.stringify(parent[i]), mon: m } : null).filter(Boolean);
 		const applyPatch = (team, patch) => { if (!patch.every(p => JSON.stringify(team[p.i]) === p.base)) return null; const t = team.slice(); for (const p of patch) t[p.i] = p.mon; return t; };

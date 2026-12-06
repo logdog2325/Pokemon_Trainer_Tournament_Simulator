@@ -245,9 +245,9 @@ function report(paste, opponent, level, onProgress){
 function evolve(paste, opts, RESULTS, onProgress){
   opts=opts||{}; const rounds=opts.rounds||6, nKids=opts.children||10, nOpp=opts.opponents||16, games=opts.games||2;
   const rng=evo.mulberry(opts.seed||((Date.now()%1e9)>>>0)); const db=evo.buildDB(RESULTS);
-  // format: 'ots' (open sheets Bo1, Limitless field) | 'bo3' (open sheets, best-of-3 series) | 'ladder' (closed
-  // sheets Bo1: field = real ladder teams from Showdown replays, bots only know revealed moves)
-  const format=opts.format||'ots'; evo.setMode(format);
+  // format: 'bo3' (tournament: open sheets, best-of-3 series, Limitless field — default) | 'ladder' (Showdown
+  // ladder: closed sheets Bo1, field = real ladder teams from replays, bots only know revealed moves)
+  const format=opts.format||'bo3'; evo.setMode(format);
   const src=format==='ladder'?evo.ladderField().map(x=>({name:x.name,p:x.paste,w:x.w})):Object.entries(META).map(([name,p])=>({name,p}));
   const field=src.map(x=>{ try{ const t=evo.fromPaste(autospread(normalizePaste(x.p))); return evo.valid(t)?{name:x.name,w:x.w,team:t,packed:evo.spreadVariants(t)}:null; }catch(e){ return null; } }).filter(Boolean).slice(0,nOpp);
   const opponents=field.map(x=>x.packed), W=field.map(x=>x.w!=null?x.w:evo.archetypeWeight(x.name,RESULTS));

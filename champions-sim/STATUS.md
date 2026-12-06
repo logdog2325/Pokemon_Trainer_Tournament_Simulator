@@ -254,3 +254,7 @@ Caveat: every number is bot-vs-bot. Directional, not perfect play.
   in the joint shortlist, opponent shortlist ranked by the policy net, optional mixed strategy.
 - **Policy net v2**: context features (threat, speed order, move effectiveness, foe Protected, partner, mons
   left) — 67.7% vs 63.3% held-out top-1 on 1500+ players; rating + impact weighting available (WEIGHT=1).
+- **GA formats**: `--format bo3` (default; tournaments: open team sheets, best-of-3 series, loser re-picks its
+  bring, Limitless field) and `--format ladder` (closed sheets, Bo1, field = 1,049 real ladder teams rebuilt from
+  Showdown replays, bots only know revealed moves). Open-sheet Bo1 isn't a real format (kept as `ots`, a fast
+  internal approximation only).
