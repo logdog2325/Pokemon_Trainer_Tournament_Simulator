@@ -49,7 +49,17 @@ function parse(log) {
 			snaps.push({ sides: [side('p1'), side('p2')], tr, turn });
 		}
 	}
-	return winner ? snaps.map(s => ({ s, y: winner === 'p1' ? 1 : 0 })) : [];
+	// blended label (EliteFurretAI): early positions lean on a position heuristic (HP share, Pokémon left),
+	// late ones on the actual result — outcome weight clip((i/(n-1))^2, 0.05, 0.95). Pure win/loss labels on
+	// turn-1 positions from ~1.4k games are mostly noise. BLEND=0 = old pure-outcome labels.
+	if (!winner) return [];
+	const out = winner === 'p1' ? 1 : 0, n = snaps.length;
+	return snaps.map((s, i) => {
+		if (process.env.BLEND === '0') return { s, y: out };
+		const [a, b] = s.sides; const h = a.hp + b.hp ? 0.5 * a.hp / (a.hp + b.hp) + 0.5 * (a.alive + b.alive ? a.alive / (a.alive + b.alive) : 0.5) : 0.5;
+		const wo = Math.min(0.95, Math.max(0.05, n > 1 ? (i / (n - 1)) ** 2 : 1));
+		return { s, y: wo * out + (1 - wo) * h, out };
+	});
 }
 const files = fs.readdirSync(dir).filter(f => f.endsWith('.json'));
 let data = [];
@@ -61,7 +71,7 @@ const test = data.filter(d => (parseInt(d.f.replace(/\D/g, '').slice(-3)) % 10) 
 if (spv && fs.existsSync(spv)) { const extra = fs.readFileSync(spv, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)).map(d => typeof d.root === 'number' ? Object.assign(d, { y: 0.5 * d.root + 0.5 * d.y }) : d); train.push(...extra); console.log(`+ ${extra.length} self-play positions`); }
 const X = d => valueFeatures(d.s);
 // mirror each example (swap sides, flip label) so the model is side-symmetric
-const mirror = d => ({ s: { sides: [d.s.sides[1], d.s.sides[0]], tr: d.s.tr, turn: d.s.turn }, y: 1 - d.y });
+const mirror = d => ({ s: { sides: [d.s.sides[1], d.s.sides[0]], tr: d.s.tr, turn: d.s.turn }, y: 1 - d.y, out: d.out != null ? 1 - d.out : undefined });
 const T = train.concat(train.map(mirror));
 const D = X(T[0]).length; const w = new Array(D).fill(0); let lr = 0.05;
 const sig = z => 1 / (1 + Math.exp(-z));
@@ -70,8 +80,10 @@ for (let ep = 0; ep < 40; ep++) {
 	for (const d of T) { const x = X(d); const g = sig(x.reduce((a, v, k) => a + v * w[k], 0)) - d.y; for (let k = 0; k < D; k++) w[k] -= lr * (g * x[k] + 1e-4 * w[k]); }
 	lr *= 0.92;
 }
-const ll = (pred) => -test.reduce((a, d) => { const p = Math.min(0.999, Math.max(0.001, pred(d))); return a + (d.y ? Math.log(p) : Math.log(1 - p)); }, 0) / test.length;
-const acc = (pred) => test.filter(d => (pred(d) > 0.5) === (d.y === 1)).length / test.length;
+// held-out metrics always against the REAL result
+const yo = d => d.out != null ? d.out : d.y;
+const ll = (pred) => -test.reduce((a, d) => { const p = Math.min(0.999, Math.max(0.001, pred(d))); return a + (yo(d) ? Math.log(p) : Math.log(1 - p)); }, 0) / test.length;
+const acc = (pred) => test.filter(d => (pred(d) > 0.5) === (yo(d) === 1)).length / test.length;
 const model = d => sig(X(d).reduce((a, v, k) => a + v * w[k], 0));
 const hpShare = d => { const a = d.s.sides[0].hp, b = d.s.sides[1].hp; return a + b ? a / (a + b) : 0.5; };
 console.log(`${files.length} replays -> ${train.length} train / ${test.length} held-out positions`);
