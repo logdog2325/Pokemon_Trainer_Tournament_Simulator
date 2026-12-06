@@ -96,7 +96,7 @@ if (!isMainThread) {
 		for (let sweep = 1; sweep <= 2; sweep++) {
 			for (const k of Object.keys(DEFAULT_W)) {
 				for (const m of [0.5, 0.75, 1.25, 1.5, 2]) {
-					const T = Object.assign({}, W, { [k]: +(W[k] * m).toFixed(3) });
+					const T = Object.assign({}, W, { [k]: W[k] ? +(W[k] * m).toFixed(3) : +(0.5 * m).toFixed(3) });   // weights at 0 (off) try 0.25..1
 					const a = agree(T, train);
 					if (a > best + 0.002) { best = a; W = T; console.log(`  sweep ${sweep}: ${k} -> ${W[k]}  agreement ${(100 * a).toFixed(1)}%`); }
 				}

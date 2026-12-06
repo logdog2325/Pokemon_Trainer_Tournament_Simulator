@@ -198,7 +198,9 @@ function searchTurn(battle, sideId, opts = {}) {
 		temperature = 0, reserve = true } = opts;
 	const foeId = sideId === 'p1' ? 'p2' : 'p1';
 	// opponent shortlist ranked by the policy net (what strong players actually pick), ours by the rules
-	const rankFoe = net ? (js => netWeights(battle, foeId, js, net)) : null;
+	// opts.rankFoe === false: the net only WEIGHTS the opponent's options; the shortlist is built the plain way
+	// (rules scores + reserved Protect/switch), so a mispredicted real threat is never trimmed away
+	const rankFoe = net && opts.rankFoe !== false ? (js => netWeights(battle, foeId, js, net)) : null;
 	const ours = jointActions(battle, sideId, k, perMon, null, reserve);
 	const theirs = jointActions(battle, foeId, kFoe, perMon, reserve ? rankFoe : null, reserve);
 	const seeds = Array.from({ length: samples }, () => PRNG.generateSeed());
@@ -234,6 +236,8 @@ function searchTurn(battle, sideId, opts = {}) {
 	if (prior || net) {
 		// best response to a blend of "perfect opponent" (equilibrium) and "what humans click"
 		human = humanWeights(battle, foeId, theirs, prior, net);
+		// opts.soft: blend the net 50/50 with the ladder counting table — less confidently wrong
+		if (net && prior && opts.soft) { const h2 = humanWeights(battle, foeId, theirs, prior, null); human = human.map((v, j) => 0.5 * v + 0.5 * h2[j]); }
 		const y = sol.y.map((q, j) => (1 - humanBlend) * q + humanBlend * human[j]);
 		vsHuman = M.map(row => row.reduce((a, v, j) => a + v * y[j], 0));
 		// options from the Reg M-D bot by Nolelle: robust = weight each line's worst case, priorBonus =

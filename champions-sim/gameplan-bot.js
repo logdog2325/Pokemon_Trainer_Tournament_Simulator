@@ -33,7 +33,7 @@ let HIDDEN_PRIOR = {};
 // fast bot plays more like the slow one). Defaults = the hand-set values.
 const DEFAULT_W = { protectThreat: 44, protectTW: 30, protectFakeOut: 30, protectDouble: 26, protectIdle: 8,
 	spreadKO: 50, spreadBoth: 10, koSolo: 60, koCombined: 45, dangerMult: 0.35, tailwindT1: 90, fakeOutT1: 55,
-	switchBelow: 30, trBase: 110 };
+	switchBelow: 30, trBase: 110, recoilPen: 0 };
 let TUNED_W = {};
 try { TUNED_W = require('./human/bot-weights.json'); } catch (e) { TUNED_W = {}; }
 function setHiddenPrior(table) { HIDDEN_PRIOR = table || {}; }
@@ -261,8 +261,14 @@ class GameplanBot extends RandomPlayerAI {
 		let stab = attacker.hasType(m.type) ? 1.5 : 1;
 		if (stab > 1 && abil === 'adaptability') stab = 2;
 		const phys = m.category === 'Physical';
-		const atk = attacker.getStat(phys ? 'atk' : 'spa', false, true);   // includes boosts (so a -2 nuke reads weak)
-		const def = Math.max(1, defender.getStat(phys ? 'def' : 'spd', false, true));
+		// stat quirks the plain formula misses (found by comparing with the search: the bot clicked Wave Crash
+		// where the search used Dondozo's Body Press): Body Press hits with the USER's Defense (incl. Iron Defense /
+		// Commander boosts), Foul Play with the TARGET's Attack, Psyshock-type moves hit physical Defense
+		const atkSrc = m.overrideOffensivePokemon === 'target' ? defender : attacker;
+		const atkStat = m.overrideOffensiveStat || (phys ? 'atk' : 'spa');
+		const atk = atkSrc.getStat(atkStat, false, true);   // includes boosts (so a -2 nuke reads weak)
+		const defStat = m.overrideDefensiveStat || (phys ? 'def' : 'spd');
+		const def = Math.max(1, defender.getStat(defStat, false, true));
 		const base = Math.floor(Math.floor((2 * 50 / 5 + 2) * bp * atk / def) / 50) + 2;
 		// ability / item / weather multipliers
 		let mod = 1;
@@ -458,6 +464,9 @@ class GameplanBot extends RandomPlayerAI {
 			});
 		}
 		let score = best.pct;
+		// recoil (Wave Crash, Brave Bird, Flare Blitz, Wood Hammer, Head Smash): the search sees the HP it costs
+		const rc = b.dex.moves.get(id).recoil;
+		if (rc && this._W.recoilPen) score *= 1 - this._W.recoilPen * (rc[0] / rc[1]);
 		// speed-control attacks (Icy Wind, Electroweb, Bulldoze, Rock Tomb...): value the turn-order flip
 		const mvData = b.dex.moves.get(id);
 		const spDrop = mvData.secondary && mvData.secondary.boosts && mvData.secondary.boosts.spe;
