@@ -209,14 +209,16 @@ if (!isMainThread) {
 	} else {
 		const [, roundsA = '15', childA = '24', popA = '40', gamesA = '4'] = args;
 		let pop = metaTeams.slice(0, +popA).map(x => ({ name: x.name, team: x.team, origin: x.name, changes: [] }));
+		// spread changes are calculated benchmarks vs the field (Limitless shows no spreads, so these start auto-filled)
+		const mthreats = args.includes('--no-bench') ? null : metaTeams.slice(0, +popA).flatMap(x => x.team.map(mon => ({ mon, w: 1 })));
 		const fitAll = async (sample) => { const ops = sample.map(x => core.pack(x.team)); for (const x of pop) x.fit = await wr(core.pack(x.team), ops, +gamesA, 7); };
 		await fitAll(pop.slice(0, 16));
-		say(`# Open evolution of the Reg M-D tournament meta\npopulation ${pop.length} real teams; ${childA} mutants per round; join at >= 52% vs the meta`);
+		say(`# Open evolution of the Reg M-D tournament meta [${FORMAT_MODE === 'bo3' ? 'best-of-3 series' : FORMAT_MODE}]\npopulation ${pop.length} real teams; ${childA} mutants per round; join at >= 52% vs the meta`);
 		for (let r = 1; r <= +roundsA; r++) {
 			const sample = pop.slice().sort(() => rng() - 0.5).slice(0, 16); const ops = sample.map(x => core.pack(x.team));
 			const parents = pop.slice().sort((a, b) => b.fit - a.fit).slice(0, Math.max(4, Math.floor(pop.length / 2)));
 			const kids = [];
-			for (let c = 0; c < +childA; c++) { const p = parents[Math.floor(rng() * parents.length)]; const m = core.mutate(p.team, db, rng); if (m && core.valid(m.team) && core.coherent(m.team)) kids.push({ name: p.origin + ' *', team: m.team, origin: p.origin, changes: p.changes.concat([`r${r}: ${m.change}`]) }); }
+			for (let c = 0; c < +childA; c++) { const p = parents[Math.floor(rng() * parents.length)]; const m = core.mutate(p.team, db, rng, [], { threats: mthreats }); if (m && core.valid(m.team) && core.coherent(m.team)) kids.push({ name: p.origin + ' *', team: m.team, origin: p.origin, changes: p.changes.concat([`r${r}: ${m.change}`]) }); }
 			for (const k of kids) k.fit = await wr(core.pack(k.team), ops, +gamesA, 300 + r);
 			const joined = kids.filter(k => k.fit >= 0.52).sort((a, b) => b.fit - a.fit).slice(0, 6);
 			pop = pop.concat(joined); await fitAll(sample);
