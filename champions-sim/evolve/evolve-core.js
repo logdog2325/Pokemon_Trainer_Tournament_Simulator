@@ -254,10 +254,15 @@ function winRate(packed, opponents, games, seedBase = 1) {
 // confirmation with a smarter pilot: one-turn search (opponent modelled by what ladder humans click) on
 // BOTH sides. It always weighs Protect as a simultaneous-move option, so sets that only win because the
 // rules bot under-uses Protect get exposed here. Slow (~1 s/turn) — for the finalist only.
-let _search = null, _prior = null;
+// The pilot is the HYBRID bot (search + the current policy-net.json), so every network the self-play gate
+// accepts automatically sharpens this check; falls back to the ladder-click prior if no net is available.
+let _search = null, _prior = null, _net = null;
 function playSearch(packedA, packedB, aIsP1, seed, cfg) {
-	if (!_search) { _search = require('../search/search.js').searchTurn; _prior = require('../human/move-prior.json'); }
-	const c = Object.assign({ k: 3, kFoe: 3, perMon: 2, samples: 1, horizon: 2, prior: _prior }, cfg || {});
+	if (!_search) {
+		_search = require('../search/search.js').searchTurn; _prior = require('../human/move-prior.json');
+		try { const { PolicyNet } = require('../human/policy-net.js'); _net = PolicyNet.fromJSON(require('../human/policy-net.json')); } catch (e) { _net = null; }
+	}
+	const c = Object.assign({ k: 3, kFoe: 3, perMon: 2, samples: 1, horizon: 2 }, _net ? { net: _net } : { prior: _prior }, cfg || {});
 	const b = newBattle(aIsP1 ? packedA : packedB, aIsP1 ? packedB : packedA, seed); let guard = 0;
 	while (!b.ended && guard++ < 400) {
 		const p = pending(b); if (!p.length) break;

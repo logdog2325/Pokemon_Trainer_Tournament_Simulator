@@ -248,27 +248,48 @@ function evolve(paste, opts, RESULTS, onProgress){
   const src=format==='ladder'?evo.ladderField().map(x=>({name:x.name,p:x.paste,w:x.w})):Object.entries(META).map(([name,p])=>({name,p}));
   const field=src.map(x=>{ try{ const t=evo.fromPaste(autospread(normalizePaste(x.p))); return evo.valid(t)?{name:x.name,w:x.w,team:t,packed:evo.spreadVariants(t)}:null; }catch(e){ return null; } }).filter(Boolean).slice(0,nOpp);
   const opponents=field.map(x=>x.packed), W=field.map(x=>x.w!=null?x.w:evo.archetypeWeight(x.name,RESULTS));
-  const wavg=v=>{ let a=0,t=0; v.forEach((x,i)=>{ a+=x*W[i]; t+=W[i]; }); return t?a/t:0.5; };
-  const score=(team,g,seed)=>wavg(evo.winRateVec(evo.pack(team),opponents,g,seed));
-  let team; try{ team=evo.fromPaste(autospread(normalizePaste(paste))); }catch(e){ return { error:'Could not read that team.' }; }
-  if(!evo.valid(team)) return { error:'Your team does not pass the Reg M-D validator — fix it first (Validate).' };
+  // same logic as the CLI GA v3: paired per-game results -> mean gain +- standard error; keep a change only if
+  // screen + fresh-dice re-test is significant (one-sided 95%) and >= 0.5 pt; auto-loss penalty; near-miss
+  // memory (earlier promising changes retried, also in pairs); bigger jumps (double mutations) when stuck
+  const games1=W.map(x=>Math.max(1,Math.round((x>=50?3:x>=12?2:1)*games/2))), games2=games1.map(g=>g*2);
+  const run=(team,g,seed)=>evo.winRateGames(evo.pack(team),opponents,g,seed);
+  const lossT=vs=>{ let a=0,t=0; vs.forEach((g,i)=>{ if(!g.length) return; const m=g.reduce((x,y)=>x+y,0)/g.length; a+=W[i]*Math.max(0,0.3-m); t+=W[i]; }); return t?a/t:0; };
+  const paired=(kid,par)=>{ let D=0,V=0,T=0; const all=[]; kid.forEach((ks,i)=>ks.forEach((x,g)=>all.push(x-par[i][g])));
+    const n0=all.length, mu=n0?all.reduce((a,x)=>a+x,0)/n0:0, pooled=n0>1?all.reduce((a,x)=>a+(x-mu)**2,0)/(n0-1):0.25;
+    kid.forEach((ks,i)=>{ const n=ks.length; if(!n) return; const d=ks.map((x,g)=>x-par[i][g]); const m=d.reduce((a,x)=>a+x,0)/n;
+      const v=n>1?d.reduce((a,x)=>a+(x-m)**2,0)/(n-1):pooled; D+=W[i]*m; V+=W[i]*W[i]*Math.max(v,pooled*0.25)/n; T+=W[i]; });
+    return { d:D/T-0.5*(lossT(kid)-lossT(par)), se:Math.sqrt(V)/T }; };
+  const wmean=vs=>{ let a=0,t=0; vs.forEach((g,i)=>{ if(!g.length) return; a+=W[i]*g.reduce((x,y)=>x+y,0)/g.length; t+=W[i]; }); return t?a/t:0.5; };
+  let team; try{ team=evo.fromPaste(autospread(normalizePaste(paste))); }catch(e){ evo.setMode(null); return { error:'Could not read that team.' }; }
+  if(!evo.valid(team)){ evo.setMode(null); return { error:'Your team does not pass the Reg M-D validator — fix it first (Validate).' }; }
   const total=1+rounds; const say=(stage,done,extra)=>onProgress&&onProgress(Object.assign({stage,done,total},extra||{}));
   say('Scoring your team',0);
-  // spread changes (opt-in) are CALCULATED: survive a real field threat 16/16 with the fewest points, rest to offense/Speed
   const keep={keepSpreads:true, threats:opts.spreads===true?field.flatMap((x,i)=>x.team.map(mon=>({mon,w:W[i]}))):null};
-  let best={ team, wr:score(team,games*2,1) }; const start=best.wr; const history=[];
+  let best={ team, wr:wmean(run(team,games2,1)) }; const start=best.wr; const history=[];
+  const patchOf=(kid,par)=>kid.map((m,i)=>JSON.stringify(m)!==JSON.stringify(par[i])?{i,base:JSON.stringify(par[i]),mon:m}:null).filter(Boolean);
+  const applyP=(t,pt)=>{ if(!pt.every(p=>JSON.stringify(t[p.i])===p.base)) return null; const n=t.slice(); for(const p of pt) n[p.i]=p.mon; return n; };
+  let stale=0, near=[];
   for(let r=1;r<=rounds;r++){
-    const seedR=100+r*10; const pw=score(best.team,games,seedR);             // paired: same opponents + dice for parent and kids
-    const kids=[]; for(let c=0;c<nKids;c++){ const m=evo.mutate(best.team,db,rng,opts.locks||[],keep); if(m&&evo.valid(m.team)&&evo.coherent(m.team)) kids.push(m); }
-    kids.forEach((k,i)=>{ say(`Round ${r}: testing ${k.change}`, r-1+i/(kids.length+1), { best:best.wr }); k.d=score(k.team,games,seedR)-pw; });
-    kids.sort((a,b)=>b.d-a.d);
-    const x=kids.length>=2&&kids[0].d>0&&kids[1].d>0?evo.crossover(best.team,kids[0],kids[1]):null;      // combine the two best ideas
-    if(x&&evo.valid(x.team)&&evo.coherent(x.team)){ x.d=score(x.team,games,seedR)-pw; kids.push(x); kids.sort((a,b)=>b.d-a.d); }
-    let took=null;
-    for(const k of kids.slice(0,3)){ if(k.d<0.02) break; const re=score(k.team,games*2,5000+r)-score(best.team,games*2,5000+r); if(re>=0.01){ took=Object.assign(k,{re}); break; } }
-    if(took){ best={team:took.team,wr:best.wr+(took.d+2*took.re)/3}; history.push({round:r,kept:true,change:took.change,wr:best.wr}); }
-    else history.push({round:r,kept:false,change:kids[0]?kids[0].change:null,wr:null,best:best.wr});
-    say(took?`Round ${r}: kept ${took.change}`:`Round ${r}: nothing beat ${(100*best.wr).toFixed(0)}%`, r, { best:best.wr, history });
+    const seedR=100+r*10; const pg=run(best.team,games1,seedR);
+    const kids=[]; for(let c=0;c<nKids;c++){ let m=evo.mutate(best.team,db,rng,opts.locks||[],keep);
+      if(m&&stale>=2&&c%2===1){ const m2=evo.mutate(m.team,db,rng,opts.locks||[],keep); if(m2) m={team:m2.team,change:`${m.change} + ${m2.change}`}; }
+      if(m&&evo.valid(m.team)&&evo.coherent(m.team)) kids.push(m); }
+    const live=near.map(n=>({n,t:applyP(best.team,n.patch)})).filter(x=>x.t);
+    for(const x of live) kids.push({team:x.t,change:`${x.n.change} (near-miss, retried)`});
+    if(live.length>=2){ const t=applyP(live[0].t,live[1].n.patch); if(t&&evo.valid(t)&&evo.coherent(t)) kids.push({team:t,change:`${live[0].n.change} + ${live[1].n.change}`}); }
+    kids.forEach((k,i)=>{ say(`Round ${r}: testing ${k.change}`, r-1+i/(kids.length+1), { best:best.wr, history }); Object.assign(k,paired(run(k.team,games1,seedR),pg)); });
+    kids.sort((a,b)=>b.d/(b.se||1)-a.d/(a.se||1));
+    const x=kids.length>=2&&kids[0].d>0&&kids[1].d>0?evo.crossover(best.team,kids[0],kids[1]):null;
+    if(x&&evo.valid(x.team)&&evo.coherent(x.team)){ Object.assign(x,paired(run(x.team,games1,seedR),pg)); kids.push(x); kids.sort((a,b)=>b.d/(b.se||1)-a.d/(a.se||1)); }
+    let took=null; const pre=run(best.team,games2,5000+r);
+    for(const k of kids.slice(0,3)){ if(k.d<=0) break; const re=paired(run(k.team,games2,5000+r),pre);
+      const dc=(k.d+2*re.d)/3, sec=Math.sqrt(k.se**2+4*re.se**2)/3; if(re.d>0&&dc>=0.005&&dc/sec>=1.64){ took=Object.assign(k,{dc,sec}); break; } }
+    const fresh=kids.filter(k=>k!==took&&k.d>0&&!/near-miss/.test(k.change)).slice(0,4).map(k=>({patch:patchOf(k.team,best.team),change:k.change,d:k.d}));
+    if(took){ best={team:took.team,wr:best.wr+took.dc}; stale=0; history.push({round:r,kept:true,change:took.change,wr:best.wr,pm:took.sec});
+      near=near.concat(fresh).filter(n=>applyP(best.team,n.patch)).sort((a,b)=>b.d-a.d).slice(0,5); }
+    else { stale++; history.push({round:r,kept:false,change:kids[0]?kids[0].change:null,wr:null,best:best.wr});
+      near=near.concat(fresh).sort((a,b)=>b.d-a.d).filter((n,i,arr)=>arr.findIndex(o=>o.change===n.change)===i).slice(0,5); }
+    say(took?`Round ${r}: kept ${took.change}`:`Round ${r}: nothing significant${stale>=2?' — trying bigger jumps':''}`, r, { best:best.wr, history });
   }
   const fv=evo.winRateVec(evo.pack(best.team),opponents,games*2,7777);
   const worst=field.map((x,i)=>({name:x.name,wr:fv[i],seen:W[i]})).sort((a,b)=>a.wr-b.wr).slice(0,5);
