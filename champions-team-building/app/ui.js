@@ -980,7 +980,7 @@ function renderLab(){
       <button class="btn primary" id="runh2h" style="width:100%;margin-top:8px">⚔ Analyze this matchup</button>
       <div id="h2hout"></div></div>
     <div class="card"><b>🧬 Evolve this team</b> <span class="muted" style="font-size:12px">— genetic algorithm vs the real Reg M-D meta</span>
-      <div class="muted" style="margin-top:4px;font-size:12px">Each round makes mutants that change ONE piece (a move, item, nature, spread, or a whole Pokémon) using only pieces real Limitless teams ran, plays them and your team on the same dice vs the top real tournament teams (weighted by how often each shows up), also tries combining the two best ideas, and keeps a change only if it wins ≥2 points more AND holds up on a re-test. Your stat spreads are kept unless you allow spread changes, and Choice / Assault Vest sets never keep Protect.</div>
+      <div class="muted" style="margin-top:4px;font-size:12px">Each round makes mutants that change ONE piece (a move, item, nature, spread, or a whole Pokémon) using only pieces real Limitless teams ran, plays them and your team on the same dice vs the top real tournament teams (weighted by how often each shows up), also tries combining the two best ideas, and keeps a change only if it wins ≥2 points more AND holds up on a re-test. Your stat spreads are kept unless you allow calculated spread changes (every bulk point buys a named survival), and Choice / Assault Vest sets never keep Protect.</div>
       <div class="seg" style="margin-top:8px">
         <div class="field" style="flex:1;margin:0"><label>Length</label>
           <select id="evorounds"><option value="3">Quick (3 rounds)</option><option value="6" selected>Standard (6 rounds)</option><option value="12">Long (12 rounds)</option></select></div>
@@ -989,7 +989,7 @@ function renderLab(){
       </div>
       <label class="muted" style="display:block;margin-top:8px;font-size:12px">Locks — one per line, <code>Species:move|item|nature|spread|mon:Value</code> (e.g. <code>Heatran:move:Flash Cannon</code>, <code>Latios:species</code> keeps Latios but lets its set change, <code>Latios:mon</code> freezes it completely)</label>
       <textarea id="evolocks" style="width:100%;height:54px;margin-top:4px;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,monospace" placeholder="Heatran:move:Flash Cannon"></textarea>
-      <label class="muted" style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:12px"><input type="checkbox" id="evospreads"> Allow stat-spread changes (off = keep your calculated spreads)</label>
+      <label class="muted" style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:12px"><input type="checkbox" id="evospreads"> Allow calculated spread changes — each one survives a named real threat 16/16 (off = keep yours)</label>
       <button class="btn primary" id="runevo" style="width:100%;margin-top:8px">🧬 Evolve</button>
       <div id="evoout"></div></div>
     <div id="labout"></div>`;

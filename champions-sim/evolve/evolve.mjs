@@ -9,6 +9,8 @@
  *       the two best children, a search-pilot check on each kept change (--no-smart skips it), opponents
  *       weighted by real event frequency, worst matchups listed. Locks: Species:mon (frozen),
  *       Species:species (keep the Pokémon, evolve its set), Species:move:Name, Species:item / nature / spread.
+ *       Spread changes are CALCULATED (benchmark.js): survive a real field threat 16/16 with the fewest points,
+ *       rest to offense / Speed; new Pokémon get a calculated spread too (--no-bench turns this off).
  *   node champions-sim/evolve/evolve.mjs meta [rounds=15] [children=24] [pop=40] [games=4]
  *       the Wisp-style open evolution: the population IS the meta; a mutant joins if it beats the
  *       current meta >= 52%, the weakest team leaves, and the meta re-ranks every round.
@@ -50,7 +52,7 @@ if (!isMainThread) {
 	async function wrVec(packed, opponents, games, seed, search = false) {
 		const chunks = []; const k = Math.ceil(opponents.length / N);
 		for (let i = 0; i < opponents.length; i += k) chunks.push({ ops: opponents.slice(i, i + k), off: i });
-		const rs = await Promise.all(chunks.map(c => evalTeam(packed, c.ops, games, seed + c.off * 97, search)));
+		const rs = await Promise.all(chunks.map(c => evalTeam(packed, c.ops, Array.isArray(games) ? games.slice(c.off, c.off + c.ops.length) : games, seed + c.off * 97, search)));
 		return rs.flat();
 	}
 	const wavg = (vec, w) => { let a = 0, t = 0; vec.forEach((v, i) => { a += v * (w ? w[i] : 1); t += w ? w[i] : 1; }); return t ? a / t : 0.5; };
@@ -66,21 +68,27 @@ if (!isMainThread) {
 		//  - TWO-STAGE: rules-bot screen for everything, then the finalist must not lose ground with the
 		//    SEARCH pilot (which values Protect / switching / reads) before it is kept
 		//  - FIELD-WEIGHTED: each archetype counts by how often it shows up at real events
-		const [, file, roundsA = '12', childA = '24', oppA = '40', gamesA = '4'] = args;
+		// opponents: 'all' (default) = every real archetype, games per archetype scaled to how often it shows
+		// up (6 common / 4 mid / 2 rare at games=4); a number = the top N with a flat games count
+		const [, file, roundsA = '12', childA = '24', oppA = 'all', gamesA = '4'] = args;
 		const smart = !args.includes('--no-smart');
-		const field = metaTeams.slice(0, +oppA);
+		const field = oppA === 'all' ? metaTeams : metaTeams.slice(0, +oppA);
 		const opponents = field.map(x => core.pack(x.team));
 		const W = field.map(x => core.archetypeWeight(x.name, w.RESULTS));
-		const G = +gamesA;
+		const tier = W.map(x => oppA !== 'all' ? +gamesA : Math.max(2, Math.round((x >= 50 ? 6 : x >= 12 ? 4 : 2) * +gamesA / 4)));
+		const G = tier, G2 = tier.map(g => g * 2);
+		const top16 = W.map((x, i) => [x, i]).sort((a, b) => b[0] - a[0]).slice(0, 16).map(x => x[1]);   // most-faced archetypes
+		// benchmark threats = every Pokémon in the field, weighted by how often its team shows up
+		const threats = args.includes('--no-bench') ? null : field.flatMap((x, i) => x.team.map(mon => ({ mon, w: W[i] })));
 		let best = { team: core.fromPaste(fs.readFileSync(file, 'utf8')), changes: [] };
 		if (!core.valid(best.team)) { console.error('your team does not validate'); process.exit(1); }
 		const start = best.team;
-		best.wr = await wr(core.pack(best.team), opponents, G * 2, 1, false, W);
-		say(`# Evolving ${path.basename(file)} vs the top ${opponents.length} real Reg M-D teams (weighted by how often they show up)\nstart: ${(100 * best.wr).toFixed(1)}%  (locks: ${locks.map(l => `${l.species} ${l.slot} ${l.value || ''}`).join(', ') || 'none'}; spreads ${keepSpreads ? 'kept as calculated' : 'mutable'}; ${smart ? 'search-pilot check each round' : 'rules bot only'})`);
+		best.wr = await wr(core.pack(best.team), opponents, G2, 1, false, W);
+		say(`# Evolving ${path.basename(file)} vs ${oppA === 'all' ? 'all' : 'the top'} ${opponents.length} real Reg M-D archetypes (weighted by how often they show up; ${G.reduce((a, b) => a + b, 0)} games per candidate)\nstart: ${(100 * best.wr).toFixed(1)}%  (locks: ${locks.map(l => `${l.species} ${l.slot} ${l.value || ''}`).join(', ') || 'none'}; spreads ${threats ? 'change only to calculated benchmarks' : keepSpreads ? 'kept as calculated' : 'mutable'}; ${smart ? 'search-pilot check each round' : 'rules bot only'})`);
 		for (let r = 1; r <= +roundsA; r++) {
 			const seedR = 100 + r * 10;
 			const kids = [];
-			for (let c = 0; c < +childA; c++) { const m = core.mutate(best.team, db, rng, locks, { keepSpreads }); if (m && core.valid(m.team) && core.coherent(m.team)) kids.push(m); }
+			for (let c = 0; c < +childA; c++) { const m = core.mutate(best.team, db, rng, locks, { keepSpreads, threats }); if (m && core.valid(m.team) && core.coherent(m.team)) kids.push(m); }
 			const pv = await wrVec(core.pack(best.team), opponents, G, seedR);
 			const pw = wavg(pv, W);
 			for (const k of kids) k.d = wavg(await wrVec(core.pack(k.team), opponents, G, seedR), W) - pw;     // paired difference
@@ -91,11 +99,11 @@ if (!isMainThread) {
 			for (const k of kids.slice(0, 3)) {
 				if (k.d < 0.02) break;
 				// re-test, still paired, on fresh dice with twice the games
-				const re = await wr(core.pack(k.team), opponents, G * 2, 5000 + r, false, W) - await wr(core.pack(best.team), opponents, G * 2, 5000 + r, false, W);
+				const re = await wr(core.pack(k.team), opponents, G2, 5000 + r, false, W) - await wr(core.pack(best.team), opponents, G2, 5000 + r, false, W);
 				if (re < 0.01) { note = ` (${k.change} faded on re-test)`; continue; }
 				if (smart) {
 					// stage 2: the smarter pilot on the 16 most common archetypes — reject rules-bot artifacts
-					const ops = opponents.slice(0, 16), ws = W.slice(0, 16);
+					const ops = top16.map(i => opponents[i]), ws = top16.map(i => W[i]);
 					const sd = await wr(core.pack(k.team), ops, 2, 9000 + r, true, ws) - await wr(core.pack(best.team), ops, 2, 9000 + r, true, ws);
 					if (sd < -0.05) { note = ` (${k.change} rejected: ${(100 * sd).toFixed(0)} pts with the search pilot)`; continue; }
 					k.sd = sd;
@@ -109,7 +117,7 @@ if (!isMainThread) {
 		}
 		say(`\nfinal: ${(100 * best.wr).toFixed(1)}%  (${Math.round((Date.now() - t0) / 1000)}s)`);
 		// tournaments are lost to auto-losses: list the worst matchups of the final team
-		const fv = await wrVec(core.pack(best.team), opponents, G * 2, 7777);
+		const fv = await wrVec(core.pack(best.team), opponents, G2, 7777);
 		const worst = field.map((x, i) => ({ name: x.name, wr: fv[i], w: W[i] })).sort((a, b) => a.wr - b.wr).slice(0, 6);
 		say(`worst matchups: ${worst.map(m => `${m.name} ${(100 * m.wr).toFixed(0)}% (seen on ${m.w} teams)`).join(' · ')}`);
 		if (confirm && best.changes.length) {

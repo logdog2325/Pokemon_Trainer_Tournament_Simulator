@@ -71,6 +71,9 @@ const toPaste = team => Teams.export(toSets(team));
 const pack = team => Teams.pack(toSets(team));
 function valid(team) { try { return !validator.validateTeam(toSets(team)); } catch (e) { return false; } }
 
+// calculated spreads (benchmark.js) — loaded lazily
+let _bench = null; const bench = () => _bench || (_bench = require('./benchmark.js'));
+
 // ---- set coherence: Choice items can't use Protect/status sensibly; Assault Vest can't use status at all --
 const PROTECTS = new Set(['protect', 'detect', 'spikyshield', 'kingsshield', 'banefulbunker', 'silktrap', 'burningbulwark', 'obstruct']);
 const isChoice = item => /^Choice /.test(item || '');
@@ -89,8 +92,10 @@ function repair(mon, db) {
 const coherent = team => team.every(m => !badMoves(m).length);
 
 // ---- mutation: change ONE piece, using only pieces seen in real teams --------------------------------
-// opts.keepSpreads: never touch stat points (your spreads are calculated benchmarks); a nature change is then
-// only allowed if the stat it lowers has no points in it.
+// opts.keepSpreads: never use template spreads (yours are calculated benchmarks); a nature change is then only
+// allowed if the stat it lowers has no points in it. opts.threats ([{mon, w}] from the real field): spread
+// changes become calculated benchmarks — survive one real attack 16/16 with the fewest points, rest to
+// offense/Speed — and Pokémon swapped in get a calculated spread instead of a template.
 function mutate(team, db, rng, locks = [], opts = {}) {
 	const t = team.map(m => Object.assign({}, m, { moves: m.moves.slice(), evs: Object.assign({}, m.evs) }));
 	// lock slots: 'mon' freezes the whole set; 'species' keeps the Pokémon but lets its set evolve; else one piece
@@ -121,6 +126,12 @@ function mutate(team, db, rng, locks = [], opts = {}) {
 			else t[i].evs = spreadFor(t[i].nature, t[i].moves);
 			return { team: t, change: `${t[i].species}: ${old} → ${t[i].nature} nature` };
 		}
+		if (kind === 4 && opts.threats) {                                 // calculated spread: survive a real threat 16/16
+			if (locked(i, 'spread')) continue;
+			const r = bench().benchmarkSpread(t[i], opts.threats, rng); if (!r) continue;
+			if (JSON.stringify(r.evs) === JSON.stringify(t[i].evs)) continue;
+			t[i].evs = r.evs; return { team: t, change: `${t[i].species}: spread → ${r.label}` };
+		}
 		if (kind === 4) {                                                 // spread template
 			if (opts.keepSpreads || locked(i, 'spread')) continue;
 			const v = Math.floor(rng() * 5); t[i].evs = spreadFor(t[i].nature, t[i].moves, v);
@@ -133,7 +144,9 @@ function mutate(team, db, rng, locks = [], opts = {}) {
 			const sp = pickW(cand); const set = standardSet(db, sp, rng); if (!set) continue;
 			if (t.some((o, k) => k !== i && o.item === set.item)) { const alt = db.species[sp].items.find(x => !t.some((o, k) => k !== i && o.item === x.v)); if (!alt) continue; set.item = alt.v; }
 			if (!repair(set, db)) continue;
-			const old = t[i].species; t[i] = set; return { team: t, change: `${old} → ${sp}` };
+			let how = '';
+			if (opts.threats) { const r = bench().benchmarkSpread(set, opts.threats, rng); if (r) { set.evs = r.evs; how = ` (${r.label})`; } }
+			const old = t[i].species; t[i] = set; return { team: t, change: `${old} → ${sp}${how}` };
 		}
 	}
 	return null;
@@ -149,7 +162,8 @@ function play(packedA, packedB, aIsP1, seed) {
 }
 // per-opponent win rates (same seeds for every team evaluated with the same seedBase -> paired comparisons)
 function winRateVec(packed, opponents, games, seedBase = 1, search = false) {
-	return opponents.map((op, k) => { let s = 0; for (let g = 0; g < games; g++) s += (search ? playSearch : play)(packed, op, g % 2 === 0, [seedBase + k * 97 + g, 3, 5, 7]); return s / games; });
+	// games: a number, or one count per opponent (common archetypes get more games)
+	return opponents.map((op, k) => { let s = 0; const games_k = Array.isArray(games) ? games[k] : games; if (!games_k) return 0.5; for (let g = 0; g < games_k; g++) s += (search ? playSearch : play)(packed, op, g % 2 === 0, [seedBase + k * 97 + g, 3, 5, 7]); return s / games_k; });
 }
 // crossover: a child that takes each changed Pokémon from either of two children of the same parent
 // (only when they changed different slots), so two half-good ideas can combine into one change
@@ -167,8 +181,11 @@ function archetypeWeight(name, RESULTS) {
 	if (megas.length >= 2) {
 		const ws = []; for (let i = 0; i < megas.length; i++) for (let j = i + 1; j < megas.length; j++) { const pr = RESULTS.pairs[[megas[i], megas[j]].sort().join(' + ')]; if (pr) ws.push(pr.teams); }
 		if (ws.length) return Math.max(3, Math.min(...ws));
+		// an untracked pairing is rare: a fifth of the less-used Mega (same rule gen-meta ranks by)
+		const t = megas.map(x => (RESULTS.megas[x] || { teams: 0 }).teams);
+		return Math.max(3, Math.round(Math.min(...t) / 5));
 	}
-	const m = RESULTS.megas[megas[0]]; return Math.max(3, m ? Math.round(m.teams / Math.max(1, megas.length)) : 3);
+	const m = RESULTS.megas[megas[0]]; return Math.max(3, m ? m.teams : 3);
 }
 // win rate of `packed` vs a list of opponent packed teams, `games` per opponent (even = both sides)
 function winRate(packed, opponents, games, seedBase = 1) {

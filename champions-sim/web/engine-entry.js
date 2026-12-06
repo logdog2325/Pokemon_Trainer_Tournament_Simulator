@@ -237,7 +237,7 @@ function report(paste, opponent, level, onProgress){
 function evolve(paste, opts, RESULTS, onProgress){
   opts=opts||{}; const rounds=opts.rounds||6, nKids=opts.children||10, nOpp=opts.opponents||16, games=opts.games||2;
   const rng=evo.mulberry(opts.seed||((Date.now()%1e9)>>>0)); const db=evo.buildDB(RESULTS);
-  const field=Object.entries(META).map(([name,p])=>{ try{ const t=evo.fromPaste(autospread(normalizePaste(p))); return evo.valid(t)?{name,packed:evo.pack(t)}:null; }catch(e){ return null; } }).filter(Boolean).slice(0,nOpp);
+  const field=Object.entries(META).map(([name,p])=>{ try{ const t=evo.fromPaste(autospread(normalizePaste(p))); return evo.valid(t)?{name,team:t,packed:evo.pack(t)}:null; }catch(e){ return null; } }).filter(Boolean).slice(0,nOpp);
   const opponents=field.map(x=>x.packed), W=field.map(x=>evo.archetypeWeight(x.name,RESULTS));
   const wavg=v=>{ let a=0,t=0; v.forEach((x,i)=>{ a+=x*W[i]; t+=W[i]; }); return t?a/t:0.5; };
   const score=(team,g,seed)=>wavg(evo.winRateVec(evo.pack(team),opponents,g,seed));
@@ -245,7 +245,8 @@ function evolve(paste, opts, RESULTS, onProgress){
   if(!evo.valid(team)) return { error:'Your team does not pass the Reg M-D validator — fix it first (Validate).' };
   const total=1+rounds; const say=(stage,done,extra)=>onProgress&&onProgress(Object.assign({stage,done,total},extra||{}));
   say('Scoring your team',0);
-  const keep={keepSpreads:opts.spreads!==true};
+  // spread changes (opt-in) are CALCULATED: survive a real field threat 16/16 with the fewest points, rest to offense/Speed
+  const keep={keepSpreads:true, threats:opts.spreads===true?field.flatMap((x,i)=>x.team.map(mon=>({mon,w:W[i]}))):null};
   let best={ team, wr:score(team,games*2,1) }; const start=best.wr; const history=[];
   for(let r=1;r<=rounds;r++){
     const seedR=100+r*10; const pw=score(best.team,games,seedR);             // paired: same opponents + dice for parent and kids
