@@ -18,6 +18,12 @@ const DIST = path.join(__dirname, '..', 'pokemon-showdown', 'dist');
 const { RandomPlayerAI } = require(path.join(DIST, 'sim', 'tools', 'random-player-ai'));
 
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+// Policy network trained on rated Showdown replays (human/train-policy.mjs): what strong players click.
+// Static require paths so the web bundle can include it. Missing file -> the bot runs on rules alone.
+const { PolicyNet, viewFromBattle } = require('./human/policy-net.js');
+let DEFAULT_NET = null;
+try { DEFAULT_NET = PolicyNet.fromJSON(require('./human/policy-net.json')); } catch (e) { DEFAULT_NET = null; }
+const NET_WEIGHT = +((typeof process !== "undefined" && process.env && process.env.NET_WEIGHT) || 60);   // a move the net is sure a strong player clicks gains up to +60 (a KO is worth ~+60)
 
 class GameplanBot extends RandomPlayerAI {
 	constructor(playerStream, opts = {}) {
@@ -32,6 +38,10 @@ class GameplanBot extends RandomPlayerAI {
 		// fresh reps instead of the same four every time. Never set for the matrix/
 		// optimizer (they need the deterministic heuristic for stable win rates).
 		this._vary = !!opts.vary;
+		// neural move prior: on by default; { net: null } or config.useNet === false turns it off
+		// neural move prior: OFF by default (measured neutral as a move-picker: 50-51% over 200 games at any
+		// blend weight); { net } or config.useNet === true turns it on. The search uses it as its opponent model.
+		this._net = opts.net !== undefined ? opts.net : (this._cfg && this._cfg.useNet === true ? DEFAULT_NET : null);
 	}
 
 	get battle() { return this._bs && this._bs.battle; }
@@ -451,7 +461,16 @@ class GameplanBot extends RandomPlayerAI {
 			const scored = legal.map(mv => {
 				const s = this.scoreOption(i, active, mv, foes, ally, turn, planned);
 				return { mv, ...s };
-			}).sort((a, b) => b.score - a.score);
+			});
+			// blend in the policy network: rules say what's sensible, the net says what strong players do here
+			if (this._net && this.battle && this.mySide && this.mySide.active[i]) {
+				try {
+					const names = scored.map(x => this.battle.dex.moves.get(x.mv.move).name);
+					const p = this._net.probs(viewFromBattle(this.battle, this.mySide, i), names);
+					scored.forEach((x, k) => { x.score += NET_WEIGHT * p[k]; });
+				} catch (e) { /* rules only */ }
+			}
+			scored.sort((a, b) => b.score - a.score);
 
 			const pick = scored[0];
 			// record planned damage on the target so the partner can focus-fire the same foe
@@ -687,4 +706,4 @@ class GameplanBot extends RandomPlayerAI {
 	}
 }
 
-module.exports = { GameplanBot };
+module.exports = { GameplanBot, DEFAULT_NET };

@@ -1,12 +1,14 @@
-name: Weekly meta refresh (Limitless tournaments only)
+name: Weekly meta refresh (Limitless tournaments + battle-AI retraining)
 
 # Every week, rebuilds ALL meta data from completed Limitless tournaments (current regulation, Reg M-D) —
-# no ladder/usage sites:
+# no ladder/usage sites — and retrains the battle AI on that week's new rated Showdown replays:
 #   1. results-data.js       real tournament usage / win rate / top-cut per species, Mega and Mega pairing
 #   2. top-teams-deduped.md  the best real team for every Mega and Mega pairing (Wilson-ranked)
 #   3. meta-teams.mjs        that library validated against the engine = the Battle Lab / Arena opponents
 #   4. usage-data.js         the app's set suggestions (moves / items / abilities / natures / teammates)
-#   5. engine.web.js         the in-app sim bundle, rebuilt so the app battles the new opponents
+#   5. team-model.js         teambuilder model: predicted win rate + best additions, learned from the teams' records
+#   6. engine.web.js         the in-app sim bundle, rebuilt so the app battles the new opponents
+#   7. move-prior.json / policy-net.json  battle AI retrained on the week's new rated Showdown replays
 # plus a meta-shifts report diffing this week's sets against last week's. Every scraper has a guard that
 # exits non-zero on a thin pull, so a bad week fails the job and NOTHING is committed.
 #
@@ -41,11 +43,35 @@ jobs:
       - name: Build the Champions engine
         run: bash champions-sim/setup-champions-engine.sh
 
+      # Keep every tournament's standings and every replay between weekly runs, so each week only downloads
+      # tournaments and replays it has never seen (the tools skip anything already in these folders).
+      - name: Restore Limitless standings cache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/standings
+          key: limitless-standings-regmd-${{ github.run_id }}
+          restore-keys: limitless-standings-regmd-
+
+      - name: Restore Showdown replay cache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/replays
+          key: showdown-replays-regmd-${{ github.run_id }}
+          restore-keys: showdown-replays-regmd-
+
+      # 1) fetch only NEW tournaments into the cache, 2) aggregate all cached standings into results,
+      # 3) rebuild the team library (its pairing gate reads the fresh results).
+      - name: Limitless new tournaments → standings cache
+        run: node champions-team-building/tools/refresh-top-teams.mjs /tmp/top-teams-pass1.md --cache-dir /tmp/standings --debug
+
       - name: Limitless tournament results → results-data.js
         run: node champions-team-building/tools/refresh-limitless.mjs champions-team-building/app/results-data.js --cache-dir /tmp/standings --debug
 
       - name: Limitless best team per Mega / pairing → top-teams-deduped.md
         run: node champions-team-building/tools/refresh-top-teams.mjs champions-team-building/top-teams-deduped.md --cache-dir /tmp/standings --debug
+
+      - name: Team model (teambuilder win-rate + teammate suggestions) → team-model.js
+        run: node champions-team-building/tools/train-team-model.mjs /tmp/standings
 
       - name: Validate opponent library → meta-teams.mjs
         run: node champions-sim/gen-meta.mjs
@@ -57,6 +83,14 @@ jobs:
           node champions-team-building/tools/meta-shifts.mjs \
             /tmp/old-usage.js champions-team-building/app/usage-data.js \
             champions-team-building/meta-shifts.md | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Battle AI: pull this week's NEW rated Showdown replays (already-downloaded ones are skipped),
+      # rebuild the counting prior and retrain the policy network on the updated meta.
+      - name: New Showdown replays → human prior + policy network
+        run: |
+          node champions-sim/human/fetch-replays.mjs /tmp/replays 20000 1200 gen9championsvgc2026regmd
+          node champions-sim/human/build-prior.mjs /tmp/replays champions-sim/human/move-prior.json
+          node champions-sim/human/train-policy.mjs /tmp/replays champions-sim/human/policy-net.json 3
 
       - name: Rebuild the in-app sim + bump service-worker cache
         run: |
@@ -70,10 +104,12 @@ jobs:
           git add champions-team-building/app/results-data.js champions-team-building/app/usage-data.js \
             champions-team-building/top-teams-deduped.md champions-sim/meta-teams.mjs \
             champions-team-building/app/sim/engine.web.js champions-team-building/app/sw.js \
-            champions-team-building/meta-shifts.md
+            champions-team-building/meta-shifts.md \
+            champions-sim/human/move-prior.json champions-sim/human/policy-net.json \
+            champions-team-building/app/team-model.js
           if git diff --cached --quiet; then
             echo "No meta changes this week — nothing to commit."
             exit 0
           fi
-          git commit -m "Weekly meta refresh: Limitless tournaments (results, team library, opponents, usage sets)"
+          git commit -m "Weekly meta refresh: Limitless tournaments + retrained battle AI on new Showdown replays"
           git push origin HEAD:${{ github.ref_name }}

@@ -151,6 +151,23 @@ function renderTeambar(){
   teambar.querySelectorAll(".x").forEach(b=>b.onclick=ev=>{ev.stopPropagation();STATE.team.splice(+b.dataset.i,1);renderBuilder();});
 }
 function needLabels(needs){const map={speed:"Speed control",redir:"Redirection",fakeout:"Fake Out",pivot:"Pivot",intimidate:"Intimidate",physical:"Physical attacker",special:"Special attacker",priority:"Priority"};return Object.entries(needs).filter(([k,v])=>v).map(([k])=>map[k]);}
+// Tournament team model (tools/train-team-model.mjs): logistic regression learned from real Limitless
+// teams + records. Predicts this team's per-game win rate vs the tournament field and which addition helps most.
+function teamModelLine(team){
+  const M=window.TEAM_MODEL; if(!M||!team||team.length<2) return "";
+  const names=[...new Set(team.map(m=>m.name))];
+  const feats=(sp,megas)=>{const f=sp.map(x=>"S:"+x).concat(megas.map(x=>"M:"+x));
+    for(let i=0;i<sp.length;i++)for(let j=i+1;j<sp.length;j++)f.push("P:"+[sp[i],sp[j]].sort().join("|"));return f;};
+  const megas=team.filter(m=>/ite( [XYZ])?$/.test(m.item||"")).map(m=>m.name);
+  const pred=(sp,mg)=>1/(1+Math.exp(-(feats(sp,mg).reduce((a,k)=>a+(M.w[k]||0),M.bias))));
+  const base=pred(names,megas);
+  let tip="";
+  if(names.length<6){
+    const cands=Object.entries(M.teams).filter(([n,c])=>c>=15&&!names.includes(n)).map(([n])=>({n,d:pred(names.concat([n]),megas)-base})).sort((a,b)=>b.d-a.d).slice(0,3);
+    if(cands.length) tip=` · best additions: ${cands.map(c=>`${c.n} (${c.d>=0?"+":""}${(100*c.d).toFixed(1)})`).join(", ")}`;
+  }
+  return `<div class="muted" style="margin-top:6px">🏆 <b>Tournament model</b>: ${(100*base).toFixed(1)}% predicted game win rate vs the field${tip}<span style="font-size:10px"> — learned from ${M.meta.teams} Limitless teams</span></div>`;
+}
 function healthCard(team){
   if(!team.length)return"";
   const h=E.teamHealth(team);
@@ -176,6 +193,7 @@ function healthCard(team){
       ${rows}</div>`;}
   return `<div class="card"><div class="row"><div style="flex:1"><b>Team Health</b> ${arche}<div class="muted">Reg M-D synergy · live as you build</div></div>
     <div class="scorebadge"><b style="font-size:30px;color:${col}">${h.score}</b><small>${h.grade}</small></div></div>
+    ${teamModelLine(team)}
     ${muLine}
     ${h.flags.length?`<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px">${flags}</div>`:`<div class="muted good" style="margin-top:4px">No red flags ✓</div>`}</div>`;
 }

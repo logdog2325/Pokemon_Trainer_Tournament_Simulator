@@ -115,7 +115,9 @@ async function main() {
     if (!s) {
       try { s = await getJSON(`${BASE}/api/tournaments/${ev.id}/standings`); }
       catch (e) { if (DEBUG) console.error("  skip", ev.id, e.message); continue; }
-      if (s) fs.writeFileSync(cacheFile, JSON.stringify(s));
+      // never cache an event from the last 2 days: it may still be running, and a cached partial
+      // standings file would stick forever (the weekly job keeps this cache between runs)
+      if (s && Date.now() - Date.parse(ev.date) > 2 * 86400e3) fs.writeFileSync(cacheFile, JSON.stringify(s));
       await sleep(REQ_DELAY);
     }
     if (!Array.isArray(s) || !s.length) continue;

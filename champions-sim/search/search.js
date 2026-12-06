@@ -99,7 +99,8 @@ function jointActions(battle, sideId, k, perMon) {
 // ---------------------------------------------------------------- human prior
 // How likely a human is to click each candidate joint action, from ladder replays
 // (champions-sim/human/move-prior.json). Unknown species fall back to uniform.
-function humanWeights(battle, sideId, joints, prior) {
+function humanWeights(battle, sideId, joints, prior, net) {
+	if (net) return netWeights(battle, sideId, joints, net);
 	const side = battle.sides.find(s => s.id === sideId);
 	const bucket = battle.turn <= 1 ? 't1' : 'later';
 	const w = joints.map(j => {
@@ -122,6 +123,29 @@ function humanWeights(battle, sideId, joints, prior) {
 		});
 		const tg = j.parts.filter(o => o.target).map(o => o.target);
 		if (tg.length === 2) p *= tg[0] === tg[1] ? 2 * prior.doubleTargetRate : 2 * (1 - prior.doubleTargetRate);
+		return p;
+	});
+	const t = w.reduce((a, b) => a + b, 0) || 1;
+	return w.map(x => x / t);
+}
+
+// Opponent model from the policy network (trained on rated replays): P(joint) = product of each
+// Pokémon's predicted click probability; non-move parts (switch/pass) get a flat share.
+function netWeights(battle, sideId, joints, net) {
+	const { viewFromBattle } = require('../human/policy-net.js');
+	const side = battle.sides.find(s => s.id === sideId);
+	const cache = {};
+	const probsFor = i => {
+		if (cache[i]) return cache[i];
+		const legal = (side.activeRequest.active[i] || { moves: [] }).moves.filter(m => !m.disabled).map(m => m.move);
+		let p = legal.map(() => 1 / Math.max(1, legal.length));
+		try { if (side.active[i]) p = net.probs(viewFromBattle(battle, side, i), legal); } catch (e) {}
+		return (cache[i] = { legal, p });
+	};
+	const w = joints.map(j => {
+		if (!j.parts || !j.parts.length) return 1;
+		let p = 1;
+		j.parts.forEach((o, i) => { if (!o.move) return; const r = probsFor(i); const k = r.legal.indexOf(o.move); p *= k >= 0 ? Math.max(r.p[k], 0.02) : 0.05; });
 		return p;
 	});
 	const t = w.reduce((a, b) => a + b, 0) || 1;
@@ -151,7 +175,7 @@ function solve(M, iters = 3000) {
 
 // ---------------------------------------------------------------- search
 function searchTurn(battle, sideId, opts = {}) {
-	const { k = 6, kFoe = k, perMon = 3, samples = 8, horizon = 8, prior = null, humanBlend = 0.5 } = opts;
+	const { k = 6, kFoe = k, perMon = 3, samples = 8, horizon = 8, prior = null, humanBlend = 0.5, net = null } = opts;
 	const foeId = sideId === 'p1' ? 'p2' : 'p1';
 	const ours = jointActions(battle, sideId, k, perMon);
 	const theirs = jointActions(battle, foeId, kFoe, perMon);
@@ -174,9 +198,9 @@ function searchTurn(battle, sideId, opts = {}) {
 	const sol = solve(M);
 	const worst = M.map(row => Math.min(...row));
 	let bi = 0, human = null, vsHuman = null;
-	if (prior) {
+	if (prior || net) {
 		// best response to a blend of "perfect opponent" (equilibrium) and "what humans click"
-		human = humanWeights(battle, foeId, theirs, prior);
+		human = humanWeights(battle, foeId, theirs, prior, net);
 		const y = sol.y.map((q, j) => (1 - humanBlend) * q + humanBlend * human[j]);
 		vsHuman = M.map(row => row.reduce((a, v, j) => a + v * y[j], 0));
 		vsHuman.forEach((v, i) => { if (v > vsHuman[bi] + 1e-9) bi = i; });
