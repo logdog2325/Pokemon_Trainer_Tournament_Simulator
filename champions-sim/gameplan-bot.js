@@ -629,7 +629,51 @@ class GameplanBot extends RandomPlayerAI {
 	}
 
 	// ---------- bring-6 / pick-4 ----------
+	// Preview SEARCH (config.previewSearch = games per candidate): instead of trusting the hand-scored bring,
+	// generate a few sensible bring/lead options (default, Trick Room four, fast four, top-4 by value), play quick
+	// simulated games of each vs the opponent's likely bring, and bring the best. Open team sheets only — it needs
+	// the opponent's six sets. Simulated games use the plain rules (no recursion).
 	chooseTeamPreview(team) {
+		if (this._cfg && this._cfg.previewSearch && !this._cfg.order && !this._hidden && this.battle) {
+			try { const r = this._previewSearch(team); if (r) return r; } catch (e) { /* fall back to the heuristic */ }
+		}
+		return this._chooseTeamPreview(team);
+	}
+	_previewSearch(team) {
+		const b = this.battle; const G = this._cfg.previewSearch;
+		const mine = this.mySide, foe = this.foeSide; if (!mine || !foe) return null;
+		const { Teams } = require('../pokemon-showdown/dist/sim');
+		const { newBattle, policyChoice, pending, submit } = require('./search/sync-battle.js');
+		const packOf = side => Teams.pack(side.pokemon.map(p => Object.assign({}, p.set)));
+		const myPacked = packOf(mine), foePacked = packOf(foe);
+		const base = Object.assign({}, this._cfg); delete base.previewSearch;
+		const order = cfg => { const saved = this._cfg; this._cfg = cfg; try { return this._chooseTeamPreview(team).replace(/^team /, ''); } finally { this._cfg = saved; } };
+		const cands = new Set([order(base)]);
+		// alternative fours: Trick Room mode / fast mode / straight top-4, each with the bot's own lead logic
+		const n = (b.ruleTable && b.ruleTable.pickedTeamSize) || 4;
+		const idx = [...Array(team.length).keys()].map(i => i + 1);
+		const hasTR = i => (team[i - 1].moves || []).some(m => b.toID(m) === 'trickroom');
+		const trFour = idx.filter(hasTR).slice(0, 1).concat(idx.filter(i => !hasTR(i))).slice(0, n);
+		const fastFour = idx.filter(i => !hasTR(i)).slice(0, n);
+		for (const four of [trFour, fastFour]) if (four.length === n) cands.add(order(Object.assign({}, base, { bringOnly: four })));
+		if (cands.size < 3) cands.add(order(Object.assign({}, base, { bringOnly: idx.slice(0, n) })));
+		if (cands.size === 1) return null;
+		const meP1 = this._sideId === 'p1';
+		let best = null;
+		for (const o of cands) {
+			let score = 0;
+			for (let g = 0; g < G; g++) {
+				const sb = newBattle(meP1 ? myPacked : foePacked, meP1 ? foePacked : myPacked, [17 + g, 29, 31, 37]); let guard = 0;
+				while (!sb.ended && guard++ < 300) { const p = pending(sb); if (!p.length) break;
+					const picks = p.map(s => [s.id, policyChoice(sb, s.id, s.id === this._sideId ? Object.assign({}, base, { order: o }) : null)]);
+					for (const [id, c] of picks) submit(sb, id, c); }
+				score += !sb.ended ? 0.5 : sb.winner === sb.sides[meP1 ? 0 : 1].name ? 1 : 0;
+			}
+			if (!best || score > best.score) best = { o, score };
+		}
+		return `team ${best.o}`;
+	}
+	_chooseTeamPreview(team) {
 		if (this._cfg && this._cfg.order) return `team ${this._cfg.order.replace(/\s+/g, '')}`;  // forced by optimizer
 		// Reg M-B brings 4. Pick a COHERENT four: speed control to set the mode, redirection/
 		// disruption to protect the setter, the Mega for power, and hit hard — not four attackers.
