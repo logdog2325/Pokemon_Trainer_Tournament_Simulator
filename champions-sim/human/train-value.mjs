@@ -56,7 +56,9 @@ let data = [];
 for (const f of files) { try { data = data.concat(parse(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).log || '').map(d => Object.assign(d, { f }))); } catch (e) {} }
 // split by replay so a game's turns never sit on both sides
 const test = data.filter(d => (parseInt(d.f.replace(/\D/g, '').slice(-3)) % 10) === 0), train = data.filter(d => !test.includes(d));
-if (spv && fs.existsSync(spv)) { const extra = fs.readFileSync(spv, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)); train.push(...extra); console.log(`+ ${extra.length} self-play positions`); }
+// self-play positions: target = 0.5 x the search's own root value + 0.5 x the final result (PokaiTrainer's
+// lambda-mix — outcome labels alone are too noisy for early-game positions)
+if (spv && fs.existsSync(spv)) { const extra = fs.readFileSync(spv, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)).map(d => typeof d.root === 'number' ? Object.assign(d, { y: 0.5 * d.root + 0.5 * d.y }) : d); train.push(...extra); console.log(`+ ${extra.length} self-play positions`); }
 const X = d => valueFeatures(d.s);
 // mirror each example (swap sides, flip label) so the model is side-symmetric
 const mirror = d => ({ s: { sides: [d.s.sides[1], d.s.sides[0]], tr: d.s.tr, turn: d.s.turn }, y: 1 - d.y });

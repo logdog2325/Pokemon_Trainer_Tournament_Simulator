@@ -3,7 +3,11 @@
  *   1. the hybrid bot (search + policy net) plays itself on real Reg M-D meta teams (all CPU cores);
  *   2. every move the SEARCH picked (stronger than the raw net) becomes a training target, weighted up
  *      when that side went on to WIN the game and down when it lost (outcome-weighted);
- *   3. every turn's position + the final result is logged for the value model (selfplay-value.jsonl);
+ *   3. every turn's position + the search's own evaluation + the final result is logged for the value model
+ *      (selfplay-value.jsonl; train on a mix of root value and outcome, as PokaiTrainer does);
+ *   - exploration: self-play games sample the search's mixed strategy (temperature) so games don't repeat;
+ *   - league: ~30% of games are vs earlier ACCEPTED nets (human/league/) so it doesn't forget how to beat
+ *     older styles or cycle rock-paper-scissors (mikumiku37's league);
  *   4. the net is retrained on rated replays (rating + impact weighted) + all self-play so far;
  *   5. GATE: the new net must beat the current one (both sides searching, sides swapped) by a clear margin
  *      over many games, or it is thrown away. Repeat.
@@ -28,15 +32,18 @@ const { META } = await import('../meta-teams.mjs');
 const NET = path.join(__dirname, 'policy-net.json'); const SP = path.join(__dirname, 'selfplay.jsonl');
 const SPV = path.join(__dirname, 'selfplay-value.jsonl');
 const SEARCH = { k: 4, kFoe: 4, perMon: 2, samples: 2, horizon: 3 };
+const EXPLORE = 0.04;                                   // self-play temperature (gate games play the argmax)
+const LEAGUE = path.join(__dirname, 'league');
 const names = Object.keys(META);
 const loadNet = f => PolicyNet.fromJSON(JSON.parse(fs.readFileSync(f, 'utf8')));
 
-function decide(b, side, net, rec) {
+function decide(b, side, net, rec, temperature = 0, roots = null) {
 	const req = side.activeRequest;
 	const perish = side.active.some(m => m && m.volatiles && m.volatiles.perishsong && m.volatiles.perishsong.duration <= 1);
 	if (req.active && !req.forceSwitch && !req.teamPreview && !perish) {
 		try {
-			const r = searchTurn(b, side.id, Object.assign({ net }, SEARCH));
+			const r = searchTurn(b, side.id, Object.assign({ net, temperature }, SEARCH));
+			if (roots && r && typeof r.value === 'number') roots[b.turn] = side.id === 'p1' ? r.value : 1 - r.value;   // p1 view
 			if (r && r.best && r.best.choice) {
 				if (rec) r.best.choice.split(',').forEach((part, i) => {
 					const m = part.trim().match(/^move (\d+)/); if (!m || !req.active[i] || !side.active[i]) return;
@@ -51,19 +58,20 @@ function decide(b, side, net, rec) {
 	return policyChoice(b, side.id);
 }
 // returns 1/0/0.5 for side A; fills rec (decisions) and pos (positions) when given
-function game(tA, tB, netA, netB, aIsP1, seed, rec, pos) {
+function game(tA, tB, netA, netB, aIsP1, seed, rec, pos, temperature = 0) {
 	const b = newBattle(aIsP1 ? tA : tB, aIsP1 ? tB : tA, seed); let guard = 0; let lastTurn = -1;
-	const myRec = rec ? [] : null, myPos = pos ? [] : null;
+	const myRec = rec ? [] : null, myPos = pos ? [] : null; const roots = pos ? {} : null;
 	while (!b.ended && guard++ < 400) {
 		const p = pending(b); if (!p.length) break;
-		if (myPos && b.turn !== lastTurn && b.turn > 0) { myPos.push(positionOf(b)); lastTurn = b.turn; }
-		const picks = p.map(s => { const isA = (s.id === 'p1') === aIsP1; return [s.id, decide(b, s, isA ? netA : netB, myRec)]; });
+		if (myPos && b.turn !== lastTurn && b.turn > 0) { myPos.push({ turn: b.turn, s: positionOf(b) }); lastTurn = b.turn; }
+		// only side A's decisions are training targets when B is a league opponent (A = current net)
+		const picks = p.map(s => { const isA = (s.id === 'p1') === aIsP1; return [s.id, decide(b, s, isA ? netA : netB, isA || netA === netB ? myRec : null, temperature, roots)]; });
 		for (const [id, c] of picks) submit(b, id, c);
 	}
 	const p1won = b.ended ? (b.winner === b.sides[0].name ? 1 : b.winner === b.sides[1].name ? 0 : 0.5) : 0.5;
 	// outcome weighting: the search's picks by the side that went on to win count more
 	if (myRec) for (const r of myRec) { const won = (r.side === 'p1') === (p1won === 1); r.w = p1won === 0.5 ? 2 : won ? 3 : 1.5; delete r.side; rec.push(r); }
-	if (myPos && p1won !== 0.5) for (const s of myPos) pos.push({ s, y: p1won });
+	if (myPos && p1won !== 0.5) for (const q of myPos) pos.push({ s: q.s, y: p1won, root: roots[q.turn] });
 	return b.ended ? ((b.winner === b.sides[aIsP1 ? 0 : 1].name) ? 1 : 0) : 0.5;
 }
 
@@ -71,10 +79,11 @@ if (!isMainThread) {
 	// worker: play a batch of self-play games or gate games
 	const { kind, jobs, netFile, candFile } = workerData;
 	const cur = loadNet(netFile), cand = candFile ? loadNet(candFile) : null;
+	const leagueNets = {}; const leagueNet = f => leagueNets[f] || (leagueNets[f] = loadNet(f));
 	const rec = [], pos = []; let w = 0, n = 0;
 	for (const j of jobs) {
 		const tA = pack(META[j.a]), tB = pack(META[j.b]);
-		if (kind === 'self') game(tA, tB, cur, cur, true, j.seed, rec, pos);
+		if (kind === 'self') game(tA, tB, cur, j.league ? leagueNet(j.league) : cur, true, j.seed, rec, pos, EXPLORE);
 		else { w += game(tA, tB, cand, cur, j.aIsP1, j.seed, null, null); n++; }
 	}
 	parentPort.postMessage({ rec, pos, w, n });
@@ -89,19 +98,23 @@ if (!isMainThread) {
 	})));
 	for (let it = 1; it <= +itArg; it++) {
 		const t0 = Date.now(); const seedBase = Date.now() % 100000;
-		const jobs = Array.from({ length: +gamesArg }, (_, g) => ({ a: names[Math.floor(Math.random() * names.length)], b: names[Math.floor(Math.random() * names.length)], seed: [seedBase + g, 11, 13, 17] }));
+		const league = fs.existsSync(LEAGUE) ? fs.readdirSync(LEAGUE).filter(f => f.endsWith('.json')).map(f => path.join(LEAGUE, f)) : [];
+		const jobs = Array.from({ length: +gamesArg }, (_, g) => ({ a: names[Math.floor(Math.random() * names.length)], b: names[Math.floor(Math.random() * names.length)], seed: [seedBase + g, 11, 13, 17],
+			league: league.length && Math.random() < 0.3 ? league[Math.floor(Math.random() * league.length)] : null }));
 		const out = await run('self', jobs);
 		const rec = out.flatMap(o => o.rec), pos = out.flatMap(o => o.pos);
 		fs.appendFileSync(SP, rec.map(r => JSON.stringify(r)).join('\n') + '\n');
 		fs.appendFileSync(SPV, pos.map(r => JSON.stringify(r)).join('\n') + '\n');
-		console.log(`iteration ${it}: ${+gamesArg} self-play games -> ${rec.length} search decisions, ${pos.length} positions (${Math.round((Date.now() - t0) / 1000)}s)`);
+		console.log(`iteration ${it}: ${+gamesArg} self-play games (${jobs.filter(j => j.league).length} vs league) -> ${rec.length} search decisions, ${pos.length} positions (${Math.round((Date.now() - t0) / 1000)}s)`);
 		const cand = path.join(__dirname, 'policy-net.candidate.json');
 		execFileSync('node', [path.join(__dirname, 'train-policy.mjs'), replayDir, cand, '3', SP], { stdio: 'inherit' });
 		const gjobs = []; for (let i = 0; i < +gateArg; i++) for (const aIsP1 of [true, false]) gjobs.push({ a: names[(i * 7) % names.length], b: names[(i * 7 + 3) % names.length], aIsP1, seed: [i + 1, 7, 13, 29] });
 		const g = await run('gate', gjobs, cand);
 		const w = g.reduce((a, o) => a + o.w, 0), n = g.reduce((a, o) => a + o.n, 0); const rate = w / n;
 		const ci = 1.96 * Math.sqrt(0.25 / n);
-		if (rate >= +thrArg) { fs.copyFileSync(cand, NET); console.log(`gate: new net beats current ${(100 * rate).toFixed(1)}% ± ${(100 * ci).toFixed(1)} over ${n} games -> ACCEPTED`); }
+		if (rate >= +thrArg) {
+			fs.mkdirSync(LEAGUE, { recursive: true }); fs.copyFileSync(NET, path.join(LEAGUE, `net-${new Date().toISOString().slice(0, 10)}-${Date.now() % 100000}.json`));   // retired champion joins the league
+			fs.copyFileSync(cand, NET); console.log(`gate: new net beats current ${(100 * rate).toFixed(1)}% ± ${(100 * ci).toFixed(1)} over ${n} games -> ACCEPTED`); }
 		else console.log(`gate: new net ${(100 * rate).toFixed(1)}% ± ${(100 * ci).toFixed(1)} over ${n} games vs current -> kept the current net`);
 		fs.unlinkSync(cand);
 	}
