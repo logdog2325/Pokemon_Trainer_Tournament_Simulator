@@ -9,8 +9,10 @@
  *   - league: ~30% of games are vs earlier ACCEPTED nets (human/league/) so it doesn't forget how to beat
  *     older styles or cycle rock-paper-scissors (mikumiku37's league);
  *   4. the net is retrained on rated replays (rating + impact weighted) + all self-play so far;
- *   5. GATE: the new net must beat the current one (both sides searching, sides swapped) by a clear margin
- *      over many games, or it is thrown away. Repeat.
+ *   5. GATE vs ANCHORS: the new net must beat the current champion, the ORIGINAL pre-self-play net
+ *      (anchor-original.json) and the plain search bot (no net) — mean >= threshold and >= 48% vs each — or it
+ *      is thrown away. (A gate vs the predecessor alone over-rewards "learned to predict that one bot": the
+ *      first two champions won 72-73% vs their predecessors but only 52% vs the original.) Repeat.
  *
  *   node champions-sim/human/selfplay.mjs <replayDir> [iterations=1] [games=120] [gatePairs=100] [threshold=0.53]
  */
@@ -36,13 +38,15 @@ const EXPLORE = 0.04;                                   // self-play temperature
 const LEAGUE = path.join(__dirname, 'league');
 const names = Object.keys(META);
 const loadNet = f => PolicyNet.fromJSON(JSON.parse(fs.readFileSync(f, 'utf8')));
+const PRIOR = JSON.parse(fs.readFileSync(path.join(__dirname, 'move-prior.json'), 'utf8'));
+const ANCHOR = path.join(__dirname, 'anchor-original.json');
 
 function decide(b, side, net, rec, temperature = 0, roots = null) {
 	const req = side.activeRequest;
 	const perish = side.active.some(m => m && m.volatiles && m.volatiles.perishsong && m.volatiles.perishsong.duration <= 1);
 	if (req.active && !req.forceSwitch && !req.teamPreview && !perish) {
 		try {
-			const r = searchTurn(b, side.id, Object.assign({ net, temperature }, SEARCH));
+			const r = searchTurn(b, side.id, Object.assign(net === 'prior' ? { prior: PRIOR, temperature } : { net, temperature }, SEARCH));
 			if (roots && r && typeof r.value === 'number') roots[b.turn] = side.id === 'p1' ? r.value : 1 - r.value;   // p1 view
 			if (r && r.best && r.best.choice) {
 				if (rec) r.best.choice.split(',').forEach((part, i) => {
@@ -84,7 +88,7 @@ if (!isMainThread) {
 	for (const j of jobs) {
 		const tA = pack(META[j.a]), tB = pack(META[j.b]);
 		if (kind === 'self') game(tA, tB, cur, j.league ? leagueNet(j.league) : cur, true, j.seed, rec, pos, EXPLORE);
-		else { w += game(tA, tB, cand, cur, j.aIsP1, j.seed, null, null); n++; }
+		else { const opp = j.opp === 'cur' ? cur : j.opp === 'prior' ? 'prior' : leagueNet(j.opp); w += game(tA, tB, cand, opp, j.aIsP1, j.seed, null, null); n++; }
 	}
 	parentPort.postMessage({ rec, pos, w, n });
 } else {
@@ -108,14 +112,21 @@ if (!isMainThread) {
 		console.log(`iteration ${it}: ${+gamesArg} self-play games (${jobs.filter(j => j.league).length} vs league) -> ${rec.length} search decisions, ${pos.length} positions (${Math.round((Date.now() - t0) / 1000)}s)`);
 		const cand = path.join(__dirname, 'policy-net.candidate.json');
 		execFileSync('node', [path.join(__dirname, 'train-policy.mjs'), replayDir, cand, '3', SP], { stdio: 'inherit' });
-		const gjobs = []; for (let i = 0; i < +gateArg; i++) for (const aIsP1 of [true, false]) gjobs.push({ a: names[(i * 7) % names.length], b: names[(i * 7 + 3) % names.length], aIsP1, seed: [i + 1, 7, 13, 29] });
-		const g = await run('gate', gjobs, cand);
-		const w = g.reduce((a, o) => a + o.w, 0), n = g.reduce((a, o) => a + o.n, 0); const rate = w / n;
+		// gate vs three anchors, a third of the pairs each
+		const anchors = [{ label: 'current champion', opp: 'cur' }, { label: 'original net', opp: fs.existsSync(ANCHOR) ? ANCHOR : 'cur' }, { label: 'plain search', opp: 'prior' }];
+		const per = Math.max(10, Math.round(+gateArg / anchors.length)); const res = [];
+		for (const [ai, an] of anchors.entries()) {
+			const gjobs = []; for (let i = 0; i < per; i++) for (const aIsP1 of [true, false]) gjobs.push({ a: names[(i * 7 + ai * 31) % names.length], b: names[(i * 7 + 3 + ai * 31) % names.length], aIsP1, seed: [i + 1 + ai * 1000, 7, 13, 29], opp: an.opp });
+			const g = await run('gate', gjobs, cand);
+			const w = g.reduce((a, o) => a + o.w, 0), n = g.reduce((a, o) => a + o.n, 0); res.push({ label: an.label, rate: w / n, n });
+		}
+		const n = res.reduce((a, r) => a + r.n, 0), rate = res.reduce((a, r) => a + r.rate * r.n, 0) / n;
 		const ci = 1.96 * Math.sqrt(0.25 / n);
-		if (rate >= +thrArg) {
+		console.log(`gate vs anchors: ${res.map(r => `${r.label} ${(100 * r.rate).toFixed(1)}%`).join(' · ')}`);
+		if (rate >= +thrArg && res.every(r => r.rate >= 0.48)) {
 			fs.mkdirSync(LEAGUE, { recursive: true }); fs.copyFileSync(NET, path.join(LEAGUE, `net-${new Date().toISOString().slice(0, 10)}-${Date.now() % 100000}.json`));   // retired champion joins the league
-			fs.copyFileSync(cand, NET); console.log(`gate: new net beats current ${(100 * rate).toFixed(1)}% ± ${(100 * ci).toFixed(1)} over ${n} games -> ACCEPTED`); }
-		else console.log(`gate: new net ${(100 * rate).toFixed(1)}% ± ${(100 * ci).toFixed(1)} over ${n} games vs current -> kept the current net`);
+			fs.copyFileSync(cand, NET); console.log(`gate: new net ${(100 * rate).toFixed(1)}% ± ${(100 * ci).toFixed(1)} over ${n} games vs the anchors -> ACCEPTED`); }
+		else console.log(`gate: new net ${(100 * rate).toFixed(1)}% ± ${(100 * ci).toFixed(1)} over ${n} games vs the anchors -> kept the current net`);
 		fs.unlinkSync(cand);
 	}
 }
