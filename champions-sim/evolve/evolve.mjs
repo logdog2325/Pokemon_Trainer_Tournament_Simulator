@@ -168,9 +168,11 @@ if (!isMainThread) {
 					// vs the 24 most-faced archetypes.
 					const ops = top16.map(i => [].concat(opponents[i])[0]), ws = top16.map(i => W[i]);
 					// the current team's smart-bot games are the same for every candidate this round: play them once
-					if (mem.smartR !== r) { mem.smartR = r; mem.smartBase = await wr(core.pack(mem.best.team), ops, 2, 9000 + r, true, ws); }
-					const sd = await wr(core.pack(k.team), ops, 2, 9000 + r, true, ws) - mem.smartBase;
-					if (sd < 0) { note = ` (${k.change}: fast bot +${(100 * dc).toFixed(1)} but smart bot ${(100 * sd).toFixed(1)} pts — not kept)`; detail(`   → smart bot: ${k.change}: ${(100 * sd).toFixed(1)} pts — rejected`); continue; }
+					// 4 paired games per archetype (96 total) and a real gain required (>= +1 pt): with 48 games and a
+					// ">= 0" bar, a neutral change (smart +0.2) slipped through and the final smart check came out worse
+					if (mem.smartR !== r) { mem.smartR = r; mem.smartBase = await wr(core.pack(mem.best.team), ops, 4, 9000 + r, true, ws); }
+					const sd = await wr(core.pack(k.team), ops, 4, 9000 + r, true, ws) - mem.smartBase;
+					if (sd < 0.01) { note = ` (${k.change}: fast bot +${(100 * dc).toFixed(1)} but smart bot ${(100 * sd).toFixed(1)} pts — not kept)`; detail(`   → smart bot: ${k.change}: ${(100 * sd).toFixed(1)} pts — rejected`); continue; }
 					detail(`   → smart bot: ${k.change}: +${(100 * sd).toFixed(1)} pts — confirmed`);
 					k.sd = sd;
 				}
