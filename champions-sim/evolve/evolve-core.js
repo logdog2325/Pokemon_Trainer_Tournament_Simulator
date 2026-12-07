@@ -229,7 +229,11 @@ function mutate(team, db, rng, locks = [], opts = {}) {
 		}
 		if (kind === 4 && opts.freeSpreads && rng() < 0.4) {               // free spread tweak: move points between stats
 			if (locked(i, 'spread')) continue;
-			const from = STATS.filter(s => t[i].evs[s] >= 4), to = STATS.filter(s => t[i].evs[s] <= 28);
+			// never shift points into an attacking stat the set doesn't use (Sp. Atk on an all-physical Terrakion, Attack
+			// on a special attacker; Body Press / Foul Play don't use Attack): every point has to do something
+			const mv = t[i].moves.map(m => dex.moves.get(m));
+			const usesAtk = mv.some(m => m.category === 'Physical' && !m.overrideOffensiveStat && !m.overrideOffensivePokemon), usesSpa = mv.some(m => m.category === 'Special');
+			const from = STATS.filter(s => t[i].evs[s] >= 4), to = STATS.filter(s => t[i].evs[s] <= 28 && !(s === 'atk' && !usesAtk) && !(s === 'spa' && !usesSpa));
 			if (!from.length || !to.length) continue;
 			const a = from[Math.floor(rng() * from.length)], b = to.filter(s => s !== a)[Math.floor(rng() * Math.max(1, to.filter(s => s !== a).length))]; if (!b) continue;
 			const n = Math.min([4, 8, 12, 16][Math.floor(rng() * 4)], t[i].evs[a], 32 - t[i].evs[b]); if (n <= 0) continue;
