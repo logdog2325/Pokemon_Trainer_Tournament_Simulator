@@ -75,10 +75,10 @@ class GameplanBot extends RandomPlayerAI {
 		this._hSw = hz !== false && !(hz && hz.switch === false); // voluntary switches
 		this._hSp = hz !== false && !(hz && hz.spread === false); // spread preference
 		if (hz && hz.protect === false) this._h = false;
-		// neural move prior: on by default; { net: null } or config.useNet === false turns it off
-		// neural move prior: OFF by default (measured neutral as a move-picker: 50-51% over 200 games at any
-		// blend weight); { net } or config.useNet === true turns it on. The search uses it as its opponent model.
-		this._net = opts.net !== undefined ? opts.net : (this._cfg && this._cfg.useNet === true ? DEFAULT_NET : null);
+		// neural move prior (the replay-trained net blended into the bot's OWN move scores, so it plays more like a
+		// strong human): ON by default since the 3,007-replay net (user's call: human-like play over arena win rate);
+		// { net: null } or config.useNet === false turns it off. The search also uses the net as its opponent model.
+		this._net = opts.net !== undefined ? opts.net : (this._cfg && this._cfg.useNet === false ? null : DEFAULT_NET);
 	}
 
 	get battle() { return this._bs && this._bs.battle; }
