@@ -139,6 +139,9 @@ if (!isMainThread) {
 		// TUNE-THEN-COMPARE: a swapped-in Pokémon / new Mega is tried in 3 real sets first (fresh dice), and only
 		// its best set is compared with the current team (--no-tune turns it off)
 		const TUNE = !args.includes('--no-tune');
+		// smart-bot games per archetype (x24 archetypes) for every smart decision; the smart bot is now deterministic for a
+		// given position, so paired comparisons are much tighter than before — and 6 per archetype (144 games) instead of 4
+		const sgi = args.indexOf('--smart-games'); const SG = sgi >= 0 ? +args[sgi + 1] : 6;
 		// spreads are free in the GA (default): team-aware calculated benchmarks AND plain point shifts / nature
 		// re-fits are all tried, and the games decide; --strict-spreads = only calculated benchmarks (the old rule)
 		const FREE = !args.includes('--strict-spreads');
@@ -222,7 +225,7 @@ if (!isMainThread) {
 			const ops = top16.map(i => [].concat(opponents[i])[0]), ws = top16.map(i => W[i]);
 			const sm = fin.slice(0, 5); if (!sm.includes(orig)) sm.push(orig);
 			if (!smart) { say(`→ the GA starts from the top ${POP} (fast bot): ${fin.slice(0, POP).map(x => x.label).join(' | ')}\n`); return fin.slice(0, POP); }
-			for (const x of sm) { x.smart = await wr(core.pack(x.team), ops, 4, 4444, true, ws); say(`  smart bot: ${(100 * x.smart).toFixed(1)}%  ${x.label}`); }
+			for (const x of sm) { x.smart = await wr(core.pack(x.team), ops, SG, 4444, true, ws); say(`  smart bot: ${(100 * x.smart).toFixed(1)}%  ${x.label}`); }
 			sm.sort((a, b) => b.smart - a.smart);
 			say(`→ the GA starts from the top ${POP} by the smart bot: ${sm.slice(0, POP).map(x => `${x.label} (${(100 * x.smart).toFixed(1)}%)`).join(' | ')}\n`);
 			return sm.slice(0, POP);
@@ -299,8 +302,8 @@ if (!isMainThread) {
 					// the current team's smart-bot games are the same for every candidate this round: play them once
 					// 4 paired games per archetype (96 total) and a real gain required (>= +1 pt): with 48 games and a
 					// ">= 0" bar, a neutral change (smart +0.2) slipped through and the final smart check came out worse
-					if (mem.smartR !== r) { mem.smartR = r; mem.smartBase = await wr(core.pack(mem.best.team), ops, 4, 9000 + r, true, ws); }
-					const sd = await wr(core.pack(k.team), ops, 4, 9000 + r, true, ws) - mem.smartBase;
+					if (mem.smartR !== r) { mem.smartR = r; mem.smartBase = await wr(core.pack(mem.best.team), ops, SG, 9000 + r, true, ws); }
+					const sd = await wr(core.pack(k.team), ops, SG, 9000 + r, true, ws) - mem.smartBase;
 					if (sd < 0.01) { note = ` (${k.change}: fast bot +${(100 * dc).toFixed(1)} but smart bot ${(100 * sd).toFixed(1)} pts — not kept)`; detail(`   → smart bot: ${k.change}: ${(100 * sd).toFixed(1)} pts — rejected`);
 						// smart-bot veto: never re-propose this change (it would waste the next round's smart-bot time)
 						(mem.vetoed = mem.vetoed || new Set()).add(vkey(k.basechange || k.change)); continue; }
@@ -359,14 +362,14 @@ if (!isMainThread) {
 				let improved = true, pass = 0;
 				while (improved && pass++ < 4) {
 					improved = false;
-					const cur = await wr(core.pack(mem.best.team), ops, 4, 8800 + pass, true, ws);
+					const cur = await wr(core.pack(mem.best.team), ops, SG, 8800 + pass, true, ws);
 					const st = mem.start || start;
 					const slots = mem.best.team.map((m, i) => JSON.stringify(m) !== JSON.stringify(st[i]) ? i : -1).filter(i => i >= 0);
 					let bestRev = null;
 					for (const i of slots) {
 						const t = mem.best.team.slice(); t[i] = st[i];
 						if (!core.valid(t) || !core.coherent(t) || t.some((m, j) => j !== i && m.item === t[i].item) || t.filter(m => core.isStone(m.item)).length > 1) continue;
-						const v = await wr(core.pack(t), ops, 4, 8800 + pass, true, ws);
+						const v = await wr(core.pack(t), ops, SG, 8800 + pass, true, ws);
 						say(`  ${POP > 1 ? `[${mem.id}] ` : ''}clean-up: without the change to ${st[i].species} → ${(100 * v).toFixed(1)}% vs ${(100 * cur).toFixed(1)}% with it`);
 						if (v >= cur + 0.01 && (!bestRev || v > bestRev.v)) bestRev = { i, t, v };
 					}
@@ -378,7 +381,7 @@ if (!isMainThread) {
 		if (POP > 1) {
 			for (const m of pop) m.mwr = await wr(core.pack(m.best.team), opponents, G2, 6500, false, W);
 			// the smart bot picks the winner among the members (the fast bot only reports)
-			if (smart) { const ops = top16.map(i => [].concat(opponents[i])[0]), ws = top16.map(i => W[i]); for (const m of pop) m.swr = await wr(core.pack(m.best.team), ops, 4, 6600, true, ws); pop.sort((a, b) => b.swr - a.swr); }
+			if (smart) { const ops = top16.map(i => [].concat(opponents[i])[0]), ws = top16.map(i => W[i]); for (const m of pop) m.swr = await wr(core.pack(m.best.team), ops, SG, 6600, true, ws); pop.sort((a, b) => b.swr - a.swr); }
 			else pop.sort((a, b) => b.mwr - a.mwr);
 			say(`\nfinal population: ${pop.map(m => `${m.id} fast ${(100 * m.mwr).toFixed(1)}%${m.swr != null ? ` / smart ${(100 * m.swr).toFixed(1)}%` : ''}`).join(' · ')} → keeping ${pop[0].id}`);
 			for (const m of pop.slice(1)) say(`\nrunner-up ${m.id}:\n\`\`\`\n${core.toPaste(m.best.team)}\`\`\``);
@@ -392,7 +395,7 @@ if (!isMainThread) {
 		if (confirm && best.changes.length) {
 			// re-play start vs final with the SEARCH pilot on both sides (weighs Protect / reads) on the top 20
 			const ops = top16.map(i => [].concat(opponents[i])[0]), ws = top16.map(i => W[i]);
-			const [ws0, wf] = [await wr(core.pack(start), ops, 4, 777, true, ws), await wr(core.pack(best.team), ops, 4, 777, true, ws)];
+			const [ws0, wf] = [await wr(core.pack(start), ops, SG, 777, true, ws), await wr(core.pack(best.team), ops, SG, 777, true, ws)];
 			say(`SMART-BOT RESULT (search pilot both sides, ${ops.length} most-faced archetypes × 4 games): start ${(100 * ws0).toFixed(1)}% → final ${(100 * wf).toFixed(1)}%  ${wf > ws0 + 0.02 ? '✅ holds up' : wf >= ws0 - 0.02 ? '≈ no clear gain with a smarter pilot' : '⚠ worse with a smarter pilot — rules-bot artifact'}`);
 		}
 		say(`\n\`\`\`\n${core.toPaste(best.team)}\`\`\``);

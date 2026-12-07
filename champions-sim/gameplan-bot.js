@@ -82,6 +82,13 @@ class GameplanBot extends RandomPlayerAI {
 	}
 
 	get battle() { return this._bs && this._bs.battle; }
+	// deterministic "random" choices (practice-mode bring / lead variety): seeded from the battle's RNG state, so the
+	// same game on the same dice is played identically (paired comparisons measure the team, not coin flips)
+	_rand() {
+		const b = this.battle; let st = this._rs;
+		if (st == null) { const base = String(b && b.prng && b.prng.getSeed ? b.prng.getSeed() : '') + '|' + this._sideId + '|' + (b ? b.turn : 0); st = 0; for (let i = 0; i < base.length; i++) st = (Math.imul(st, 31) + base.charCodeAt(i)) | 0; }
+		st = st + 0x6D2B79F5 | 0; this._rs = st; let t = Math.imul(st ^ st >>> 15, 1 | st); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296;
+	}
 	// a foe's move slots as THIS bot may know them: everything (open team sheets / omniscient), or with
 	// config.hidden only moves it has used, topped up with the species' most common moves
 	foeSlots(f) {
@@ -553,6 +560,7 @@ class GameplanBot extends RandomPlayerAI {
 
 	// ---------- main decision ----------
 	receiveRequest(request) {
+		this._rs = null;   // re-seed the deterministic choices from this decision's battle state
 		this._memo = null; this._speMemo = null;
 		if (request.wait) return;
 		if (request.forceSwitch) {
@@ -879,7 +887,7 @@ class GameplanBot extends RandomPlayerAI {
 				const guards = others.filter(x => x.guardsSetter);
 				const seconds = others.filter(x => x.isSpeedCtrl);
 				const pool = guards.length ? guards : seconds.length ? seconds : others;
-				partner = pool[Math.floor(Math.random() * pool.length)];
+				partner = pool[Math.floor(this._rand() * pool.length)];
 			} else {
 				partner = others.find(x => x.guardsSetter && !x.isSpeedCtrl)   // ideal: dedicated guard (Vivillon)
 					|| others.find(x => x.guardsSetter)                              // a guard that also sets (Farigiraf/Armor Tail)
@@ -892,7 +900,7 @@ class GameplanBot extends RandomPlayerAI {
 			leads = bring.slice();
 			// no speed-control plan to build the leads around: lead what strong players lead into this six
 			if (leads.length && leads[0].ppw) leads.sort((a, b) => (b.val + b.ppw * b.leadLo) - (a.val + a.ppw * a.leadLo));
-			if (this._vary && leads.length > 1 && Math.random() < 0.5) [leads[0], leads[1]] = [leads[1], leads[0]];
+			if (this._vary && leads.length > 1 && this._rand() < 0.5) [leads[0], leads[1]] = [leads[1], leads[0]];
 		}
 		// Commander: Dondozo + Tatsugiri only work together — bring both and lead them side by side
 		const sp = i => { const m = this.mySide.pokemon[i - 1]; return m ? m.species.baseSpecies : ''; };
@@ -915,7 +923,7 @@ class GameplanBot extends RandomPlayerAI {
 		take(x => x.hasMega);       // always bring the Mega for power
 		while (pick.length < n && pool.length) {
 			const top = pool.slice(0, Math.max(2, n - pick.length + 1));   // consider the best few remaining
-			const c = top[Math.floor(Math.random() * top.length)];
+			const c = top[Math.floor(this._rand() * top.length)];
 			pick.push(c); pool.splice(pool.indexOf(c), 1);
 		}
 		return pick.slice(0, n);

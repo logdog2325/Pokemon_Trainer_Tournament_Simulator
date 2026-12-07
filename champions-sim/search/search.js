@@ -216,6 +216,16 @@ function solve(M, iters = 3000) {
 }
 
 // ---------------------------------------------------------------- search
+// DETERMINISTIC rollout seeds: derived from the live battle's own RNG state (+ side + a salt), not fresh random
+// seeds. The same position always gets the same look-ahead, so two teams compared on the same dice differ only
+// by the team: the same team on the same dice used to score up to ~20 points apart over 96 games.
+function detSeeds(battle, sideId, n, salt) {
+	let st = 0;
+	const base = String(battle.prng && battle.prng.getSeed ? battle.prng.getSeed() : '') + '|' + battle.turn + '|' + sideId + '|' + salt;
+	for (let i = 0; i < base.length; i++) st = (Math.imul(st, 31) + base.charCodeAt(i)) | 0;
+	const r = () => { st = st + 0x6D2B79F5 | 0; let t = Math.imul(st ^ st >>> 15, 1 | st); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return (t ^ t >>> 14) >>> 0; };
+	return Array.from({ length: n }, () => [r() & 0xffff, r() & 0xffff, r() & 0xffff, r() & 0xffff]);
+}
 function searchTurn(battle, sideId, opts = {}) {
 	const { k = 6, kFoe = k, perMon = 3, samples = 8, horizon = 8, prior = null, humanBlend = 0.5, net = null, value = null,
 		temperature = 0, reserve = true } = opts;
@@ -228,7 +238,7 @@ function searchTurn(battle, sideId, opts = {}) {
 	const ours = jointActions(battle, sideId, k, perMon, null, reserve);
 	if (opts.megaSearch) ours.push(...megaVariants(battle, sideId, ours.slice(0, 2)));
 	const theirs = jointActions(battle, foeId, kFoe, perMon, reserve ? rankFoe : null, reserve);
-	const seeds = Array.from({ length: samples }, () => PRNG.generateSeed());
+	const seeds = opts.randomSeeds ? Array.from({ length: samples }, () => PRNG.generateSeed()) : detSeeds(battle, sideId, samples, 'a');
 	const M = ours.map(() => theirs.map(() => 0));
 	const N = ours.map(() => theirs.map(() => 0));
 	// halving (Foul Play / Mew's Truck: spend the budget on promising lines): one seed for every pair first,
@@ -252,7 +262,7 @@ function searchTurn(battle, sideId, opts = {}) {
 		const rowVal = M.map(row => row.reduce((a, v) => a + v, 0) / row.length);
 		const keep = rowVal.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).slice(0, Math.ceil(ours.length / 2)).map(x => x[1]);
 		const extra = Math.floor((samples - 1) * ours.length / keep.length);      // re-spend the dropped half's budget
-		const more = Array.from({ length: extra }, () => PRNG.generateSeed());
+		const more = opts.randomSeeds ? Array.from({ length: extra }, () => PRNG.generateSeed()) : detSeeds(battle, sideId, extra, 'b');
 		for (const i of keep) theirs.forEach((_, j) => play(i, j, more));
 	} else ours.forEach((_, i) => theirs.forEach((_, j) => play(i, j, seeds)));
 	const sol = solve(M);
