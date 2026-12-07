@@ -115,7 +115,9 @@ function parse(log) {
 
 const files = fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort();
 const data = files.map(f => { try { return parse(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).log || ''); } catch (e) { return []; } });
-const test = data.filter((_, i) => i % 10 === 0).flat(), train = data.filter((_, i) => i % 10 !== 0).flat();
+// SUBSET=0.25 trains on a fixed quarter of the training replays (same held-out set) — for learning curves
+const FRAC = +(process.env.SUBSET || 1), keep = i => ((i * 2654435761) % 1000) / 1000 < FRAC;
+const test = data.filter((_, i) => i % 10 === 0).flat(), train = data.filter((_, i) => i % 10 !== 0 && keep(i)).flat();
 if (selfplay && fs.existsSync(selfplay)) for (const l of fs.readFileSync(selfplay, 'utf8').split('\n')) if (l.trim()) train.push(JSON.parse(l));
 console.log(`${files.length} replays -> ${train.length} training decisions, ${test.length} held-out`);
 
@@ -123,10 +125,11 @@ console.log(`${files.length} replays -> ${train.length} training decisions, ${te
 const cnt = {}; for (const d of train) { const s = d.view.species; const m = d.options[d.chosen]; cnt[s] = cnt[s] || {}; cnt[s][m] = (cnt[s][m] || 0) + 1; }
 const baseAcc = test.filter(d => { const c = cnt[d.view.species] || {}; let b = 0; d.options.forEach((o, i) => { if ((c[o] || 0) > (c[d.options[b]] || 0)) b = i; }); return b === d.chosen; }).length / (test.length || 1);
 
-const net = new PolicyNet();
+const net = process.env.EVAL_NET ? PolicyNet.fromJSON(JSON.parse(fs.readFileSync(process.env.EVAL_NET, 'utf8'))) : new PolicyNet();
 const accOn = set => set.filter(d => { const p = net.probs(d.view, d.options); return p.indexOf(Math.max(...p)) === d.chosen; }).length / (set.length || 1);
 const acc = () => accOn(test);
 const topTest = test.filter(d => d.rating >= 1500);     // how well it predicts the STRONG players
+if (process.env.EVAL_NET) { console.log(`${process.env.EVAL_NET}: held-out top-1 ${(100 * acc()).toFixed(1)}%  on 1500+ players ${(100 * accOn(topTest)).toFixed(1)}%`); process.exit(0); }
 for (let ep = 0; ep < +epochsArg; ep++) {
 	for (let i = train.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [train[i], train[j]] = [train[j], train[i]]; }
 	let loss = 0; const lr = 0.05 / (1 + ep);
