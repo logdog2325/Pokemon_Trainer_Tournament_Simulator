@@ -59,13 +59,31 @@ function synergy(team, slot, move) {
 	if (tid(move) === 'beatup' && (allyAb.has('justified') || allyAb.has('stamina') || allyAb.has('rattled'))) return 8;
 	return 1;
 }
+// synergy moves a species can LEARN even if real teams don't run them on it yet (e.g. Beat Up on Farigiraf /
+// Kangaskhan / Maushold / Charizard next to the Swords): offered at a high weight so several Beat Up users get tried
+const SYNERGY_MOVES = ['Beat Up'];
+const _learn = {};
+function canLearn(species, move) {
+	const k = species + '|' + move; if (k in _learn) return _learn[k];
+	try { return (_learn[k] = !validator.checkCanLearn(dex.moves.get(move), dex.species.get(species))); } catch (e) { return (_learn[k] = false); }
+}
+function withSynergy(d, species, team, slot) {
+	const moves = d.moves.map(x => ({ v: x.v, w: Math.min(100, x.w * synergy(team, slot, x.v)) }));
+	for (const mv of SYNERGY_MOVES) if (!moves.some(x => x.v === mv) && synergy(team, slot, mv) > 1 && canLearn(species, mv)) moves.push({ v: mv, w: 40 });
+	return moves.sort((a, b) => b.w - a.w);
+}
 // a real but VARIED set: the species' core moves (run by >= 50% of its teams) plus usage-weighted fill-ins,
 // a usage-weighted item and nature — so a newcomer can be tried in more than its single most common build
 function sampleSet(db, species, rng, stone = null, team = null, slot = -1) {
 	const d0 = db.species[species]; if (!d0) return null;
-	const d = Object.assign({}, d0, { moves: d0.moves.map(x => ({ v: x.v, w: Math.min(100, x.w * synergy(team, slot, x.v)) })).sort((a, b) => b.w - a.w) });
+	const d = Object.assign({}, d0, { moves: withSynergy(d0, species, team, slot) });
 	const wpick = arr => { if (!arr.length) return null; const t = arr.reduce((a, x) => a + x.w, 0); let u = rng() * t; for (const x of arr) { u -= x.w; if (u <= 0) return x.v; } return arr[0].v; };
 	const moves = d.moves.filter(x => x.w >= 50).slice(0, 4).map(x => x.v);
+	// a synergy move (Beat Up next to Justified) goes in 60% of the time even when four core moves fill the set:
+	// it replaces the least-used core move, so several Beat Up users really get tried
+	for (const mv of SYNERGY_MOVES) if (team && !moves.includes(mv) && synergy(team, slot, mv) > 1 && d.moves.some(x => x.v === mv) && rng() < 0.6) {
+		if (moves.length >= 4) moves.pop(); moves.push(mv);
+	}
 	const rest = d.moves.filter(x => !moves.includes(x.v) && x.w >= 5);      // fill-ins: moves at least 5% of its teams run
 	while (moves.length < 4 && rest.length) { const v = wpick(rest); moves.push(v); rest.splice(rest.findIndex(x => x.v === v), 1); }
 	if (moves.length < 4) return null;
@@ -170,7 +188,7 @@ function mutate(team, db, rng, locks = [], opts = {}) {
 		let kind = Math.floor(rng() * (opts.megaMoves ? (opts.structure ? 9 : 7) : 6)); if (kind === 7) kind = 5; if (kind === 8) kind = 6;
 		if (kind <= 1 && d) {                                             // move (twice as likely: most real changes are moves)
 			const j = Math.floor(rng() * 4); const old = t[i].moves[j]; if (locked(i, 'move', old)) continue;
-			const cand = d.moves.filter(x => !t[i].moves.includes(x.v)).map(x => ({ v: x.v, w: x.w * synergy(t, i, x.v) })); if (!cand.length) continue;
+			const cand = withSynergy(d, t[i].species, t, i).filter(x => !t[i].moves.includes(x.v)); if (!cand.length) continue;
 			t[i].moves[j] = pickW(cand); if (badMoves(t[i]).length) { t[i].moves[j] = old; continue; }
 			return { team: t, change: `${t[i].species}: ${old} → ${t[i].moves[j]}` };
 		}
@@ -406,4 +424,4 @@ function winRateSearch(packed, opponents, games, seedBase = 1, cfg) {
 }
 function mulberry(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-module.exports = { GENERIC, dexSpecies: sp => dex.species.get(sp), isStone, megaList, sampleSet, newSet, setLabel, setSmartOpts, ladderField, MODE, setMode, spreadVariants, buildDB, standardSet, spreadFor, fromPaste, toPaste, pack, valid, coherent, repair, mutate, crossover, archetypeWeight, play, winRate, winRateVec, winRateGames, winRateSearch, mulberry, FORMAT };
+module.exports = { canLearn, GENERIC, dexSpecies: sp => dex.species.get(sp), isStone, megaList, sampleSet, newSet, setLabel, setSmartOpts, ladderField, MODE, setMode, spreadVariants, buildDB, standardSet, spreadFor, fromPaste, toPaste, pack, valid, coherent, repair, mutate, crossover, archetypeWeight, play, winRate, winRateVec, winRateGames, winRateSearch, mulberry, FORMAT };

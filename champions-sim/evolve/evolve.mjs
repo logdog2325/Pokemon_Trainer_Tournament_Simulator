@@ -152,7 +152,9 @@ if (!isMainThread) {
 			const real = metaTeams.map(x => x.team).concat(FORMAT_MODE === 'ladder' ? [] : core.ladderField().map(x => { try { return core.fromPaste(x.paste); } catch (e) { return null; } }).filter(Boolean));
 			const cooc = {}; let mx = 1;
 			for (const tm of real) if (tm.some(m => keepBase.has(baseOf(m.species)))) for (const m of tm) { const b = baseOf(m.species); if (keepBase.has(b)) continue; cooc[b] = (cooc[b] || 0) + 1; mx = Math.max(mx, cooc[b]); }
-			const pw = sp => Math.sqrt(db.species[sp].teams) * (1 + 3 * (cooc[baseOf(sp)] || 0) / mx);
+			// Beat Up users are weighted up 3x next to Justified / Stamina / Rattled Pokémon (the Swords' engine)
+			const boostAb = start.some(m => isLocked(m) && /^(justified|stamina|rattled)$/i.test(String(m.ability).replace(/\s/g, '')));
+			const pw = sp => Math.sqrt(db.species[sp].teams) * (1 + 3 * (cooc[baseOf(sp)] || 0) / mx) * (boostAb && core.canLearn(sp, 'Beat Up') ? 3 : 1);
 			const pickW = arr => { const t2 = arr.reduce((a, x) => a + x.w, 0); let u = rng() * t2; for (const x of arr) { u -= x.w; if (u <= 0) return x.v; } return arr[0] && arr[0].v; };
 			const megas = core.megaList(db);
 			const copy = t => t.map(m => Object.assign({}, m, { moves: m.moves.slice(), evs: Object.assign({}, m.evs) }));
