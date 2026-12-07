@@ -115,6 +115,29 @@ function jointActions(battle, sideId, k, perMon, rank = null, useReserve = true)
 	return out.slice(0, Math.max(k + reserve.length + 1, 1));
 }
 
+// Mega search: the Mega decision used to be fixed to the rules bot's pick (scored only by its Mega's best hit,
+// so e.g. Lightning Rod or Speed in sand never counted). With opts.megaSearch, our top lines are also offered
+// with the Mega on each other eligible active mon and with the Mega held, and the rollouts decide.
+function megaVariants(battle, sideId, lines) {
+	const side = battle.sides.find(s => s.id === sideId);
+	const act = (side.activeRequest && side.activeRequest.active) || [];
+	const can = act.map(a => !!(a && a.canMegaEvo));
+	if (!can.some(Boolean)) return [];
+	const extra = [], seen = new Set(lines.map(l => l.choice));
+	for (const L of lines) {
+		if (!L.choice || L.choice === 'default') continue;
+		const parts = L.choice.split(',').map(x => x.trim().replace(/ mega$/, ''));
+		const slots = [-1].concat(can.map((c, i) => (c && parts[i] && parts[i].startsWith('move') ? i : null)).filter(x => x !== null));
+		for (const m of slots) {
+			const ch = parts.map((p, i) => (i === m ? p + ' mega' : p)).join(', ');
+			if (seen.has(ch)) continue; seen.add(ch);
+			extra.push(Object.assign({}, L, { choice: ch, bot: false, megaAlt: true,
+				label: (L.label || '').replace(/ \(Mega\)/g, '') + (m < 0 ? ' [hold Mega]' : ` [Mega ${side.active[m].species.name}]`) }));
+		}
+	}
+	return extra;
+}
+
 // ---------------------------------------------------------------- human prior
 // How likely a human is to click each candidate joint action, from ladder replays
 // (champions-sim/human/move-prior.json). Unknown species fall back to uniform.
@@ -203,6 +226,7 @@ function searchTurn(battle, sideId, opts = {}) {
 	// (opts.rankFoe === true) cost ~6 points: champion net 48% -> 54% vs the plain search once it stopped trimming.
 	const rankFoe = net && opts.rankFoe === true ? (js => netWeights(battle, foeId, js, net)) : null;
 	const ours = jointActions(battle, sideId, k, perMon, null, reserve);
+	if (opts.megaSearch) ours.push(...megaVariants(battle, sideId, ours.slice(0, 2)));
 	const theirs = jointActions(battle, foeId, kFoe, perMon, reserve ? rankFoe : null, reserve);
 	const seeds = Array.from({ length: samples }, () => PRNG.generateSeed());
 	const M = ours.map(() => theirs.map(() => 0));

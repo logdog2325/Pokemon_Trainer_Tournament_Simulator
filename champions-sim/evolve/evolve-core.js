@@ -41,6 +41,57 @@ function standardSet(db, species, rng) {
 	return { species, item: rng ? wpick(d.items, rng) : (d.items[0] || {}).v || '', ability: (d.abilities[0] || {}).v || '', nature, moves, evs: spreadFor(nature, moves, 0) };
 }
 
+// ---- Megas and varied sets (partner / Mega exploration) ------------------------------------------------
+const isStone = it => !!(it && dex.items.get(it).megaStone);
+const baseOf = sp => dex.species.get(sp).baseSpecies;
+// every (species, stone) pair real teams use, weighted by how many teams ran that stone
+function megaList(db) {
+	const out = [];
+	for (const sp of db.list) for (const it of db.species[sp].items) if (isStone(it.v)) out.push({ species: sp, stone: it.v, w: Math.max(1, db.species[sp].teams * it.w / 100) });
+	return out.sort((a, b) => b.w - a.w);
+}
+// a real but VARIED set: the species' core moves (run by >= 50% of its teams) plus usage-weighted fill-ins,
+// a usage-weighted item and nature — so a newcomer can be tried in more than its single most common build
+function sampleSet(db, species, rng, stone = null) {
+	const d = db.species[species]; if (!d) return null;
+	const wpick = arr => { if (!arr.length) return null; const t = arr.reduce((a, x) => a + x.w, 0); let u = rng() * t; for (const x of arr) { u -= x.w; if (u <= 0) return x.v; } return arr[0].v; };
+	const moves = d.moves.filter(x => x.w >= 50).slice(0, 4).map(x => x.v);
+	const rest = d.moves.filter(x => !moves.includes(x.v) && x.w >= 5);      // fill-ins: moves at least 5% of its teams run
+	while (moves.length < 4 && rest.length) { const v = wpick(rest); moves.push(v); rest.splice(rest.findIndex(x => x.v === v), 1); }
+	if (moves.length < 4) return null;
+	const item = stone || wpick(d.items.filter(x => !isStone(x.v))) || '';
+	const nature = wpick(d.natures) || 'Hardy';
+	return { species, item, ability: (d.abilities[0] || {}).v || '', nature, moves, evs: spreadFor(nature, moves, 0) };
+}
+// a new Pokémon for slot `slot` of `team`: varied real set, Item Clause respected, Choice/AV repaired,
+// calculated spread when threats are given. Returns { set, how } or null.
+function newSet(db, species, rng, team, slot, opts = {}) {
+	for (let tries = 0; tries < 8; tries++) {
+		const set = sampleSet(db, species, rng, opts.stone); if (!set) return null;
+		if (!opts.stone && (!set.item || team.some((o, k) => k !== slot && o.item === set.item))) {
+			// its own real items first; a Pokémon only ever seen as a Mega gets a common general-purpose item
+			const free = v => !team.some((o, k) => k !== slot && o.item === v);
+			const alt = db.species[species].items.map(x => x.v).filter(v => !isStone(v)).concat(GENERIC).find(free); if (!alt) continue; set.item = alt;
+		}
+		if (!repair(set, db)) continue;
+		let how = '';
+		if (opts.threats) { const r = bench().benchmarkSpread(set, opts.threats, rng); if (r) { set.evs = r.evs; how = r.label; } }
+		return { set, how };
+	}
+	return null;
+}
+// fallback items must be legal in Champions (Covert Cloak / Safety Goggles / Clear Amulet / Booster Energy are not):
+// every candidate is checked against the format's validator once
+const GENERIC = ['Sitrus Berry', 'Focus Sash', 'Life Orb', 'Leftovers', 'Lum Berry', 'Mental Herb', 'Rocky Helmet'].filter(it => {
+	try { return !validator.validateSet({ species: 'Pikachu', item: it, ability: 'Static', moves: ['Thunderbolt'], nature: 'Timid', evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 }, ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, level: 50 }, {}); } catch (e) { return false; }
+});
+// a non-stone item for a Pokémon losing its Mega stone (its most used one nobody else holds)
+function plainItem(db, mon, team, slot) {
+	const d = db.species[mon.species]; if (!d) return null;
+	return d.items.map(x => x.v).filter(v => !isStone(v)).concat(GENERIC).find(v => !team.some((o, k) => k !== slot && o.item === v)) || null;
+}
+const setLabel = m => `${m.species} @ ${m.item} (${m.moves.join(' / ')}, ${m.nature})`;
+
 // ---- spreads (Limitless has none): a few role templates in the 66-point system -------------------
 function spreadFor(nature, moves, variant) {
 	const [up, down] = NAT[nature] || ['spe', 'atk'];
@@ -103,7 +154,10 @@ function mutate(team, db, rng, locks = [], opts = {}) {
 		(l.slot === 'mon' || (l.slot === 'species' && what === 'mon') || (l.slot === what && (!l.value || l.value === val))));
 	const pickW = arr => { const t2 = arr.reduce((a, x) => a + x.w, 0); let u = rng() * t2; for (const x of arr) { u -= x.w; if (u <= 0) return x.v; } return arr[0] && arr[0].v; };
 	for (let tries = 0; tries < 30; tries++) {
-		const i = Math.floor(rng() * t.length); const d = db.species[t[i].species]; const kind = Math.floor(rng() * 6);
+		const i = Math.floor(rng() * t.length); const d = db.species[t[i].species];
+		// opts.megaMoves adds "move the Mega" (one step: stone off one Pokémon, onto another / a new Mega Pokémon);
+		// opts.structure doubles the odds of whole-Pokémon swaps and Mega moves (partner / Mega exploration)
+		let kind = Math.floor(rng() * (opts.megaMoves ? (opts.structure ? 9 : 7) : 6)); if (kind === 7) kind = 5; if (kind === 8) kind = 6;
 		if (kind <= 1 && d) {                                             // move (twice as likely: most real changes are moves)
 			const j = Math.floor(rng() * 4); const old = t[i].moves[j]; if (locked(i, 'move', old)) continue;
 			const cand = d.moves.filter(x => !t[i].moves.includes(x.v)); if (!cand.length) continue;
@@ -137,16 +191,49 @@ function mutate(team, db, rng, locks = [], opts = {}) {
 			const v = Math.floor(rng() * 5); t[i].evs = spreadFor(t[i].nature, t[i].moves, v);
 			return { team: t, change: `${t[i].species}: spread → ${STATS.filter(s => t[i].evs[s]).map(s => t[i].evs[s] + ' ' + s).join('/')}` };
 		}
-		if (kind === 5) {                                                 // swap in a whole Pokémon (its real tournament set)
+		if (kind === 5) {                                                 // swap in a whole Pokémon (a real tournament set)
 			if (locked(i, 'mon')) continue;
-			const have = new Set(t.map(m => dex.species.get(m.species).baseSpecies));
-			const cand = db.list.filter(s => !have.has(dex.species.get(s).baseSpecies)).map(s => ({ v: s, w: db.species[s].teams }));
-			const sp = pickW(cand); const set = standardSet(db, sp, rng); if (!set) continue;
+			const have = new Set(t.map(m => baseOf(m.species)));
+			const cand = db.list.filter(s => !have.has(baseOf(s))).map(s => ({ v: s, w: opts.structure ? Math.sqrt(db.species[s].teams) : db.species[s].teams }));
+			const sp = pickW(cand); const old = t[i].species;
+			if (opts.megaMoves) {
+				// varied set; no second Mega stone (Mega changes go through the Mega move below)
+				const r = newSet(db, sp, rng, t, i, { threats: opts.threats }); if (!r) continue;
+				t[i] = r.set; return { team: t, change: `${old} → ${setLabel(r.set)}${r.how ? ` (${r.how})` : ''}`, swap: [{ i, from: old }] };
+			}
+			const set = standardSet(db, sp, rng); if (!set) continue;
 			if (t.some((o, k) => k !== i && o.item === set.item)) { const alt = db.species[sp].items.find(x => !t.some((o, k) => k !== i && o.item === x.v)); if (!alt) continue; set.item = alt.v; }
 			if (!repair(set, db)) continue;
 			let how = '';
 			if (opts.threats) { const r = bench().benchmarkSpread(set, opts.threats, rng); if (r) { set.evs = r.evs; how = ` (${r.label})`; } }
-			const old = t[i].species; t[i] = set; return { team: t, change: `${old} → ${sp}${how}` };
+			t[i] = set; return { team: t, change: `${old} → ${sp}${how}`, swap: [{ i, from: old }] };
+		}
+		if (kind === 6 && opts.megaMoves) {                               // move the Mega (one step)
+			const tt = t.map(m => Object.assign({}, m, { moves: m.moves.slice(), evs: Object.assign({}, m.evs) }));
+			const h = tt.findIndex(m => isStone(m.item)); const cur = h >= 0 ? tt[h].item : null;
+			if (h >= 0 && locked(h, 'item', tt[h].item)) continue;
+			const cand = megaList(db).filter(x => x.stone !== cur).map(x => ({ v: x, w: opts.structure ? Math.sqrt(x.w) : x.w }));
+			const pk = pickW(cand); if (!pk) continue;
+			let j = tt.findIndex(m => baseOf(m.species) === baseOf(pk.species)), what;
+			const swap = [];
+			if (j >= 0) {                                                   // already on the team: it takes the stone
+				if (locked(j, 'item', tt[j].item)) continue;
+				if (tt[j].species !== pk.species) continue;                    // a different forme can't hold this stone
+				tt[j].item = pk.stone; if (!repair(tt[j], db)) continue; what = `${tt[j].species} takes ${pk.stone}`;
+			} else {                                                        // a new Mega Pokémon joins
+				const free = tt.map((_, k) => k).filter(k => !locked(k, 'mon'));
+				if (!free.length) continue;
+				j = h >= 0 && free.includes(h) && rng() < 0.5 ? h : free[Math.floor(rng() * free.length)];
+				const r = newSet(db, pk.species, rng, tt, j, { stone: pk.stone, threats: opts.threats }); if (!r) continue;
+				const old = tt[j].species; tt[j] = r.set; swap.push({ i: j, from: old });
+				what = `${old} → ${setLabel(r.set)}${r.how ? ` (${r.how})` : ''}`;
+			}
+			if (h >= 0 && h !== j && isStone(tt[h].item)) {                  // the old Mega holder gets a normal item
+				const it = plainItem(db, tt[h], tt, h); if (!it) continue;
+				tt[h].item = it; if (!repair(tt[h], db)) continue; what += `; ${tt[h].species} @ ${it}`;
+			}
+			if (tt.some((m, a) => tt.some((o, b) => b !== a && o.item === m.item))) continue;
+			return { team: tt, change: `Mega → ${pk.species}: ${what}`, swap, mega: true };
 		}
 	}
 	return null;
@@ -291,4 +378,4 @@ function winRateSearch(packed, opponents, games, seedBase = 1, cfg) {
 }
 function mulberry(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-module.exports = { setSmartOpts, ladderField, MODE, setMode, spreadVariants, buildDB, standardSet, spreadFor, fromPaste, toPaste, pack, valid, coherent, repair, mutate, crossover, archetypeWeight, play, winRate, winRateVec, winRateGames, winRateSearch, mulberry, FORMAT };
+module.exports = { GENERIC, dexSpecies: sp => dex.species.get(sp), isStone, megaList, sampleSet, newSet, setLabel, setSmartOpts, ladderField, MODE, setMode, spreadVariants, buildDB, standardSet, spreadFor, fromPaste, toPaste, pack, valid, coherent, repair, mutate, crossover, archetypeWeight, play, winRate, winRateVec, winRateGames, winRateSearch, mulberry, FORMAT };

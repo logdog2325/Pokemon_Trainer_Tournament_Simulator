@@ -125,9 +125,91 @@ if (!isMainThread) {
 		// POPULATION (--pop K, default 1): K versions of the team evolve side by side with their own random changes
 		// and near-miss memories; every 3 rounds the weakest is replaced by a cross of the two best (or a copy of
 		// the best), so good discoveries spread and the run can't lock onto one path.
-		const pi = args.indexOf('--pop'); const POP = pi >= 0 ? Math.max(1, +args[pi + 1]) : 1;
+		// EXPLORE (--explore N): before the GA, build N different shells around the locked Pokémon — every Mega real
+		// teams use gets at least one shell, partners drawn from real teams (proven partners of the locked Pokémon
+		// weighted up) with varied real sets and calculated spreads — screen them with the fast bot, re-test the best
+		// on fresh dice, let the SMART bot rank the finalists, and start the GA from the best few (one per member).
+		const ei = args.indexOf('--explore'); const EXPLORE = ei >= 0 ? +args[ei + 1] : 0;
+		// STRUCTURE: whole-Pokémon swaps and Mega moves twice as likely (on with --explore or --structure)
+		const STRUCT = EXPLORE > 0 || args.includes('--structure');
+		// TUNE-THEN-COMPARE: a swapped-in Pokémon / new Mega is tried in 3 real sets first (fresh dice), and only
+		// its best set is compared with the current team (--no-tune turns it off)
+		const TUNE = !args.includes('--no-tune');
+		const mopts = tw => ({ keepSpreads, threats: tw, megaMoves: true, structure: STRUCT });
+		const pi = args.indexOf('--pop'); const POP = pi >= 0 ? Math.max(1, +args[pi + 1]) : EXPLORE ? 3 : 1;
+		const baseOf = sp => core.dexSpecies(sp).baseSpecies;
+		const dupItem = t => t.some((m, a) => t.some((o, b) => b !== a && o.item === m.item));
+		let seedsFromExplore = null;
+		if (EXPLORE) seedsFromExplore = await explore(EXPLORE);
+		async function explore(NS) {
+			const isLocked = m => locks.some(l => l.species === m.species.replace(/-.*$/, '') && (l.slot === 'species' || l.slot === 'mon'));
+			const open = start.map((_, i) => i).filter(i => !isLocked(start[i]));
+			const keepBase = new Set(start.filter(isLocked).map(m => baseOf(m.species)));
+			// proven partners: how often a species shares a real team (Limitless + ladder) with a locked Pokémon
+			const real = metaTeams.map(x => x.team).concat(FORMAT_MODE === 'ladder' ? [] : core.ladderField().map(x => { try { return core.fromPaste(x.paste); } catch (e) { return null; } }).filter(Boolean));
+			const cooc = {}; let mx = 1;
+			for (const tm of real) if (tm.some(m => keepBase.has(baseOf(m.species)))) for (const m of tm) { const b = baseOf(m.species); if (keepBase.has(b)) continue; cooc[b] = (cooc[b] || 0) + 1; mx = Math.max(mx, cooc[b]); }
+			const pw = sp => Math.sqrt(db.species[sp].teams) * (1 + 3 * (cooc[baseOf(sp)] || 0) / mx);
+			const pickW = arr => { const t2 = arr.reduce((a, x) => a + x.w, 0); let u = rng() * t2; for (const x of arr) { u -= x.w; if (u <= 0) return x.v; } return arr[0] && arr[0].v; };
+			const megas = core.megaList(db);
+			const copy = t => t.map(m => Object.assign({}, m, { moves: m.moves.slice(), evs: Object.assign({}, m.evs) }));
+			const shells = [{ team: start, label: 'your team as is', mega: (start.find(m => core.isStone(m.item)) || {}).species || 'none' }];
+			for (let n = 1, guard = 0; shells.length < NS && guard < NS * 20; guard++) {
+				const mega = (n % 12 === 0) ? null : (n - 1 < megas.length ? megas[n - 1] : pickW(megas.map(x => ({ v: x, w: Math.sqrt(x.w) }))));
+				const t = copy(start); const free = open.slice(); let ok = true; const parts = [];
+				if (mega) {
+					const j = t.findIndex(m => baseOf(m.species) === baseOf(mega.species));
+					if (j >= 0 && !free.includes(j)) {               // a locked Pokémon is this Mega: it takes the stone
+						if (t[j].species !== mega.species || locks.some(l => l.species === t[j].species.replace(/-.*$/, '') && l.slot === 'item')) { n++; continue; }
+						t[j].item = mega.stone; if (!core.repair(t[j], db)) { n++; continue; }
+					} else {
+						const j2 = j >= 0 ? j : free[Math.floor(rng() * free.length)]; free.splice(free.indexOf(j2), 1);
+						const r = core.newSet(db, mega.species, rng, t, j2, { stone: mega.stone, threats }); if (!r) { n++; continue; }
+						t[j2] = r.set; parts.push(core.setLabel(r.set));
+					}
+				}
+				// the other open slots: keep your Pokémon half the time (if it isn't a stone holder), else a new partner
+				for (const i of free) {
+					if (rng() < 0.5 && !core.isStone(t[i].item)) continue;
+					const have = new Set(t.map(m => baseOf(m.species)));
+					const cand = db.list.filter(sp => !have.has(baseOf(sp)) && !megas.some(x => x.species === sp && db.species[sp].items.every(it => core.isStone(it.v)))).map(sp => ({ v: sp, w: pw(sp) }));
+					const sp = pickW(cand); const r = core.newSet(db, sp, rng, t, i, { threats }); if (!r) { ok = false; break; }
+					t[i] = r.set; parts.push(core.setLabel(r.set));
+				}
+				// no stray second stone: anyone else holding one gets a normal item
+				for (let i = 0; i < 6 && ok; i++) if (core.isStone(t[i].item) && (!mega || t[i].item !== mega.stone)) {
+					const d = db.species[t[i].species]; const it = (d ? d.items.map(x => x.v) : []).filter(v => !core.isStone(v)).concat(core.GENERIC).find(v => !t.some(o => o.item === v));
+					if (!it) ok = false; else { t[i].item = it; ok = core.repair(t[i], db); }
+				}
+				n++;
+				if (!ok || dupItem(t) || !core.valid(t) || !core.coherent(t)) continue;
+				const key = t.map(m => m.species + m.item).sort().join('|'); if (shells.some(x => x.key === key)) continue;
+				shells.push({ team: t, key, mega: mega ? mega.species : 'none', label: `Mega ${mega ? mega.species : 'none'} · ${t.filter((m, i) => open.includes(i)).map(m => `${m.species} @ ${m.item}`).join(', ')}` });
+			}
+			say(`\n## Exploration: ${shells.length} shells around ${[...keepBase].join(' / ') || 'nothing locked'} (${new Set(shells.map(x => x.mega)).size} different Megas)`);
+			for (let q = 0; q < shells.length; q++) { shells[q].s1 = await wr(core.pack(shells[q].team), opponents, G, 4242, false, W);
+				try { fs.appendFileSync(DETAIL, `shell ${q}: ${(100 * shells[q].s1).toFixed(1)}%  ${shells[q].label}\n`); } catch (e) {}
+				if ((q + 1) % 10 === 0) say(`  screened ${q + 1}/${shells.length} (best so far ${(100 * Math.max(...shells.slice(0, q + 1).map(x => x.s1))).toFixed(1)}%: ${shells.slice(0, q + 1).sort((a, b) => b.s1 - a.s1)[0].label})`); }
+			shells.sort((a, b) => b.s1 - a.s1);
+			say(`fast-bot screen, top 12 (same dice):\n${shells.slice(0, 12).map((x, q) => `  ${q + 1}. ${(100 * x.s1).toFixed(1)}%  ${x.label}`).join('\n')}`);
+			const orig = shells.find(x => x.team === start);
+			const fin = shells.slice(0, 10); if (!fin.includes(orig)) fin.push(orig);
+			for (const x of fin) { x.s2 = await wr(core.pack(x.team), opponents, G2, 4343, false, W); x.sc = (x.s1 + 2 * x.s2) / 3; }
+			fin.sort((a, b) => b.sc - a.sc);
+			say(`re-test on fresh dice (double games):\n${fin.map((x, q) => `  ${q + 1}. ${(100 * x.sc).toFixed(1)}%  ${x.label}`).join('\n')}`);
+			const ops = top16.map(i => [].concat(opponents[i])[0]), ws = top16.map(i => W[i]);
+			const sm = fin.slice(0, 5); if (!sm.includes(orig)) sm.push(orig);
+			if (!smart) { say(`→ the GA starts from the top ${POP} (fast bot): ${fin.slice(0, POP).map(x => x.label).join(' | ')}\n`); return fin.slice(0, POP); }
+			for (const x of sm) { x.smart = await wr(core.pack(x.team), ops, 4, 4444, true, ws); say(`  smart bot: ${(100 * x.smart).toFixed(1)}%  ${x.label}`); }
+			sm.sort((a, b) => b.smart - a.smart);
+			say(`→ the GA starts from the top ${POP} by the smart bot: ${sm.slice(0, POP).map(x => `${x.label} (${(100 * x.smart).toFixed(1)}%)`).join(' | ')}\n`);
+			return sm.slice(0, POP);
+		}
 		const kidsPer = Math.max(6, Math.round(+childA / POP));
-		const pop = Array.from({ length: POP }, (_, k) => ({ id: String.fromCharCode(65 + k), best: { team: best.team, wr: best.wr, changes: [] }, stale: 0, nearMiss: [] }));
+		const pop = Array.from({ length: POP }, (_, k) => {
+			const sh = seedsFromExplore && seedsFromExplore[k % seedsFromExplore.length];
+			return { id: String.fromCharCode(65 + k), start: sh ? sh.team : start, best: { team: sh ? sh.team : best.team, wr: sh ? sh.sc || sh.s1 : best.wr, changes: sh && sh.team !== start ? [`exploration: ${sh.label}`] : [] }, stale: 0, nearMiss: [] };
+		});
 		async function step(mem, r) {
 			const tag = POP > 1 ? `[${mem.id}] ` : '';
 			const seedR = 100 + r * 10;
@@ -138,10 +220,22 @@ if (!isMainThread) {
 			const tw = threats ? field.flatMap((x, i) => { const g = pg[i]; const m = g.length ? g.reduce((a, b) => a + b, 0) / g.length : 0.5; return x.team.map(mon => ({ mon, w: W[i] * (1 + 2 * (1 - m)) })); }) : null;
 			const kids = [];
 			for (let c = 0; c < nKids; c++) {
-				let m = core.mutate(mem.best.team, db, rng, locks, { keepSpreads, threats: tw });
+				let m = core.mutate(mem.best.team, db, rng, locks, mopts(tw));
 				// stuck: half the children make TWO changes at once (a bigger jump out of the local optimum)
-				if (m && mem.stale >= 2 && c % 2 === 1) { const m2 = core.mutate(m.team, db, rng, locks, { keepSpreads, threats: tw }); if (m2) m = { team: m2.team, change: `${m.change} + ${m2.change}` }; }
-				if (m && core.valid(m.team) && core.coherent(m.team)) kids.push(m);
+				if (m && mem.stale >= 2 && c % 2 === 1) { const m2 = core.mutate(m.team, db, rng, locks, mopts(tw)); if (m2) m = { team: m2.team, change: `${m.change} + ${m2.change}` }; }
+				if (m && core.valid(m.team) && core.coherent(m.team) && !dupItem(m.team)) kids.push(m);
+			}
+			// tune-then-compare: a new Pokémon / new Mega is tried in 3 real sets (fresh dice) and only the best goes on
+			if (TUNE) for (const k of kids) if (k.swap && k.swap.length) {
+				const vars = [{ team: k.team, hows: null }];
+				for (let v = 0; v < 2; v++) { const t = k.team.slice(), hows = []; let ok = true;
+					for (const s2 of k.swap) { const cur = t[s2.i]; const r = core.newSet(db, cur.species, rng, t, s2.i, { stone: core.isStone(cur.item) ? cur.item : null, threats: tw }); if (!r) { ok = false; break; } t[s2.i] = r.set; hows.push(r.how); }
+					if (ok && !dupItem(t) && core.valid(t) && core.coherent(t)) vars.push({ team: t, hows }); }
+				if (vars.length < 2) continue;
+				let bi = 0, bv = -1; for (let q = 0; q < vars.length; q++) { const v = await wr(core.pack(vars[q].team), opponents, G, seedR + 7, false, W); if (v > bv) { bv = v; bi = q; } }
+				if (bi > 0) { const tail = (k.change.match(/; [^;]+$/) || [''])[0];
+					k.team = vars[bi].team; k.change = (k.mega ? `Mega → ${k.team[k.swap[0].i].species}: ` : '') + k.swap.map((s2, q) => `${s2.from} → ${core.setLabel(k.team[s2.i])}${vars[bi].hows[q] ? ` (${vars[bi].hows[q]})` : ''}`).join(' + ') + tail; }
+				k.change += ` [best of ${vars.length} sets]`;
 			}
 			// near-miss memory: earlier promising changes re-tested on today's team, singly and in pairs
 			if (mem.vetoed) { mem.nearMiss = mem.nearMiss.filter(n => !mem.vetoed.has(n.change)); for (let q = kids.length - 1; q >= 0; q--) if (mem.vetoed.has(kids[q].change)) kids.splice(q, 1); }
@@ -216,10 +310,10 @@ if (!isMainThread) {
 				for (const m of pop) m.mwr = await wr(core.pack(m.best.team), opponents, G, 6000 + r, false, W);
 				pop.sort((a, b) => b.mwr - a.mwr);
 				const [p1, p2] = pop, worst = pop[pop.length - 1];
-				const x = core.crossover(start, { team: p1.best.team, change: p1.id }, { team: p2.best.team, change: p2.id });
+				const x = p1.start === p2.start ? core.crossover(p1.start, { team: p1.best.team, change: p1.id }, { team: p2.best.team, change: p2.id }) : null;
 				const child = x && core.valid(x.team) && core.coherent(x.team) ? x.team : p1.best.team;
 				worst.best = { team: child, wr: p1.best.wr, changes: (x ? p1.best.changes.concat(p2.best.changes) : p1.best.changes).slice() };
-				worst.stale = 0; worst.nearMiss = [];
+				worst.stale = 0; worst.nearMiss = []; worst.start = p1.start;
 				say(`  migration after round ${r}: ${pop.map(m => `${m.id} ${(100 * m.mwr).toFixed(1)}%`).join(' · ')} → ${worst.id} becomes ${x ? `a cross of ${p1.id} + ${p2.id}` : `a copy of ${p1.id}`}`);
 			}
 		}
@@ -233,21 +327,29 @@ if (!isMainThread) {
 				while (improved && pass++ < 4) {
 					improved = false;
 					const cur = await wr(core.pack(mem.best.team), ops, 4, 8800 + pass, true, ws);
-					const slots = mem.best.team.map((m, i) => JSON.stringify(m) !== JSON.stringify(start[i]) ? i : -1).filter(i => i >= 0);
+					const st = mem.start || start;
+					const slots = mem.best.team.map((m, i) => JSON.stringify(m) !== JSON.stringify(st[i]) ? i : -1).filter(i => i >= 0);
 					let bestRev = null;
 					for (const i of slots) {
-						const t = mem.best.team.slice(); t[i] = start[i];
-						if (!core.valid(t) || !core.coherent(t) || t.some((m, j) => j !== i && m.item === t[i].item)) continue;
+						const t = mem.best.team.slice(); t[i] = st[i];
+						if (!core.valid(t) || !core.coherent(t) || t.some((m, j) => j !== i && m.item === t[i].item) || t.filter(m => core.isStone(m.item)).length > 1) continue;
 						const v = await wr(core.pack(t), ops, 4, 8800 + pass, true, ws);
-						say(`  clean-up: without the change to ${start[i].species} → ${(100 * v).toFixed(1)}% vs ${(100 * cur).toFixed(1)}% with it`);
+						say(`  ${POP > 1 ? `[${mem.id}] ` : ''}clean-up: without the change to ${st[i].species} → ${(100 * v).toFixed(1)}% vs ${(100 * cur).toFixed(1)}% with it`);
 						if (v >= cur + 0.01 && (!bestRev || v > bestRev.v)) bestRev = { i, t, v };
 					}
-					if (bestRev) { say(`  clean-up: ✂ dropped the change to ${start[bestRev.i].species} (smart bot ${(100 * cur).toFixed(1)}% → ${(100 * bestRev.v).toFixed(1)}%)`); mem.best.team = bestRev.t; mem.best.changes.push(`clean-up: reverted ${start[bestRev.i].species}`); improved = true; }
+					if (bestRev) { say(`  ${POP > 1 ? `[${mem.id}] ` : ''}clean-up: ✂ dropped the change to ${st[bestRev.i].species} (smart bot ${(100 * cur).toFixed(1)}% → ${(100 * bestRev.v).toFixed(1)}%)`); mem.best.team = bestRev.t; mem.best.changes.push(`clean-up: reverted ${st[bestRev.i].species}`); improved = true; }
 				}
 			}
 		}
 		// final: the best member, measured on the same dice
-		if (POP > 1) { for (const m of pop) m.mwr = await wr(core.pack(m.best.team), opponents, G2, 6500, false, W); pop.sort((a, b) => b.mwr - a.mwr); say(`\nfinal population: ${pop.map(m => `${m.id} ${(100 * m.mwr).toFixed(1)}%`).join(' · ')} → keeping ${pop[0].id}`); }
+		if (POP > 1) {
+			for (const m of pop) m.mwr = await wr(core.pack(m.best.team), opponents, G2, 6500, false, W);
+			// the smart bot picks the winner among the members (the fast bot only reports)
+			if (smart) { const ops = top16.map(i => [].concat(opponents[i])[0]), ws = top16.map(i => W[i]); for (const m of pop) m.swr = await wr(core.pack(m.best.team), ops, 4, 6600, true, ws); pop.sort((a, b) => b.swr - a.swr); }
+			else pop.sort((a, b) => b.mwr - a.mwr);
+			say(`\nfinal population: ${pop.map(m => `${m.id} fast ${(100 * m.mwr).toFixed(1)}%${m.swr != null ? ` / smart ${(100 * m.swr).toFixed(1)}%` : ''}`).join(' · ')} → keeping ${pop[0].id}`);
+			for (const m of pop.slice(1)) say(`\nrunner-up ${m.id}:\n\`\`\`\n${core.toPaste(m.best.team)}\`\`\``);
+		}
 		best = pop[0].best; if (POP > 1) best.wr = pop[0].mwr;
 		say(`\nfinal: ${(100 * best.wr).toFixed(1)}%  (${Math.round((Date.now() - t0) / 1000)}s)`);
 		// tournaments are lost to auto-losses: list the worst matchups of the final team
@@ -274,7 +376,7 @@ if (!isMainThread) {
 			const sample = pop.slice().sort(() => rng() - 0.5).slice(0, 16); const ops = sample.map(x => core.pack(x.team));
 			const parents = pop.slice().sort((a, b) => b.fit - a.fit).slice(0, Math.max(4, Math.floor(pop.length / 2)));
 			const kids = [];
-			for (let c = 0; c < +childA; c++) { const p = parents[Math.floor(rng() * parents.length)]; const m = core.mutate(p.team, db, rng, [], { threats: mthreats }); if (m && core.valid(m.team) && core.coherent(m.team)) kids.push({ name: p.origin + ' *', team: m.team, origin: p.origin, changes: p.changes.concat([`r${r}: ${m.change}`]) }); }
+			for (let c = 0; c < +childA; c++) { const p = parents[Math.floor(rng() * parents.length)]; const m = core.mutate(p.team, db, rng, [], { threats: mthreats, megaMoves: true }); if (m && core.valid(m.team) && core.coherent(m.team)) kids.push({ name: p.origin + ' *', team: m.team, origin: p.origin, changes: p.changes.concat([`r${r}: ${m.change}`]) }); }
 			for (const k of kids) k.fit = await wr(core.pack(k.team), ops, +gamesA, 300 + r);
 			const joined = kids.filter(k => k.fit >= 0.52).sort((a, b) => b.fit - a.fit).slice(0, 6);
 			pop = pop.concat(joined); await fitAll(sample);
