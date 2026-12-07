@@ -132,11 +132,15 @@ if (!isMainThread) {
 			const tag = POP > 1 ? `[${mem.id}] ` : '';
 			const seedR = 100 + r * 10;
 			const nKids = Math.round(kidsPer * (mem.stale >= 4 ? 1.5 : 1));
+			// the current team's results vs every archetype (also the paired baseline below)
+			const pg = await wrGames(core.pack(mem.best.team), opponents, G, seedR);
+			// team-aware benchmarks: attackers / KO targets from archetypes you LOSE to count up to 3x more
+			const tw = threats ? field.flatMap((x, i) => { const g = pg[i]; const m = g.length ? g.reduce((a, b) => a + b, 0) / g.length : 0.5; return x.team.map(mon => ({ mon, w: W[i] * (1 + 2 * (1 - m)) })); }) : null;
 			const kids = [];
 			for (let c = 0; c < nKids; c++) {
-				let m = core.mutate(mem.best.team, db, rng, locks, { keepSpreads, threats });
+				let m = core.mutate(mem.best.team, db, rng, locks, { keepSpreads, threats: tw });
 				// stuck: half the children make TWO changes at once (a bigger jump out of the local optimum)
-				if (m && mem.stale >= 2 && c % 2 === 1) { const m2 = core.mutate(m.team, db, rng, locks, { keepSpreads, threats }); if (m2) m = { team: m2.team, change: `${m.change} + ${m2.change}` }; }
+				if (m && mem.stale >= 2 && c % 2 === 1) { const m2 = core.mutate(m.team, db, rng, locks, { keepSpreads, threats: tw }); if (m2) m = { team: m2.team, change: `${m.change} + ${m2.change}` }; }
 				if (m && core.valid(m.team) && core.coherent(m.team)) kids.push(m);
 			}
 			// near-miss memory: earlier promising changes re-tested on today's team, singly and in pairs
@@ -145,7 +149,6 @@ if (!isMainThread) {
 			for (let a2 = 0; a2 < live.length; a2++) for (let b2 = a2 + 1; b2 < live.length && kids.length < nKids + 10; b2++) {
 				const t = applyPatch(live[a2].t, live[b2].n.patch); if (t && core.valid(t) && core.coherent(t)) kids.push({ team: t, change: `${live[a2].n.change} + ${live[b2].n.change} (near-miss combo)` });
 			}
-			const pg = await wrGames(core.pack(mem.best.team), opponents, G, seedR);
 			for (const k of kids) Object.assign(k, pairedDiff(await wrGames(core.pack(k.team), opponents, G, seedR), pg, W));
 			// evidence pooling: a near-miss retried in a later round adds its new paired result to the earlier ones
 			// (inverse-variance), so a change that's consistently +4 eventually becomes significant

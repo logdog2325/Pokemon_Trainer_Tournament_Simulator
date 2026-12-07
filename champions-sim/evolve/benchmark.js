@@ -91,6 +91,18 @@ function solve(att, moveId, def) {
 	for (let t = 1; t <= 64; t++) for (let h = Math.min(32, t); h >= Math.max(0, t - 32); h--) if (at(h, t - h)) return { hp: h, [defStat]: t - h, total: t, defStat };
 	return null;
 }
+// the attacker's STRONGEST hit on our Pokémon (no investment), as a benchmark candidate:
+// { mv, defStat, frac (max roll / HP at 0 points) } or null
+function bestAttack(att, def) {
+	let best = null;
+	for (const m of att.moves) {
+		const d = dex.moves.get(m); if (d.category === 'Status' || SKIP.includes(d.id)) continue;
+		const defStat = d.category === 'Physical' && !d.overrideDefensiveStat ? 'def' : (d.overrideDefensiveStat || 'spd');
+		let r; try { r = maxRoll(pair(att, def), m, defStat, 0, 0, def); } catch (e) { continue; }
+		const frac = r.dmg / r.hp; if (!best || frac > best.frac) best = { mv: m, defStat, frac };
+	}
+	return best;
+}
 // two benchmarks at once (one physical, one special): HP is shared, so search HP and take the fewest
 // Def + SpD that survive each — fewest total points overall
 function solve2(attP, mvP, attS, mvS, def) {
@@ -131,11 +143,15 @@ function spreadAround(mon, bulk, speedFirst = 0) {
 // GA operator: pick real threat(s) this mon can be made to survive, solve, optionally add a Speed benchmark,
 // rebuild the spread. threats = [{ mon (set), w (how often its team shows up) }]
 const SKIP = ['bodypress', 'foulplay', 'counter', 'mirrorcoat', 'metalburst', 'superfang', 'ruination', 'endeavor'];
-function drawAttack(pool, tot, rng, cat) {
-	for (let k = 0; k < 8; k++) {
+// draw a MEANINGFUL threat: a field attacker (weighted by how often you face it AND how badly that archetype beats
+// you) using its strongest hit on this Pokémon — only if that hit KOs with no bulk but is survivable with bulk
+function drawAttack(pool, tot, rng, cat, def) {
+	for (let k = 0; k < 10; k++) {
 		let u = rng() * tot, th = pool[0]; for (const t of pool) { u -= t.w; if (u <= 0) { th = t; break; } }
-		const attacks = th.mon.moves.filter(m => { const d = dex.moves.get(m); return d.category !== 'Status' && !SKIP.includes(d.id) && (!cat || d.category === cat); });
-		if (attacks.length) return { th, mv: attacks[Math.floor(rng() * attacks.length)] };
+		const ba = def ? bestAttack(th.mon, def) : null;
+		if (!ba || ba.frac < 1) continue;                                         // doesn't KO anyway: nothing to buy
+		const d = dex.moves.get(ba.mv); if (cat && d.category !== cat) continue;
+		return { th, mv: ba.mv };
 	}
 	return null;
 }
@@ -149,18 +165,21 @@ function benchmarkSpread(mon, threats, rng, tries = 14) {
 		// KO line first (35%): the fewest Atk/SpA points that OHKO a real field Pokémon 16/16 with one of our attacks
 		if (rng() < 0.35) {
 			const attacks = mon.moves.filter(m => dex.moves.get(m).category !== 'Status');
+			// target: weighted like threats (common + archetypes you lose to); move: whichever OHKOs with the fewest points
 			for (let k = 0; k < 6 && !ko && attacks.length; k++) {
-				const t = pool[Math.floor(rng() * pool.length)]; const mv = attacks[Math.floor(rng() * attacks.length)];
-				try { const r = koPoints(mon, mv, t.mon); if (r && r.pts <= 32) ko = Object.assign(r, { target: nm(t), move: dex.moves.get(mv).name }); } catch (e) {}
+				let u = rng() * tot, t = pool[0]; for (const x of pool) { u -= x.w; if (u <= 0) { t = x; break; } }
+				let best = null;
+				for (const mv of attacks) { try { const r = koPoints(mon, mv, t.mon); if (r && r.pts <= 32 && (!best || r.pts < best.pts)) best = Object.assign(r, { move: dex.moves.get(mv).name }); } catch (e) {} }
+				if (best) ko = Object.assign(best, { target: nm(t) });
 			}
 		}
 		try {
 			if (rng() < 0.4) {                                           // two benchmarks: one physical + one special
-				const a = drawAttack(pool, tot, rng, 'Physical'), b = drawAttack(pool, tot, rng, 'Special'); if (!a || !b) continue;
+				const a = drawAttack(pool, tot, rng, 'Physical', mon), b = drawAttack(pool, tot, rng, 'Special', mon); if (!a || !b) continue;
 				const s2 = solve2(a.th.mon, a.mv, b.th.mon, b.mv, mon); if (!s2 || s2.total === 0) continue;
 				bulk = s2; label = `survive ${nm(a.th)}'s ${dex.moves.get(a.mv).name} + ${nm(b.th)}'s ${dex.moves.get(b.mv).name} 16/16 → ${s2.hp} HP / ${s2.def} Def / ${s2.spd} SpD`;
 			} else {
-				const a = drawAttack(pool, tot, rng); if (!a) continue;
+				const a = drawAttack(pool, tot, rng, null, mon); if (!a) continue;
 				const s1 = solve(a.th.mon, a.mv, mon); if (!s1 || s1.total === 0) continue;
 				bulk = s1; label = `survive ${nm(a.th)}'s ${dex.moves.get(a.mv).name} 16/16 → ${s1.hp} HP / ${s1[s1.defStat]} ${s1.defStat === 'def' ? 'Def' : 'SpD'}`;
 			}
