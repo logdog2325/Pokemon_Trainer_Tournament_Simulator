@@ -139,6 +139,18 @@ class GameplanBot extends RandomPlayerAI {
 		if (ab === 'triage' && m.flags && m.flags.heal) pr += 3;
 		return pr;
 	}
+	// a priority move is BLOCKED (does nothing) into a grounded target under Psychic Terrain, or when the target or
+	// its partner has Armor Tail / Queenly Majesty / Dazzling. The fast bot used to click Fake Out into Psychic
+	// Terrain (e.g. Sneasler next to its own Indeedee).
+	priorityBlocked(attacker, moveId, target) {
+		const b = this.battle; if (!b || !attacker || !target) return false;
+		if (this.movePriority(attacker, moveId) <= 0) return false;
+		if (target.side === attacker.side) return false;
+		if (b.field.terrain === 'psychicterrain' && (target.isGrounded ? target.isGrounded() : true)) return true;
+		const blockers = ['armortail', 'queenlymajesty', 'dazzling'];
+		const tAlly = target.side.active.find(p => p && p !== target && !p.fainted);
+		return blockers.includes(b.toID(target.ability)) || !!(tAlly && blockers.includes(b.toID(tAlly.ability)));
+	}
 	// does `a` (using moveA) act before `d` (using moveD)? Priority first, then Speed — reversed
 	// under Trick Room. Speed ties count as "not first" (pessimistic).
 	actsFirst(a, moveA, d, moveD, tr = this.trActive()) {
@@ -244,6 +256,7 @@ class GameplanBot extends RandomPlayerAI {
 		const b = this.battle; if (!b || !attacker || !defender) return 0;
 		const m = b.dex.moves.get(moveId);
 		if (!m.basePower || m.category === 'Status') return 0;
+		if (this.priorityBlocked(attacker, moveId, defender)) return 0;
 		if (!b.dex.getImmunity(m.type, defender)) return 0;
 		if (this.abilityBlocks(m, attacker, defender)) return 0;
 		const abil = b.toID(attacker.ability), item = b.toID(attacker.item), w = b.field.weather;
@@ -367,7 +380,13 @@ class GameplanBot extends RandomPlayerAI {
 			// like Trick Room, get the mode online turn 1 — high, but below a clean game-ending KO (>=160)
 			return { score: gain > 0.1 ? (turn <= 1 ? this._W.tailwindT1 : this._W.tailwindT1 - 35) : 5 };
 		}
-		if (id === 'fakeout') return { score: turn <= 1 ? this._W.fakeOutT1 : -40 };  // turn 1 only
+		if (id === 'fakeout') {                                          // turn 1 only, and only into a foe it can hit
+			if (turn > 1) return { score: -40 };
+			const hittable = foes.filter(f => !this.priorityBlocked(me, 'fakeout', f));
+			if (!hittable.length) return { score: -40 };
+			const t = hittable.sort((x, y) => Math.max(y.getStat('atk', false, true), y.getStat('spa', false, true)) - Math.max(x.getStat('atk', false, true), x.getStat('spa', false, true)))[0];
+			return { score: this._W.fakeOutT1, suffix: ` ${this.foeSide.active.indexOf(t) + 1}` };
+		}
 		if (['ragepowder', 'followme'].includes(id)) {
 			if (!ally || ally.fainted) return { score: -20 };
 			// redirect attacks off a valuable partner — a Mega/sweeper or a frail setter it's protecting
