@@ -110,7 +110,11 @@ if (!isMainThread) {
 		const tier = W.map(x => oppA !== 'all' ? +gamesA : Math.max(2, Math.round((x >= 50 ? 6 : x >= 12 ? 4 : 2) * +gamesA / 4)));
 		const G = tier, G2 = tier.map(g => g * 2);
 		const DETAIL = (OUT || file.replace(/\.txt$/, '') + '-evolved.md').replace(/\.md$/, '') + '-detail.log';
-		try { fs.writeFileSync(DETAIL, ''); } catch (e) {}
+		// CHECKPOINT / RESUME: state saved after every round (and migration), so a machine restart costs at most one
+		// round: --resume picks up from <out>-ckpt.json (logs are appended, not overwritten)
+		const CKPT = DETAIL.replace(/-detail\.log$/, '-ckpt.json');
+		const RESUME = args.includes('--resume') && fs.existsSync(CKPT) ? JSON.parse(fs.readFileSync(CKPT, 'utf8')) : null;
+		if (!RESUME) try { fs.writeFileSync(DETAIL, ''); } catch (e) {}
 		const top16 = W.map((x, i) => [x, i]).sort((a, b) => b[0] - a[0]).slice(0, 24).map(x => x[1]);   // the 24 most-faced archetypes (smart-bot check)
 		// benchmark threats = every Pokémon in the field, weighted by how often its team shows up
 		const threats = args.includes('--no-bench') ? null : field.flatMap((x, i) => x.team.map(mon => ({ mon, w: W[i] })));
@@ -152,7 +156,7 @@ if (!isMainThread) {
 		}
 		const dupItem = t => t.some((m, a) => t.some((o, b) => b !== a && o.item === m.item));
 		let seedsFromExplore = null;
-		if (EXPLORE) seedsFromExplore = await explore(EXPLORE);
+		if (EXPLORE && !RESUME) seedsFromExplore = await explore(EXPLORE);
 		async function explore(NS) {
 			const isLocked = m => locks.some(l => l.species === m.species.replace(/-.*$/, '') && (l.slot === 'species' || l.slot === 'mon'));
 			const open = start.map((_, i) => i).filter(i => !isLocked(start[i]));
@@ -224,10 +228,14 @@ if (!isMainThread) {
 			return sm.slice(0, POP);
 		}
 		const kidsPer = Math.max(6, Math.round(+childA / POP));
-		const pop = Array.from({ length: POP }, (_, k) => {
+		const pop = RESUME ? RESUME.pop.map(m => Object.assign(m, { vetoed: new Set(m.vetoed || []), nearMiss: m.nearMiss || [] })) : Array.from({ length: POP }, (_, k) => {
 			const sh = seedsFromExplore && seedsFromExplore[k % seedsFromExplore.length];
 			return { id: String.fromCharCode(65 + k), start: sh ? sh.team : start, best: { team: sh ? sh.team : best.team, wr: sh ? sh.sc || sh.s1 : best.wr, changes: sh && sh.team !== start ? [`exploration: ${sh.label}`] : [] }, stale: 0, nearMiss: [] };
 		});
+		if (RESUME) { log.unshift(...(RESUME.log || [])); say(`  (resumed after round ${RESUME.r}${RESUME.migrated ? '' : ', before its migration'})`); }
+		const saveCkpt = (r, migrated) => { try { fs.writeFileSync(CKPT, JSON.stringify({ r, migrated, log, pop: pop.map(m => ({ id: m.id, start: m.start, best: m.best, stale: m.stale, lastKept: m.lastKept, nearMiss: m.nearMiss, vetoed: [...(m.vetoed || [])] })) })); } catch (e) {} };
+		// veto keys ignore the '(pooled over N rounds)' / '(near-miss ...)' notes, so a vetoed change is never re-proposed
+		const vkey = c => String(c).replace(/ \((near-miss[^)]*|pooled over \d+ rounds)\)/g, '').trim();
 		async function step(mem, r) {
 			const tag = POP > 1 ? `[${mem.id}] ` : '';
 			const seedR = 100 + r * 10;
@@ -256,7 +264,7 @@ if (!isMainThread) {
 				k.change += ` [best of ${vars.length} sets]`;
 			}
 			// near-miss memory: earlier promising changes re-tested on today's team, singly and in pairs
-			if (mem.vetoed) { mem.nearMiss = mem.nearMiss.filter(n => !mem.vetoed.has(n.change)); for (let q = kids.length - 1; q >= 0; q--) if (mem.vetoed.has(kids[q].change)) kids.splice(q, 1); }
+			if (mem.vetoed) { mem.nearMiss = mem.nearMiss.filter(n => !mem.vetoed.has(vkey(n.change))); for (let q = kids.length - 1; q >= 0; q--) if (mem.vetoed.has(vkey(kids[q].change))) kids.splice(q, 1); }
 			const live = mem.nearMiss.map(n => ({ n, t: applyPatch(mem.best.team, n.patch) })).filter(x => x.t);
 			for (const x of live) kids.push({ team: x.t, change: `${x.n.change} (near-miss, retried)`, prior: x.n.ev, basechange: x.n.change });
 			for (let a2 = 0; a2 < live.length; a2++) for (let b2 = a2 + 1; b2 < live.length && kids.length < nKids + 10; b2++) {
@@ -295,7 +303,7 @@ if (!isMainThread) {
 					const sd = await wr(core.pack(k.team), ops, 4, 9000 + r, true, ws) - mem.smartBase;
 					if (sd < 0.01) { note = ` (${k.change}: fast bot +${(100 * dc).toFixed(1)} but smart bot ${(100 * sd).toFixed(1)} pts — not kept)`; detail(`   → smart bot: ${k.change}: ${(100 * sd).toFixed(1)} pts — rejected`);
 						// smart-bot veto: never re-propose this change (it would waste the next round's smart-bot time)
-						(mem.vetoed = mem.vetoed || new Set()).add(k.basechange || k.change.replace(/ \((near-miss.*|pooled.*)\)$/, '')); continue; }
+						(mem.vetoed = mem.vetoed || new Set()).add(vkey(k.basechange || k.change)); continue; }
 					detail(`   → smart bot: ${k.change}: +${(100 * sd).toFixed(1)} pts — confirmed`);
 					k.sd = sd;
 				}
@@ -320,20 +328,27 @@ if (!isMainThread) {
 		// rounds: the requested number (8 = a regional's Swiss), extended up to +4 while the team is still improving
 		// (a change kept in one of the last 2 rounds); stops once 2 rounds pass with nothing kept
 		const MAXR = args.includes('--no-extend') ? +roundsA : +roundsA + 4;
-		for (let r = 1; r <= MAXR; r++) {
-			if (r > +roundsA) { const last = Math.max(...pop.map(m => m.lastKept || 0)); if (r - last > 2) break; say(`  (still improving — extra round ${r})`); }
-			for (const mem of pop) await step(mem, r);
-			if (POP > 1 && r % 3 === 0 && r < +roundsA) {
+		async function migrate(r) {
 				// migration: measure every member on the same dice, replace the weakest
 				for (const m of pop) m.mwr = await wr(core.pack(m.best.team), opponents, G, 6000 + r, false, W);
 				pop.sort((a, b) => b.mwr - a.mwr);
 				const [p1, p2] = pop, worst = pop[pop.length - 1];
-				const x = p1.start === p2.start ? core.crossover(p1.start, { team: p1.best.team, change: p1.id }, { team: p2.best.team, change: p2.id }) : null;
+				const x = JSON.stringify(p1.start) === JSON.stringify(p2.start) ? core.crossover(p1.start, { team: p1.best.team, change: p1.id }, { team: p2.best.team, change: p2.id }) : null;
 				const child = x && core.valid(x.team) && core.coherent(x.team) ? x.team : p1.best.team;
+				try { fs.appendFileSync(DETAIL, `replaced at migration after round ${r}: ${worst.id}\n${core.toPaste(worst.best.team)}\n`); } catch (e) {}
 				worst.best = { team: child, wr: p1.best.wr, changes: (x ? p1.best.changes.concat(p2.best.changes) : p1.best.changes).slice() };
-				worst.stale = 0; worst.nearMiss = []; worst.start = p1.start;
+				worst.stale = 0; worst.nearMiss = []; worst.start = p1.start; worst.smartR = null; worst.vetoed = new Set(p1.vetoed || []);
 				say(`  migration after round ${r}: ${pop.map(m => `${m.id} ${(100 * m.mwr).toFixed(1)}%`).join(' · ')} → ${worst.id} becomes ${x ? `a cross of ${p1.id} + ${p2.id}` : `a copy of ${p1.id}`}`);
-			}
+				pop.sort((a, b) => a.id < b.id ? -1 : 1);
+		}
+		const needMig = r => POP > 1 && r % 3 === 0 && r < +roundsA;
+		let r0 = 1;
+		if (RESUME) { r0 = RESUME.r + 1; if (!RESUME.migrated && needMig(RESUME.r)) { await migrate(RESUME.r); saveCkpt(RESUME.r, true); } }
+		for (let r = r0; r <= MAXR; r++) {
+			if (r > +roundsA) { const last = Math.max(...pop.map(m => m.lastKept || 0)); if (r - last > 2) break; say(`  (still improving — extra round ${r})`); }
+			for (const mem of pop) await step(mem, r);
+			saveCkpt(r, false);
+			if (needMig(r)) { await migrate(r); saveCkpt(r, true); }
 		}
 		// CLEAN-UP (smart bot): every Pokémon slot that differs from the start team is reverted one at a time; if the
 		// team does at least +1 pt better WITHOUT that change (96 paired smart games), the change is dropped. Repeat
