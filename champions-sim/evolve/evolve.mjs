@@ -118,7 +118,7 @@ if (!isMainThread) {
 		if (!core.valid(best.team)) { console.error('your team does not validate'); process.exit(1); }
 		const start = best.team;
 		best.wr = await wr(core.pack(best.team), opponents, G2, 1, false, W);
-		say(`# Evolving ${path.basename(file)} [${FORMAT_MODE === 'ladder' ? 'LADDER: closed team sheets, best of 1 — field from Showdown replays' : FORMAT_MODE === 'bo3' ? 'TOURNAMENT: open team sheets, best of 3 — Limitless field' : 'open sheets Bo1 (fast approximation) — Limitless field'}] vs ${oppA === 'all' ? 'all' : 'the top'} ${opponents.length} real Reg M-D archetypes (weighted by how often they show up; ${G.reduce((a, b) => a + b, 0)} games per candidate)\nstart: ${(100 * best.wr).toFixed(1)}%  (locks: ${locks.map(l => `${l.species} ${l.slot} ${l.value || ''}`).join(', ') || 'none'}; spreads ${threats ? 'change only to calculated benchmarks' : keepSpreads ? 'kept as calculated' : 'mutable'}; ${smart ? 'search-pilot check each round' : 'rules bot only'})`);
+		say(`# Evolving ${path.basename(file)} [${FORMAT_MODE === 'ladder' ? 'LADDER: closed team sheets, best of 1 — field from Showdown replays' : FORMAT_MODE === 'bo3' ? 'TOURNAMENT: open team sheets, best of 3 — Limitless field' : 'open sheets Bo1 (fast approximation) — Limitless field'}] vs ${oppA === 'all' ? 'all' : 'the top'} ${opponents.length} real Reg M-D archetypes (weighted by how often they show up; ${G.reduce((a, b) => a + b, 0)} games per candidate)\nstart: ${(100 * best.wr).toFixed(1)}%  (locks: ${locks.map(l => `${l.species} ${l.slot} ${l.value || ''}`).join(', ') || 'none'}; spreads ${args.includes('--strict-spreads') ? (threats ? 'change only to calculated benchmarks' : 'kept') : 'free (team-aware calculated benchmarks + point shifts)'}; ${smart ? 'search-pilot check each round' : 'rules bot only'})`);
 		// GA v3: significance-based acceptance, near-miss memory, and bigger jumps when stuck
 		const patchOf = (kid, parent) => kid.team.map((m, i) => JSON.stringify(m) !== JSON.stringify(parent[i]) ? { i, base: JSON.stringify(parent[i]), mon: m } : null).filter(Boolean);
 		const applyPatch = (team, patch) => { if (!patch.every(p => JSON.stringify(team[p.i]) === p.base)) return null; const t = team.slice(); for (const p of patch) t[p.i] = p.mon; return t; };
@@ -135,7 +135,10 @@ if (!isMainThread) {
 		// TUNE-THEN-COMPARE: a swapped-in Pokémon / new Mega is tried in 3 real sets first (fresh dice), and only
 		// its best set is compared with the current team (--no-tune turns it off)
 		const TUNE = !args.includes('--no-tune');
-		const mopts = tw => ({ keepSpreads, threats: tw, megaMoves: true, structure: STRUCT });
+		// spreads are free in the GA (default): team-aware calculated benchmarks AND plain point shifts / nature
+		// re-fits are all tried, and the games decide; --strict-spreads = only calculated benchmarks (the old rule)
+		const FREE = !args.includes('--strict-spreads');
+		const mopts = tw => ({ keepSpreads: FREE ? false : keepSpreads, freeSpreads: FREE, threats: tw, megaMoves: true, structure: STRUCT });
 		const pi = args.indexOf('--pop'); const POP = pi >= 0 ? Math.max(1, +args[pi + 1]) : EXPLORE ? 3 : 1;
 		const baseOf = sp => core.dexSpecies(sp).baseSpecies;
 		const dupItem = t => t.some((m, a) => t.some((o, b) => b !== a && o.item === m.item));

@@ -176,9 +176,27 @@ function mutate(team, db, rng, locks = [], opts = {}) {
 			if (locked(i, 'nature', t[i].nature)) continue;
 			const cand = d.natures.filter(x => x.v !== t[i].nature); if (!cand.length) continue;
 			const old = t[i].nature; t[i].nature = pickW(cand);
-			if (opts.keepSpreads) { const down = (NAT[t[i].nature] || [])[1]; if (down && t[i].evs[down] > 2) { t[i].nature = old; continue; } }
+			const down = (NAT[t[i].nature] || [])[1];
+			if (opts.freeSpreads && down && t[i].evs[down] > 2) {
+				// free spreads (GA): the nature may cut a stat that has points — re-fit with a team-aware calculated
+				// benchmark (template only if no benchmark fits)
+				const r = opts.threats ? bench().benchmarkSpread(t[i], opts.threats, rng) : null;
+				t[i].evs = r ? r.evs : spreadFor(t[i].nature, t[i].moves);
+				return { team: t, change: `${t[i].species}: ${old} → ${t[i].nature} nature (spread → ${r ? r.label : STATS.filter(s => t[i].evs[s]).map(s => t[i].evs[s] + ' ' + s).join('/')})` };
+			}
+			if (opts.keepSpreads) { if (down && t[i].evs[down] > 2) { t[i].nature = old; continue; } }
 			else t[i].evs = spreadFor(t[i].nature, t[i].moves);
 			return { team: t, change: `${t[i].species}: ${old} → ${t[i].nature} nature` };
+		}
+		if (kind === 4 && opts.freeSpreads && rng() < 0.4) {               // free spread tweak: move points between stats
+			if (locked(i, 'spread')) continue;
+			const from = STATS.filter(s => t[i].evs[s] >= 4), to = STATS.filter(s => t[i].evs[s] <= 28);
+			if (!from.length || !to.length) continue;
+			const a = from[Math.floor(rng() * from.length)], b = to.filter(s => s !== a)[Math.floor(rng() * Math.max(1, to.filter(s => s !== a).length))]; if (!b) continue;
+			const n = Math.min([4, 8, 12, 16][Math.floor(rng() * 4)], t[i].evs[a], 32 - t[i].evs[b]); if (n <= 0) continue;
+			t[i].evs[a] -= n; t[i].evs[b] += n;
+			const nm = s => ({ hp: 'HP', atk: 'Atk', def: 'Def', spa: 'SpA', spd: 'SpD', spe: 'Spe' })[s];
+			return { team: t, change: `${t[i].species}: spread −${n} ${nm(a)} → +${n} ${nm(b)}` };
 		}
 		if (kind === 4 && opts.threats) {                                 // calculated spread: survive a real threat 16/16
 			if (locked(i, 'spread')) continue;
