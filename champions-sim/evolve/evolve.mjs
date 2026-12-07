@@ -195,7 +195,7 @@ if (!isMainThread) {
 				}
 				// the other open slots: keep your Pokémon half the time (if it isn't a stone holder), else a new partner
 				for (const i of free) {
-					if (rng() < 0.5 && !core.isStone(t[i].item)) continue;
+					if (rng() < 0.5) continue;   // keep your Pokémon (a second stone holder keeps its place with a normal item, below)
 					const have = new Set(t.map(m => baseOf(m.species)));
 					const cand = db.list.filter(sp => !have.has(baseOf(sp)) && !megas.some(x => x.species === sp && db.species[sp].items.every(it => core.isStone(it.v)))).map(sp => ({ v: sp, w: pw(sp) }));
 					const sp = pickW(cand); const r = core.newSet(db, sp, rng, t, i, { threats }); if (!r) { ok = false; break; }
