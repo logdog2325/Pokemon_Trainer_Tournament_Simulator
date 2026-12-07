@@ -53,15 +53,23 @@ function megaList(db) {
 // team synergy: moves real teams rarely run in general but that THIS team's partners make strong get their
 // usage weight multiplied (Beat Up into Justified / Stamina / Rattled partners: Swords of Justice + Whimsicott)
 const tid = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+// a Pokémon's abilities as it will play: its own, plus its Mega's if it holds its stone (Sceptile -> Lightning Rod)
+function abilitiesOf(m) {
+	const out = [tid(m.ability)]; const it = m.item && dex.items.get(m.item);
+	if (it && it.megaStone) { const ms = dex.species.get(it.megaStone[m.species] || Object.values(it.megaStone)[0]); if (ms.exists) out.push(tid(ms.abilities['0'])); }
+	return out;
+}
 function synergy(team, slot, move) {
 	if (!team) return 1;
-	const allyAb = new Set(team.filter((m, k) => k !== slot).map(m => tid(m.ability)));
+	const allyAb = new Set(team.filter((m, k) => k !== slot).flatMap(abilitiesOf));
 	if (tid(move) === 'beatup' && (allyAb.has('justified') || allyAb.has('stamina') || allyAb.has('rattled'))) return 8;
+	// Discharge next to Lightning Rod (Mega Sceptile): the partner is immune and gains +1 Sp. Atk each time
+	if (tid(move) === 'discharge' && allyAb.has('lightningrod')) return 8;
 	return 1;
 }
 // synergy moves a species can LEARN even if real teams don't run them on it yet (e.g. Beat Up on Farigiraf /
 // Kangaskhan / Maushold / Charizard next to the Swords): offered at a high weight so several Beat Up users get tried
-const SYNERGY_MOVES = ['Beat Up'];
+const SYNERGY_MOVES = ['Beat Up', 'Discharge'];
 const _learn = {};
 function canLearn(species, move) {
 	const k = species + '|' + move; if (k in _learn) return _learn[k];
@@ -87,7 +95,9 @@ function sampleSet(db, species, rng, stone = null, team = null, slot = -1) {
 	const rest = d.moves.filter(x => !moves.includes(x.v) && x.w >= 5);      // fill-ins: moves at least 5% of its teams run
 	while (moves.length < 4 && rest.length) { const v = wpick(rest); moves.push(v); rest.splice(rest.findIndex(x => x.v === v), 1); }
 	if (moves.length < 4) return null;
-	const item = stone || wpick(d.items.filter(x => !isStone(x.v))) || '';
+	let item = stone || wpick(d.items.filter(x => !isStone(x.v))) || '';
+	// a Discharge user next to Lightning Rod wants to move FIRST (Choice Scarf), so the boost lands before its partner attacks
+	if (!stone && moves.includes('Discharge') && synergy(team, slot, 'Discharge') > 1 && rng() < 0.5) item = 'Choice Scarf';
 	const nature = wpick(d.natures) || 'Hardy';
 	return { species, item, ability: (d.abilities[0] || {}).v || '', nature, moves, evs: spreadFor(nature, moves, 0) };
 }
@@ -194,7 +204,8 @@ function mutate(team, db, rng, locks = [], opts = {}) {
 		}
 		if (kind === 2 && d) {                                            // item (Item Clause: not held by a teammate)
 			if (locked(i, 'item', t[i].item)) continue;
-			const cand = d.items.filter(x => x.v !== t[i].item && !t.some(o => o.item === x.v)); if (!cand.length) continue;
+			// with Mega moves on, a plain item change never adds a second Mega stone (stones move via the Mega move)
+			const cand = d.items.filter(x => x.v !== t[i].item && !t.some(o => o.item === x.v) && !(opts.megaMoves && isStone(x.v))); if (!cand.length) continue;
 			const old = t[i].item, oldMoves = t[i].moves.slice(); t[i].item = pickW(cand);
 			if (!repair(t[i], db)) { t[i].item = old; t[i].moves = oldMoves; continue; }
 			const swapped = t[i].moves.filter(m => !oldMoves.includes(m));
@@ -424,4 +435,4 @@ function winRateSearch(packed, opponents, games, seedBase = 1, cfg) {
 }
 function mulberry(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-module.exports = { canLearn, GENERIC, dexSpecies: sp => dex.species.get(sp), isStone, megaList, sampleSet, newSet, setLabel, setSmartOpts, ladderField, MODE, setMode, spreadVariants, buildDB, standardSet, spreadFor, fromPaste, toPaste, pack, valid, coherent, repair, mutate, crossover, archetypeWeight, play, winRate, winRateVec, winRateGames, winRateSearch, mulberry, FORMAT };
+module.exports = { abilitiesOf, canLearn, GENERIC, dexSpecies: sp => dex.species.get(sp), isStone, megaList, sampleSet, newSet, setLabel, setSmartOpts, ladderField, MODE, setMode, spreadVariants, buildDB, standardSet, spreadFor, fromPaste, toPaste, pack, valid, coherent, repair, mutate, crossover, archetypeWeight, play, winRate, winRateVec, winRateGames, winRateSearch, mulberry, FORMAT };

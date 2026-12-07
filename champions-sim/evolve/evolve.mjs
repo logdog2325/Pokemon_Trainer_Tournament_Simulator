@@ -141,6 +141,15 @@ if (!isMainThread) {
 		const mopts = tw => ({ keepSpreads: FREE ? false : keepSpreads, freeSpreads: FREE, threats: tw, megaMoves: true, structure: STRUCT });
 		const pi = args.indexOf('--pop'); const POP = pi >= 0 ? Math.max(1, +args[pi + 1]) : EXPLORE ? 3 : 1;
 		const baseOf = sp => core.dexSpecies(sp).baseSpecies;
+		// combo partners that are rare in tournaments (e.g. Rotom-Heat: 5 teams, Discharge next to Mega Sceptile) still
+		// join the piece database when a locked Pokémon has the matching ability (Lightning Rod / Justified ...)
+		{
+			const lockedAb = new Set(best.team.filter(m => locks.some(l => l.species === m.species.replace(/-.*$/, '') && (l.slot === 'species' || l.slot === 'mon'))).flatMap(core.abilitiesOf));
+			const combo = [];
+			if (['justified', 'stamina', 'rattled'].some(a => lockedAb.has(a))) combo.push('Beat Up');
+			if (lockedAb.has('lightningrod')) combo.push('Discharge');
+			if (combo.length) { const dbAll = core.buildDB(w.RESULTS, 2); for (const sp of dbAll.list) if (!db.species[sp] && combo.some(mv => core.canLearn(sp, mv))) { db.species[sp] = dbAll.species[sp]; db.list.push(sp); } }
+		}
 		const dupItem = t => t.some((m, a) => t.some((o, b) => b !== a && o.item === m.item));
 		let seedsFromExplore = null;
 		if (EXPLORE) seedsFromExplore = await explore(EXPLORE);
@@ -152,20 +161,24 @@ if (!isMainThread) {
 			const real = metaTeams.map(x => x.team).concat(FORMAT_MODE === 'ladder' ? [] : core.ladderField().map(x => { try { return core.fromPaste(x.paste); } catch (e) { return null; } }).filter(Boolean));
 			const cooc = {}; let mx = 1;
 			for (const tm of real) if (tm.some(m => keepBase.has(baseOf(m.species)))) for (const m of tm) { const b = baseOf(m.species); if (keepBase.has(b)) continue; cooc[b] = (cooc[b] || 0) + 1; mx = Math.max(mx, cooc[b]); }
-			// Beat Up users are weighted up 3x next to Justified / Stamina / Rattled Pokémon (the Swords' engine)
-			const boostAb = start.some(m => isLocked(m) && /^(justified|stamina|rattled)$/i.test(String(m.ability).replace(/\s/g, '')));
-			const pw = sp => Math.sqrt(db.species[sp].teams) * (1 + 3 * (cooc[baseOf(sp)] || 0) / mx) * (boostAb && core.canLearn(sp, 'Beat Up') ? 3 : 1);
+			// combo partners weighted up: Beat Up users 3x next to Justified / Stamina / Rattled (the Swords' engine),
+			// Discharge users 4x next to Lightning Rod (Mega Sceptile)
+			const lockedAb = new Set(start.filter(isLocked).flatMap(core.abilitiesOf));
+			const boostBU = ['justified', 'stamina', 'rattled'].some(a => lockedAb.has(a)), boostDC = lockedAb.has('lightningrod');
+			const pw = sp => Math.sqrt(db.species[sp].teams) * (1 + 3 * (cooc[baseOf(sp)] || 0) / mx)
+				* (boostBU && core.canLearn(sp, 'Beat Up') ? 3 : 1) * (boostDC && core.canLearn(sp, 'Discharge') ? 4 : 1);
 			const pickW = arr => { const t2 = arr.reduce((a, x) => a + x.w, 0); let u = rng() * t2; for (const x of arr) { u -= x.w; if (u <= 0) return x.v; } return arr[0] && arr[0].v; };
-			const megas = core.megaList(db);
+			const fixed = start.find(m => isLocked(m) && core.isStone(m.item) && locks.some(l => l.species === m.species.replace(/-.*$/, '') && l.slot === 'item'));
+			const megas = fixed ? [{ species: fixed.species, stone: fixed.item, w: 1 }] : core.megaList(db);
 			const copy = t => t.map(m => Object.assign({}, m, { moves: m.moves.slice(), evs: Object.assign({}, m.evs) }));
 			const shells = [{ team: start, label: 'your team as is', mega: (start.find(m => core.isStone(m.item)) || {}).species || 'none' }];
 			for (let n = 1, guard = 0; shells.length < NS && guard < NS * 20; guard++) {
-				const mega = (n % 12 === 0) ? null : (n - 1 < megas.length ? megas[n - 1] : pickW(megas.map(x => ({ v: x, w: Math.sqrt(x.w) }))));
+				const mega = fixed ? megas[0] : (n % 12 === 0) ? null : (n - 1 < megas.length ? megas[n - 1] : pickW(megas.map(x => ({ v: x, w: Math.sqrt(x.w) }))));
 				const t = copy(start); const free = open.slice(); let ok = true; const parts = [];
 				if (mega) {
 					const j = t.findIndex(m => baseOf(m.species) === baseOf(mega.species));
 					if (j >= 0 && !free.includes(j)) {               // a locked Pokémon is this Mega: it takes the stone
-						if (t[j].species !== mega.species || locks.some(l => l.species === t[j].species.replace(/-.*$/, '') && l.slot === 'item')) { n++; continue; }
+						if (t[j].species !== mega.species || (t[j].item !== mega.stone && locks.some(l => l.species === t[j].species.replace(/-.*$/, '') && l.slot === 'item'))) { n++; continue; }
 						t[j].item = mega.stone; if (!core.repair(t[j], db)) { n++; continue; }
 					} else {
 						const j2 = j >= 0 ? j : free[Math.floor(rng() * free.length)]; free.splice(free.indexOf(j2), 1);

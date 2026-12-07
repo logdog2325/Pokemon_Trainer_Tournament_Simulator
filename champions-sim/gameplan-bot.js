@@ -480,7 +480,24 @@ class GameplanBot extends RandomPlayerAI {
 			const koBonus = foes.filter(f => this.estPct(me, id, f) * 0.75 >= 100 * f.hp / f.maxhp).length * (this._hSp ? this._W.spreadKO : 40);
 			// spread chip still lands when one foe Protects — humans click spread moves twice as often as the old rules
 			const both = this._hSp && foes.length >= 2 && foes.every(f => this.estPct(me, id, f) > 0) ? this._W.spreadBoth : 0;
-			best = { pct: total + koBonus + both, suffix: '' };
+			let allyTerm = 0;
+			// moves that also hit my OWN partner (Discharge, Earthquake, Surf...): the old scoring ignored the ally.
+			// Lightning Rod / Volt Absorb / Motor Drive / type immunity: no damage — and Lightning Rod (incl. a Mega
+			// Sceptile that Mega Evolves this turn, before moves) turns the Discharge into +1 Sp. Atk for the partner.
+			if (target === 'allAdjacent' && ally && !ally.fainted && !(this._cfg && this._cfg.allyAware === false)) {
+				const mm = b.dex.moves.get(id);
+				const allyMegaAb = () => { const it = ally.item && b.dex.items.get(ally.item); if (!it || !it.megaStone || /-Mega/.test(ally.species.name)) return '';
+					const ms = b.dex.species.get(it.megaStone[ally.species.name] || Object.values(it.megaStone)[0]); return ms.exists ? b.toID(ms.abilities['0']) : ''; };
+				const ab = b.toID(ally.ability), mab = allyMegaAb();
+				const rod = mm.type === 'Electric' && (ab === 'lightningrod' || mab === 'lightningrod');
+				const typeImmune = !b.dex.getImmunity(mm.type, ally) || this.abilityBlocks(mm, me, ally);
+				if (rod) { const special = ally.getStat('spa', false, true) >= ally.getStat('atk', false, true); allyTerm = special && (ally.boosts.spa || 0) < 6 ? 22 : 4; }
+				else if (!typeImmune) {
+					const dmg = this.estPct(me, id, ally) * 0.75, allyHp = 100 * ally.hp / ally.maxhp;
+					allyTerm = -dmg - (dmg >= allyHp ? 60 : 0);
+				}
+			}
+			best = { pct: total + koBonus + both + allyTerm, suffix: '' };
 		} else if (['self', 'adjacentAlly'].includes(target)) {
 			return { score: 0 };
 		} else {
