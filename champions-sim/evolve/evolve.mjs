@@ -191,7 +191,7 @@ if (!isMainThread) {
 				const parent = mem.best.team;
 				mem.best = { team: took.team, wr: mem.best.wr + took.dc, changes: mem.best.changes.concat([`round ${r}: ${took.change}`]) };
 				say(`${tag}round ${r}: ✅ ${took.change}  → ${(100 * mem.best.wr).toFixed(1)}%  (+${(100 * took.dc).toFixed(1)} ± ${(100 * took.sec).toFixed(1)} pts${took.sd != null ? `, search pilot ${took.sd >= 0 ? '+' : ''}${(100 * took.sd).toFixed(1)}` : ''})`);
-				mem.stale = 0; mem.nearMiss = mem.nearMiss.concat(fresh).filter(n => applyPatch(mem.best.team, n.patch)).sort((a, b) => b.d - a.d).slice(0, 6);
+				mem.stale = 0; mem.lastKept = r; mem.nearMiss = mem.nearMiss.concat(fresh).filter(n => applyPatch(mem.best.team, n.patch)).sort((a, b) => b.d - a.d).slice(0, 6);
 				void parent;
 			} else {
 				mem.stale++;
@@ -199,7 +199,11 @@ if (!isMainThread) {
 				say(`${tag}round ${r}: no change beat ${(100 * mem.best.wr).toFixed(1)}% (best try: ${kids[0] ? kids[0].change + ' ' + (kids[0].d >= 0 ? '+' : '') + (100 * kids[0].d).toFixed(1) + ' ± ' + (100 * kids[0].se).toFixed(1) + ' pts' : '-'})${note}${mem.stale >= 2 ? ` · stuck ${mem.stale} rounds → ${mem.stale >= 4 ? 'more children + ' : ''}double mutations` : ''}`);
 			}
 				}
-		for (let r = 1; r <= +roundsA; r++) {
+		// rounds: the requested number (8 = a regional's Swiss), extended up to +4 while the team is still improving
+		// (a change kept in one of the last 2 rounds); stops once 2 rounds pass with nothing kept
+		const MAXR = args.includes('--no-extend') ? +roundsA : +roundsA + 4;
+		for (let r = 1; r <= MAXR; r++) {
+			if (r > +roundsA) { const last = Math.max(...pop.map(m => m.lastKept || 0)); if (r - last > 2) break; say(`  (still improving — extra round ${r})`); }
 			for (const mem of pop) await step(mem, r);
 			if (POP > 1 && r % 3 === 0 && r < +roundsA) {
 				// migration: measure every member on the same dice, replace the weakest
