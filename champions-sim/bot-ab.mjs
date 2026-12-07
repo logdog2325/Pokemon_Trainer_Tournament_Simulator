@@ -14,7 +14,7 @@ const cA = JSON.parse(A), cB = JSON.parse(B);
 const pack = p => Teams.pack(Teams.import(autospread(p)));
 const names = Object.keys(META); let aw = 0, g = 0, ties = 0;
 for (let i = 0; i < +pairsArg; i++) {
-	const tA = pack(META[names[(i * 7) % names.length]]), tB = pack(META[names[(i * 11 + 3) % names.length]]);
+	const tA = pack(META[names[(i * 13) % names.length]]), tB = pack(META[names[(i * 29 + 7) % names.length]]);   // coprime strides: every team
 	for (const aIsP1 of [true, false]) {
 		// the SAME team pair is played with config A on side 1, then config A on side 2
 		const b = newBattle(tA, tB, [i + 1, 9, 17, 33]); let guard = 0;

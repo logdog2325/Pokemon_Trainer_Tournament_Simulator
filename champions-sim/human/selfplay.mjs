@@ -116,7 +116,7 @@ if (!isMainThread) {
 		const anchors = [{ label: 'current champion', opp: 'cur' }, { label: 'original net', opp: fs.existsSync(ANCHOR) ? ANCHOR : 'cur' }, { label: 'plain search', opp: 'prior' }];
 		const per = Math.max(10, Math.round(+gateArg / anchors.length)); const res = [];
 		for (const [ai, an] of anchors.entries()) {
-			const gjobs = []; for (let i = 0; i < per; i++) for (const aIsP1 of [true, false]) gjobs.push({ a: names[(i * 7 + ai * 31) % names.length], b: names[(i * 7 + 3 + ai * 31) % names.length], aIsP1, seed: [i + 1 + ai * 1000, 7, 13, 29], opp: an.opp });
+			const gjobs = []; for (let i = 0; i < per; i++) for (const aIsP1 of [true, false]) gjobs.push({ a: names[(i * 13 + ai * 31) % names.length], b: names[(i * 29 + 7 + ai * 31) % names.length], aIsP1, seed: [i + 1 + ai * 1000, 7, 13, 29], opp: an.opp });
 			const g = await run('gate', gjobs, cand);
 			const w = g.reduce((a, o) => a + o.w, 0), n = g.reduce((a, o) => a + o.n, 0); res.push({ label: an.label, rate: w / n, n });
 		}

@@ -55,9 +55,12 @@ function game(tA, tB, aIsP1, seed) {
 	}
 	return b.ended ? b.winner === b.sides[0].name ? 'p1' : b.winner === b.sides[1].name ? 'p2' : 'tie' : 'tie';
 }
+// ARENA_OFFSET: parallel copies each play a different slice of matchups (and dice) instead of repeating the same ones
+const OFF = +(process.env.ARENA_OFFSET || 0);
 const names = Object.keys(META); let aw = 0, g = 0; const t0 = Date.now();
-for (let i = 0; i < +pairsArg; i++) {
-	const tA = pack(META[names[(i * 7) % names.length]]), tB = pack(META[names[(i * 7 + 3) % names.length]]);
+for (let i = OFF; i < OFF + +pairsArg; i++) {
+	// strides coprime with the 105 archetypes (13 / 29): a stride of 7 only ever reached 15 teams / 15 matchups
+	const tA = pack(META[names[(i * 13) % names.length]]), tB = pack(META[names[(i * 29 + 7) % names.length]]);
 	for (const aIsP1 of [true, false]) {
 		const w = game(tA, tB, aIsP1, [i + 1, 7, 13, 29]); if (w === 'tie') continue;
 		g++; if ((w === 'p1') === aIsP1) aw++;
