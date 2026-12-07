@@ -18,6 +18,8 @@ if (!isMainThread) {
 	parentPort.postMessage(search ? core.winRateSearch(packed, opponents, games, seed) : core.winRateVec(packed, opponents, games, seed));
 } else {
 	const args = process.argv.slice(2); const fi = args.indexOf('--format'); const FMT = fi >= 0 ? args.splice(fi, 2)[1] : 'bo3';
+	const gi = args.indexOf('--smart-games'); const SG = gi >= 0 ? +args.splice(gi, 2)[1] : 2;
+	const so = args.indexOf('--smart-only'); const SMART_ONLY = so >= 0; if (so >= 0) args.splice(so, 1);
 	process.env.EVO_MODE = FMT;
 	const [file, species, ...items] = args;
 	const { META } = await import('../meta-teams.mjs'); const { autospread } = await import('../autospread.mjs');
@@ -43,9 +45,9 @@ if (!isMainThread) {
 		t[i].item = item; if (mv) t[i].moves = mv.split('/').map(x => x.trim()); else core.repair(t[i], db);
 		if (t.some((m, j) => j !== i && m.item === item)) { console.log(`${item}: skipped (Item Clause — a teammate holds it)`); continue; }
 		if (!core.valid(t)) { console.log(`${item}: not legal on this team`); continue; }
-		const v = await par(core.pack(t), ops, G, 4242, false);
-		let a = 0, tt = 0; v.forEach((x, k) => { a += x * W[k]; tt += W[k]; });
-		const sm = await par(core.pack(t), top.map(k => [].concat(ops[k])[0]), 2, 9100, true);
-		console.log(`${spec.split('=')[0].padEnd(14)} fast bot ${(100 * a / tt).toFixed(1)}%   smart bot ${(100 * sm).toFixed(1)}%   moves: ${t[i].moves.join(' / ')}`);
+		let fastTxt = '';
+		if (!SMART_ONLY) { const v = await par(core.pack(t), ops, G, 4242, false); let a = 0, tt = 0; v.forEach((x, k) => { a += x * W[k]; tt += W[k]; }); fastTxt = `fast bot ${(100 * a / tt).toFixed(1)}%   `; }
+		const sm = await par(core.pack(t), top.map(k => [].concat(ops[k])[0]), SG, 9100, true);
+		console.log(`${spec.split('=')[0].padEnd(14)} ${fastTxt}smart bot ${(100 * sm).toFixed(1)}% (${top.length * SG} games)   moves: ${t[i].moves.join(' / ')}`);
 	}
 }
