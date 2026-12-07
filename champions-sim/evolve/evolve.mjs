@@ -335,7 +335,9 @@ if (!isMainThread) {
 		const MAXR = args.includes('--no-extend') ? +roundsA : +roundsA + 4;
 		async function migrate(r) {
 				// migration: measure every member on the same dice, replace the weakest
-				for (const m of pop) m.mwr = await wr(core.pack(m.best.team), opponents, G, 6000 + r, false, W);
+				// the SMART bot decides who is replaced (the fast bot once replaced the smart bot's favourite)
+				if (smart) { const ops = top16.map(i => [].concat(opponents[i])[0]), ws = top16.map(i => W[i]); for (const m of pop) m.mwr = await wr(core.pack(m.best.team), ops, SG, 6000 + r, true, ws); }
+				else for (const m of pop) m.mwr = await wr(core.pack(m.best.team), opponents, G, 6000 + r, false, W);
 				pop.sort((a, b) => b.mwr - a.mwr);
 				const [p1, p2] = pop, worst = pop[pop.length - 1];
 				const x = JSON.stringify(p1.start) === JSON.stringify(p2.start) ? core.crossover(p1.start, { team: p1.best.team, change: p1.id }, { team: p2.best.team, change: p2.id }) : null;
@@ -343,7 +345,7 @@ if (!isMainThread) {
 				try { fs.appendFileSync(DETAIL, `replaced at migration after round ${r}: ${worst.id}\n${core.toPaste(worst.best.team)}\n`); } catch (e) {}
 				worst.best = { team: child, wr: p1.best.wr, changes: (x ? p1.best.changes.concat(p2.best.changes) : p1.best.changes).slice() };
 				worst.stale = 0; worst.nearMiss = []; worst.start = p1.start; worst.smartR = null; worst.vetoed = new Set(p1.vetoed || []);
-				say(`  migration after round ${r}: ${pop.map(m => `${m.id} ${(100 * m.mwr).toFixed(1)}%`).join(' · ')} → ${worst.id} becomes ${x ? `a cross of ${p1.id} + ${p2.id}` : `a copy of ${p1.id}`}`);
+				say(`  migration after round ${r}${smart ? ' (smart bot)' : ''}: ${pop.map(m => `${m.id} ${(100 * m.mwr).toFixed(1)}%`).join(' · ')} → ${worst.id} becomes ${x ? `a cross of ${p1.id} + ${p2.id}` : `a copy of ${p1.id}`}`);
 				pop.sort((a, b) => a.id < b.id ? -1 : 1);
 		}
 		const needMig = r => POP > 1 && r % 3 === 0 && r < +roundsA;
