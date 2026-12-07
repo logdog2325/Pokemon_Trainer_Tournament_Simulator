@@ -9,9 +9,9 @@
  *
  * Learning from WINNING play (WEIGHT=0 turns it off): each decision is weighted by
  *   rating  — the player's ladder rating (a 1650 player's click counts ~4x a 1200 player's), and
- *   impact  — how much that turn moved the player's win chance, per the replay-trained value model
- *             (value-model.json): clicks that swung the game toward the clicker count more, clicks
- *             followed by a collapse count less (advantage-weighted imitation).
+ *   impact  — how much the player's win chance moved over the following turns (decaying credit, LAMBDA,
+ *             default 0.75), per the replay-trained value model (value-model.json): a turn-1 play that sets up
+ *             a turn-3 KO gets credit too, not only the click that lands it (advantage-weighted imitation).
  *
  *   node champions-sim/human/train-policy.mjs <replayDir> [out=champions-sim/human/policy-net.json] [epochs=4] [selfplay.jsonl]
  */
@@ -87,15 +87,25 @@ function parse(log) {
 			if (!called) last[k] = mv;
 		}
 	}
-	// weight = rating x impact. Impact: change in the clicker's win chance from this turn to the next
-	// (the final result after the last turn), so clicks that swung the game toward the clicker count more.
+	// weight = rating x impact. Impact = how much the clicker's win chance moved over the turns AFTER the click,
+	// not just the next one: a turn-1 Tailwind / Trick Room / Protect read often pays off two or three turns later,
+	// so every later swing is credited back to earlier turns with a decaying share (lambda per turn, GAE-style):
+	//   adv(t) = sum_k lambda^k * (V[t+k+1] - V[t+k])      (the game's final result closes the chain)
+	// LAMBDA=0 is the old one-turn view; a lambda near 1 credits every click with the whole rest of the game.
 	const lastV = winner ? (winner === 'p1' ? 1 : 0) : null;
+	const LAMBDA = process.env.LAMBDA != null ? +process.env.LAMBDA : 0.75;
+	const maxT = V.length - 1;
 	const weightOf = d => {
 		if (!WEIGHT) return 1;
 		const sd = side(d.k); const r = clamp((rating[sd] - 1100) / 300, 0.3, 2);
 		let imp = 1;
 		if (VM && V[d.turn] != null) {
-			const nxt = V[d.turn + 1] != null ? V[d.turn + 1] : lastV; if (nxt != null) { const adv = (nxt - V[d.turn]) * (sd === 'p1' ? 1 : -1); imp = clamp(Math.exp(3 * adv), 0.4, 2.5); }
+			let adv = 0, f = 1;
+			for (let t = d.turn; t <= maxT && f > 0.01; t++) {
+				const cur = V[t], nxt = t + 1 <= maxT ? V[t + 1] : lastV; if (cur == null || nxt == null) break;
+				adv += f * (nxt - cur); f *= LAMBDA;
+			}
+			adv *= sd === 'p1' ? 1 : -1; imp = clamp(Math.exp(3 * adv), 0.4, 2.5);
 		}
 		return r * imp;
 	};
