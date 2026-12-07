@@ -13,7 +13,8 @@ const [A = '{}', B = '{"humanize":false}', pairsArg = '60'] = process.argv.slice
 const cA = JSON.parse(A), cB = JSON.parse(B);
 const pack = p => Teams.pack(Teams.import(autospread(p)));
 const names = Object.keys(META); let aw = 0, g = 0, ties = 0;
-for (let i = 0; i < +pairsArg; i++) {
+const OFF = +(process.env.ARENA_OFFSET || 0);   // parallel copies play different matchups
+for (let i = OFF; i < OFF + +pairsArg; i++) {
 	const tA = pack(META[names[(i * 13) % names.length]]), tB = pack(META[names[(i * 29 + 7) % names.length]]);   // coprime strides: every team
 	for (const aIsP1 of [true, false]) {
 		// the SAME team pair is played with config A on side 1, then config A on side 2

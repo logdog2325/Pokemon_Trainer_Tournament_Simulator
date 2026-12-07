@@ -23,6 +23,21 @@ const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const { PolicyNet, viewFromBattle } = require('./human/policy-net.js');
 let DEFAULT_NET = null;
 try { DEFAULT_NET = PolicyNet.fromJSON(require('./human/policy-net.json')); } catch (e) { DEFAULT_NET = null; }
+// Team preview learned from replays (human/preview-prior.mjs): how often real players bring / lead each species,
+// overall and against each opposing species. Weight via config.previewPrior (0 = off; PREVIEW_W after its gate).
+let PREVIEW_PRIOR = null;
+try { PREVIEW_PRIOR = require('./human/preview-prior.json'); } catch (e) { PREVIEW_PRIOR = null; }
+const PREVIEW_W = 0;
+// smoothed log-odds that a strong player brings (f=1) / leads (f=2) species `me` into the opposing six
+function previewLogit(me, foes, f) {
+	if (!PREVIEW_PRIOR) return 0;
+	const look = names => { for (const n of names) if (PREVIEW_PRIOR.species[n]) return n; return null; };
+	const k = look(me); if (!k) return 0;
+	const e = PREVIEW_PRIOR.species[k]; const p0 = (e[f] + 1) / (e[0] + 2);
+	let acc = 0, n = 0;
+	for (const fo of foes) { const v = PREVIEW_PRIOR.vs[k + '|' + fo]; const p = v ? (v[f] + 5 * p0) / (v[0] + 5) : p0; acc += Math.log(p / (1 - p)); n++; }
+	return n ? acc / n : Math.log(p0 / (1 - p0));
+}
 const NET_WEIGHT = +((typeof process !== "undefined" && process.env && process.env.NET_WEIGHT) || 60);   // a move the net is sure a strong player clicks gains up to +60 (a KO is worth ~+60)
 
 const PROTECT_IDS = ['protect', 'detect', 'kingsshield', 'spikyshield', 'banefulbunker', 'silktrap', 'burningbulwark'];
@@ -780,13 +795,19 @@ class GameplanBot extends RandomPlayerAI {
 			const off = mon ? Math.max(mon.getStat('atk', false, true), mon.getStat('spa', false, true)) : 0;
 			val += off / 4;
 			val += matchupVal(mon, moves);                                          // adapt the bring to the opponent's six
+			// what strong players actually bring into this six (replays): +W per unit of log-odds
+			const ppw = this._cfg && this._cfg.previewPrior != null ? this._cfg.previewPrior : PREVIEW_W;
+			const myNames = mon ? [mon.species.name, mon.species.baseSpecies] : [];
+			const foeNames = foe6.map(f => f.species.name);
+			const leadLo = ppw && mon ? previewLogit(myNames, foeNames, 2) : 0;
+			if (ppw && mon) val += ppw * previewLogit(myNames, foeNames, 1);
 			// does this mon shield a co-lead setter? redirection, Fake Out, or a priority-blocking ability
 			const guardsSetter = moves.some(m => ['ragepowder', 'followme', 'fakeout'].includes(m))
 				|| ['armortail', 'queenlymajesty', 'dazzling', 'intimidate'].includes(ability);
 			const hasTR = moves.includes('trickroom');
 			const spe = mon ? mon.getStat('spe', false, true) : 100;
 			const hasTW = moves.includes('tailwind');
-			return { i: i + 1, val, isSpeedCtrl, guardsSetter, hasMega, hasTR, hasTW, spe, off };
+			return { i: i + 1, val, isSpeedCtrl, guardsSetter, hasMega, hasTR, hasTW, spe, off, leadLo, ppw };
 		}).sort((a, b) => b.val - a.val);
 		// MODE: a team with Trick Room picks between a Trick Room four (setter + its slowest hitters)
 		// and a fast four (no setter: Tailwind / naturally fast mons), whichever fits THIS opponent.
@@ -849,6 +870,8 @@ class GameplanBot extends RandomPlayerAI {
 			leads = [setter, partner, ...rest];
 		} else {
 			leads = bring.slice();
+			// no speed-control plan to build the leads around: lead what strong players lead into this six
+			if (leads.length && leads[0].ppw) leads.sort((a, b) => (b.val + b.ppw * b.leadLo) - (a.val + a.ppw * a.leadLo));
 			if (this._vary && leads.length > 1 && Math.random() < 0.5) [leads[0], leads[1]] = [leads[1], leads[0]];
 		}
 		// Commander: Dondozo + Tatsugiri only work together — bring both and lead them side by side
