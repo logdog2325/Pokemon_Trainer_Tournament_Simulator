@@ -50,10 +50,20 @@ function megaList(db) {
 	for (const sp of db.list) for (const it of db.species[sp].items) if (isStone(it.v)) out.push({ species: sp, stone: it.v, w: Math.max(1, db.species[sp].teams * it.w / 100) });
 	return out.sort((a, b) => b.w - a.w);
 }
+// team synergy: moves real teams rarely run in general but that THIS team's partners make strong get their
+// usage weight multiplied (Beat Up into Justified / Stamina / Rattled partners: Swords of Justice + Whimsicott)
+const tid = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+function synergy(team, slot, move) {
+	if (!team) return 1;
+	const allyAb = new Set(team.filter((m, k) => k !== slot).map(m => tid(m.ability)));
+	if (tid(move) === 'beatup' && (allyAb.has('justified') || allyAb.has('stamina') || allyAb.has('rattled'))) return 8;
+	return 1;
+}
 // a real but VARIED set: the species' core moves (run by >= 50% of its teams) plus usage-weighted fill-ins,
 // a usage-weighted item and nature — so a newcomer can be tried in more than its single most common build
-function sampleSet(db, species, rng, stone = null) {
-	const d = db.species[species]; if (!d) return null;
+function sampleSet(db, species, rng, stone = null, team = null, slot = -1) {
+	const d0 = db.species[species]; if (!d0) return null;
+	const d = Object.assign({}, d0, { moves: d0.moves.map(x => ({ v: x.v, w: Math.min(100, x.w * synergy(team, slot, x.v)) })).sort((a, b) => b.w - a.w) });
 	const wpick = arr => { if (!arr.length) return null; const t = arr.reduce((a, x) => a + x.w, 0); let u = rng() * t; for (const x of arr) { u -= x.w; if (u <= 0) return x.v; } return arr[0].v; };
 	const moves = d.moves.filter(x => x.w >= 50).slice(0, 4).map(x => x.v);
 	const rest = d.moves.filter(x => !moves.includes(x.v) && x.w >= 5);      // fill-ins: moves at least 5% of its teams run
@@ -67,7 +77,7 @@ function sampleSet(db, species, rng, stone = null) {
 // calculated spread when threats are given. Returns { set, how } or null.
 function newSet(db, species, rng, team, slot, opts = {}) {
 	for (let tries = 0; tries < 8; tries++) {
-		const set = sampleSet(db, species, rng, opts.stone); if (!set) return null;
+		const set = sampleSet(db, species, rng, opts.stone, team, slot); if (!set) return null;
 		if (!opts.stone && (!set.item || team.some((o, k) => k !== slot && o.item === set.item))) {
 			// its own real items first; a Pokémon only ever seen as a Mega gets a common general-purpose item
 			const free = v => !team.some((o, k) => k !== slot && o.item === v);
@@ -160,7 +170,7 @@ function mutate(team, db, rng, locks = [], opts = {}) {
 		let kind = Math.floor(rng() * (opts.megaMoves ? (opts.structure ? 9 : 7) : 6)); if (kind === 7) kind = 5; if (kind === 8) kind = 6;
 		if (kind <= 1 && d) {                                             // move (twice as likely: most real changes are moves)
 			const j = Math.floor(rng() * 4); const old = t[i].moves[j]; if (locked(i, 'move', old)) continue;
-			const cand = d.moves.filter(x => !t[i].moves.includes(x.v)); if (!cand.length) continue;
+			const cand = d.moves.filter(x => !t[i].moves.includes(x.v)).map(x => ({ v: x.v, w: x.w * synergy(t, i, x.v) })); if (!cand.length) continue;
 			t[i].moves[j] = pickW(cand); if (badMoves(t[i]).length) { t[i].moves[j] = old; continue; }
 			return { team: t, change: `${t[i].species}: ${old} → ${t[i].moves[j]}` };
 		}
