@@ -141,12 +141,17 @@ if (!isMainThread) {
 			}
 			// near-miss memory: earlier promising changes re-tested on today's team, singly and in pairs
 			const live = mem.nearMiss.map(n => ({ n, t: applyPatch(mem.best.team, n.patch) })).filter(x => x.t);
-			for (const x of live) kids.push({ team: x.t, change: `${x.n.change} (near-miss, retried)` });
+			for (const x of live) kids.push({ team: x.t, change: `${x.n.change} (near-miss, retried)`, prior: x.n.ev, basechange: x.n.change });
 			for (let a2 = 0; a2 < live.length; a2++) for (let b2 = a2 + 1; b2 < live.length && kids.length < nKids + 10; b2++) {
 				const t = applyPatch(live[a2].t, live[b2].n.patch); if (t && core.valid(t) && core.coherent(t)) kids.push({ team: t, change: `${live[a2].n.change} + ${live[b2].n.change} (near-miss combo)` });
 			}
 			const pg = await wrGames(core.pack(mem.best.team), opponents, G, seedR);
 			for (const k of kids) Object.assign(k, pairedDiff(await wrGames(core.pack(k.team), opponents, G, seedR), pg, W));
+			// evidence pooling: a near-miss retried in a later round adds its new paired result to the earlier ones
+			// (inverse-variance), so a change that's consistently +4 eventually becomes significant
+			for (const k of kids) { const w1 = 1 / Math.max(k.se, 1e-3) ** 2;
+				if (k.prior) { k.ev = { w: k.prior.w + w1, wd: k.prior.wd + w1 * k.d, n: (k.prior.n || 1) + 1 }; k.d = k.ev.wd / k.ev.w; k.se = Math.sqrt(1 / k.ev.w); if (k.ev.n > 1) k.change = `${k.basechange} (pooled over ${k.ev.n} rounds)`; }
+				else k.ev = { w: w1, wd: w1 * k.d, n: 1 }; }
 			kids.sort((a, b) => b.d / (b.se || 1) - a.d / (a.se || 1));
 			const x = kids.length >= 2 && kids[0].d > 0 && kids[1].d > 0 ? core.crossover(mem.best.team, kids[0], kids[1]) : null;
 			if (x && core.valid(x.team) && core.coherent(x.team)) { Object.assign(x, pairedDiff(await wrGames(core.pack(x.team), opponents, G, seedR), pg, W)); kids.push(x); kids.sort((a, b) => b.d / (b.se || 1) - a.d / (a.se || 1)); }
@@ -179,7 +184,9 @@ if (!isMainThread) {
 				took = Object.assign(k, { dc, sec }); break;
 			}
 			// remember the best positive non-accepted changes as patches against the parent they came from
-			const fresh = kids.filter(k => k !== took && k.d > 0 && !/near-miss/.test(k.change)).slice(0, 6).map(k => ({ patch: patchOf(k, mem.best.team), change: k.change, d: k.d }));
+			const fresh = kids.filter(k => k !== took && k.d > 0 && !/combo/.test(k.change)).slice(0, 6).map(k => ({ patch: patchOf(k, mem.best.team), change: k.basechange || k.change, d: k.d, ev: k.ev }))
+				.filter((n, i, arr) => arr.findIndex(o => o.change === n.change) === i);
+			mem.nearMiss = mem.nearMiss.filter(n => !fresh.some(f => f.change === n.change));   // replace with the pooled version
 			if (took) {
 				const parent = mem.best.team;
 				mem.best = { team: took.team, wr: mem.best.wr + took.dc, changes: mem.best.changes.concat([`round ${r}: ${took.change}`]) };
@@ -204,6 +211,29 @@ if (!isMainThread) {
 				worst.best = { team: child, wr: p1.best.wr, changes: (x ? p1.best.changes.concat(p2.best.changes) : p1.best.changes).slice() };
 				worst.stale = 0; worst.nearMiss = [];
 				say(`  migration after round ${r}: ${pop.map(m => `${m.id} ${(100 * m.mwr).toFixed(1)}%`).join(' · ')} → ${worst.id} becomes ${x ? `a cross of ${p1.id} + ${p2.id}` : `a copy of ${p1.id}`}`);
+			}
+		}
+		// CLEAN-UP (smart bot): every Pokémon slot that differs from the start team is reverted one at a time; if the
+		// team does at least +1 pt better WITHOUT that change (96 paired smart games), the change is dropped. Repeat
+		// until nothing improves. (Lesson from the Latios run: changes judged one by one can combine badly.)
+		if (smart && !args.includes('--no-cleanup')) {
+			for (const mem of pop) {
+				const ops = top16.map(i => [].concat(opponents[i])[0]), ws = top16.map(i => W[i]);
+				let improved = true, pass = 0;
+				while (improved && pass++ < 4) {
+					improved = false;
+					const cur = await wr(core.pack(mem.best.team), ops, 4, 8800 + pass, true, ws);
+					const slots = mem.best.team.map((m, i) => JSON.stringify(m) !== JSON.stringify(start[i]) ? i : -1).filter(i => i >= 0);
+					let bestRev = null;
+					for (const i of slots) {
+						const t = mem.best.team.slice(); t[i] = start[i];
+						if (!core.valid(t) || !core.coherent(t) || t.some((m, j) => j !== i && m.item === t[i].item)) continue;
+						const v = await wr(core.pack(t), ops, 4, 8800 + pass, true, ws);
+						say(`  clean-up: without the change to ${start[i].species} → ${(100 * v).toFixed(1)}% vs ${(100 * cur).toFixed(1)}% with it`);
+						if (v >= cur + 0.01 && (!bestRev || v > bestRev.v)) bestRev = { i, t, v };
+					}
+					if (bestRev) { say(`  clean-up: ✂ dropped the change to ${start[bestRev.i].species} (smart bot ${(100 * cur).toFixed(1)}% → ${(100 * bestRev.v).toFixed(1)}%)`); mem.best.team = bestRev.t; mem.best.changes.push(`clean-up: reverted ${start[bestRev.i].species}`); improved = true; }
+				}
 			}
 		}
 		// final: the best member, measured on the same dice

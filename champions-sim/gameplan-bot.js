@@ -33,7 +33,7 @@ let HIDDEN_PRIOR = {};
 // fast bot plays more like the slow one). Defaults = the hand-set values.
 const DEFAULT_W = { protectThreat: 44, protectTW: 30, protectFakeOut: 30, protectDouble: 26, protectIdle: 8,
 	spreadKO: 50, spreadBoth: 10, koSolo: 60, koCombined: 45, dangerMult: 0.35, tailwindT1: 90, fakeOutT1: 55,
-	switchBelow: 30, trBase: 110, recoilPen: 0 };
+	switchBelow: 30, trBase: 110, recoilPen: 0, itemTerrain: 1 };
 let TUNED_W = {};
 try { TUNED_W = require('./human/bot-weights.json'); } catch (e) { TUNED_W = {}; }
 function setHiddenPrior(table) { HIDDEN_PRIOR = table || {}; }
@@ -280,6 +280,19 @@ class GameplanBot extends RandomPlayerAI {
 		if ((w === 'sunnyday' || w === 'desolateland')) { if (m.type === 'Fire') mod *= 1.5; if (m.type === 'Water') mod *= 0.5; }
 		if ((w === 'raindance' || w === 'primordialsea')) { if (m.type === 'Water') mod *= 1.5; if (m.type === 'Fire') mod *= 0.5; }
 		if (item === 'lifeorb') mod *= 1.3;
+		// type-boosting items (Miracle Seed, Mystic Water, Charcoal, Fairy Feather, ...) +20%: the fast bot used to
+		// ignore them, so it thought swapping Miracle Seed for Assault Vest cost nothing (the smart bot disagreed)
+		const itData = attacker.item && this._W.itemTerrain ? b.dex.items.get(attacker.item) : null;
+		if (itData) {
+			const boosts = { 'Miracle Seed': 'Grass', 'Mystic Water': 'Water', 'Charcoal': 'Fire', 'Fairy Feather': 'Fairy', 'Magnet': 'Electric', 'Never-Melt Ice': 'Ice', 'Black Belt': 'Fighting', 'Poison Barb': 'Poison', 'Soft Sand': 'Ground', 'Sharp Beak': 'Flying', 'Twisted Spoon': 'Psychic', 'Silver Powder': 'Bug', 'Hard Stone': 'Rock', 'Spell Tag': 'Ghost', 'Dragon Fang': 'Dragon', 'Black Glasses': 'Dark', 'Metal Coat': 'Steel', 'Silk Scarf': 'Normal' };
+			if (boosts[itData.name] === m.type) mod *= 1.2;
+		}
+		// terrain: Grassy / Electric / Psychic boost their type 1.3x for grounded attackers; Misty halves Dragon
+		const ter = this._W.itemTerrain ? b.field.terrain : ''; const grounded = attacker.isGrounded ? attacker.isGrounded() : true;
+		if (grounded && ((ter === 'grassyterrain' && m.type === 'Grass') || (ter === 'electricterrain' && m.type === 'Electric') || (ter === 'psychicterrain' && m.type === 'Psychic'))) mod *= 1.3;
+		if (ter === 'mistyterrain' && m.type === 'Dragon' && (defender.isGrounded ? defender.isGrounded() : true)) mod *= 0.5;
+		// Assault Vest on the defender: 1.5x Sp. Def vs special attacks
+		if (this._W.itemTerrain && !phys && defender.item && b.toID(defender.item) === 'assaultvest') mod /= 1.5;
 		if (item === 'choiceband' && phys) mod *= 1.5;
 		if (item === 'choicespecs' && !phys) mod *= 1.5;
 		if (item === 'expertbelt' && eff > 0) mod *= 1.2;
