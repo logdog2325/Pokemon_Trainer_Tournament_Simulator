@@ -156,6 +156,8 @@ if (!isMainThread) {
 			if (['justified', 'stamina', 'rattled'].some(a => lockedAb.has(a))) combo.push('Beat Up');
 			if (lockedAb.has('lightningrod')) combo.push('Discharge');
 			if (combo.length) { const dbAll = core.buildDB(w.RESULTS, 2); for (const sp of dbAll.list) if (!db.species[sp] && combo.some(mv => core.canLearn(sp, mv))) { db.species[sp] = dbAll.species[sp]; db.list.push(sp); } }
+			// a locked Pokémon that's rare in tournaments (Mega Feraligatr: 2 teams) still gets its real moves / items / natures
+			{ const dbAll = core.buildDB(w.RESULTS, 1); for (const m of best.team) if (!db.species[m.species] && dbAll.species[m.species]) db.species[m.species] = dbAll.species[m.species]; }
 		}
 		const dupItem = t => t.some((m, a) => t.some((o, b) => b !== a && o.item === m.item));
 		let seedsFromExplore = null;
