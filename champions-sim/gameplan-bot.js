@@ -344,7 +344,10 @@ class GameplanBot extends RandomPlayerAI {
 				const hits = this.mySide.pokemon.filter(p => p && !p.fainted && !p.status && (this.brought(this.mySide).includes(p))).length;
 				const room = 6 - (ally.boosts[stat] || 0);
 				const gain = Math.min(hits, room);
-				const physical = Math.max(ally.getStat('atk', false, true), 1) >= ally.getStat('spa', false, true);
+				// +Attack only matters if the partner has attacks that USE Attack: Body Press hits with Defense and Foul
+				// Play with the target's Attack, so a Body Press Cobalion gains little from Justified boosts
+				const usesAtk = (ally.moveSlots || []).some(ms => { const mm = b.dex.moves.get(ms.id); return mm.category === 'Physical' && !mm.overrideOffensiveStat && !mm.overrideOffensivePokemon; });
+				const physical = Math.max(ally.getStat('atk', false, true), 1) >= ally.getStat('spa', false, true) && usesAtk;
 				const healthy = ally.hp / ally.maxhp > 0.35;
 				if (gain >= 2 && healthy && (stat !== 'atk' || physical)) return { score: 40 + 18 * gain, suffix: ` -${(mIdx ^ 1) + 1}`, ally: true };
 			}
