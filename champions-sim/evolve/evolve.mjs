@@ -144,6 +144,7 @@ if (!isMainThread) {
 				if (m && core.valid(m.team) && core.coherent(m.team)) kids.push(m);
 			}
 			// near-miss memory: earlier promising changes re-tested on today's team, singly and in pairs
+			if (mem.vetoed) { mem.nearMiss = mem.nearMiss.filter(n => !mem.vetoed.has(n.change)); for (let q = kids.length - 1; q >= 0; q--) if (mem.vetoed.has(kids[q].change)) kids.splice(q, 1); }
 			const live = mem.nearMiss.map(n => ({ n, t: applyPatch(mem.best.team, n.patch) })).filter(x => x.t);
 			for (const x of live) kids.push({ team: x.t, change: `${x.n.change} (near-miss, retried)`, prior: x.n.ev, basechange: x.n.change });
 			for (let a2 = 0; a2 < live.length; a2++) for (let b2 = a2 + 1; b2 < live.length && kids.length < nKids + 10; b2++) {
@@ -180,7 +181,9 @@ if (!isMainThread) {
 					// ">= 0" bar, a neutral change (smart +0.2) slipped through and the final smart check came out worse
 					if (mem.smartR !== r) { mem.smartR = r; mem.smartBase = await wr(core.pack(mem.best.team), ops, 4, 9000 + r, true, ws); }
 					const sd = await wr(core.pack(k.team), ops, 4, 9000 + r, true, ws) - mem.smartBase;
-					if (sd < 0.01) { note = ` (${k.change}: fast bot +${(100 * dc).toFixed(1)} but smart bot ${(100 * sd).toFixed(1)} pts — not kept)`; detail(`   → smart bot: ${k.change}: ${(100 * sd).toFixed(1)} pts — rejected`); continue; }
+					if (sd < 0.01) { note = ` (${k.change}: fast bot +${(100 * dc).toFixed(1)} but smart bot ${(100 * sd).toFixed(1)} pts — not kept)`; detail(`   → smart bot: ${k.change}: ${(100 * sd).toFixed(1)} pts — rejected`);
+						// smart-bot veto: never re-propose this change (it would waste the next round's smart-bot time)
+						(mem.vetoed = mem.vetoed || new Set()).add(k.basechange || k.change.replace(/ \((near-miss.*|pooled.*)\)$/, '')); continue; }
 					detail(`   → smart bot: ${k.change}: +${(100 * sd).toFixed(1)} pts — confirmed`);
 					k.sd = sd;
 				}
