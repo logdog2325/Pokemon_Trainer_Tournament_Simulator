@@ -3,7 +3,9 @@
  * identical. Choice items / Assault Vest repair the set (Protect / status -> the species' most-used real
  * attacks). Scored by the fast bot vs every archetype (paired dice, usage-weighted) and by the smart (search)
  * bot vs the 24 most-faced archetypes, in the chosen format.
- *   node champions-sim/evolve/item-test.mjs <paste.txt> <Species> "Item A" "Item B" ... [--format bo3|ladder]
+ *   node champions-sim/evolve/item-test.mjs <paste.txt> <Species> "Item A" "Item B=Move1/Move2/Move3/Move4" ... [--format bo3|ladder]
+ *   "Item=moves" sets that exact moveset (no auto-repair); a plain item keeps the current moves (repaired for
+ *   Choice / Assault Vest).
  */
 import fs from 'fs'; import os from 'os'; import path from 'path';
 import { fileURLToPath } from 'url'; import { createRequire } from 'module';
@@ -35,14 +37,15 @@ if (!isMainThread) {
 	const base = core.fromPaste(fs.readFileSync(file, 'utf8'));
 	const i = base.findIndex(m => m.species.replace(/-.*$/, '') === species); if (i < 0) { console.error('species not on team'); process.exit(1); }
 	console.log(`# ${species} item test (${FMT === 'bo3' ? 'tournament best of 3' : FMT}) — everything else identical`);
-	for (const item of items) {
+	for (const spec of items) {
+		const [item, mv] = spec.split('=');
 		const t = base.map(m => Object.assign({}, m, { moves: m.moves.slice() }));
-		t[i].item = item; core.repair(t[i], db);
+		t[i].item = item; if (mv) t[i].moves = mv.split('/').map(x => x.trim()); else core.repair(t[i], db);
 		if (t.some((m, j) => j !== i && m.item === item)) { console.log(`${item}: skipped (Item Clause — a teammate holds it)`); continue; }
 		if (!core.valid(t)) { console.log(`${item}: not legal on this team`); continue; }
 		const v = await par(core.pack(t), ops, G, 4242, false);
 		let a = 0, tt = 0; v.forEach((x, k) => { a += x * W[k]; tt += W[k]; });
 		const sm = await par(core.pack(t), top.map(k => [].concat(ops[k])[0]), 2, 9100, true);
-		console.log(`${item.padEnd(14)} fast bot ${(100 * a / tt).toFixed(1)}%   smart bot ${(100 * sm).toFixed(1)}%   moves: ${t[i].moves.join(' / ')}`);
+		console.log(`${spec.split('=')[0].padEnd(14)} fast bot ${(100 * a / tt).toFixed(1)}%   smart bot ${(100 * sm).toFixed(1)}%   moves: ${t[i].moves.join(' / ')}`);
 	}
 }
