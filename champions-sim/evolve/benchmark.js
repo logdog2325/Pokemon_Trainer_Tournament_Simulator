@@ -54,6 +54,32 @@ function maxRoll(P, moveId, defStat, hpP, defP, def) {
 	b.randomizer = orig;
 	return { dmg: typeof dm === 'number' ? dm : 0, hp: d.maxhp };
 }
+// KO benchmark: fewest attacking points so our move OHKOs `target` on EVERY roll (the lowest roll, 85%, still
+// KOs). Our mon is the attacker here. Returns { pts, stat } or null (impossible at 32 / already KOs at 0).
+function koPoints(mon, moveId, target) {
+	const mv = dex.moves.get(moveId); if (mv.category === 'Status') return null;
+	const stat = mv.overrideOffensiveStat || (mv.category === 'Physical' ? 'atk' : 'spa');
+	if (mv.overrideOffensivePokemon === 'target') return null;
+	const P = pair(mon, target); const { b, a, d } = P;
+	const at = pts => {
+		a.storedStats[stat] = stOf(a.species.baseStats[stat], pts, natMult(mon.nature, stat)); d.hp = d.maxhp;
+		b.field.clearWeather(); b.field.clearTerrain();
+		if (/Charizard-Mega-Y/.test(a.species.name)) b.field.setWeather('sunnyday', a);
+		if (a.species.baseSpecies === 'Rillaboom' && mv.type === 'Grass') b.field.setTerrain('grassyterrain', a);
+		const orig = b.randomizer; b.randomizer = base2 => Math.trunc(Math.trunc(base2 * 85) / 100);    // LOWEST roll
+		const move = b.dex.getActiveMove(moveId); move.willCrit = false;
+		if (['allAdjacentFoes', 'allAdjacent'].includes(move.target)) move.spreadHit = true;
+		b.activePokemon = a; b.activeTarget = d; b.activeMove = move;
+		b.singleEvent('ModifyType', move, null, a, d, move, move); b.singleEvent('ModifyMove', move, null, a, d, move, move);
+		b.runEvent('ModifyType', a, d, move, move); b.runEvent('ModifyMove', a, d, move);
+		let dmg = 0;
+		if (d.runImmunity(move, false) && b.singleEvent('TryHit', d.getAbility(), d.abilityState, d, a, move) !== null) { const r = b.actions.getDamage(a, d, move, true); dmg = typeof r === 'number' ? r : 0; }
+		b.randomizer = orig; return dmg >= d.maxhp;
+	};
+	if (at(0)) return null;          // already a guaranteed OHKO with no investment
+	for (let p = 1; p <= 32; p++) if (at(p)) return { pts: p, stat };
+	return null;
+}
 // fewest HP + Def/SpD points that survive the max roll; null if impossible (or not needed: { total: 0 })
 function solve(att, moveId, def) {
 	const mv = dex.moves.get(moveId); if (mv.category === 'Status') return null;   // incl. variable-power moves (Heavy Slam, Low Kick)
@@ -119,7 +145,15 @@ function benchmarkSpread(mon, threats, rng, tries = 14) {
 	const tot = pool.reduce((a, t) => a + t.w, 0); if (!tot) return null;
 	const nat = dex.natures.get(mon.nature);
 	for (let i = 0; i < tries; i++) {
-		let bulk, label;
+		let bulk, label, ko = null;
+		// KO line first (35%): the fewest Atk/SpA points that OHKO a real field Pokémon 16/16 with one of our attacks
+		if (rng() < 0.35) {
+			const attacks = mon.moves.filter(m => dex.moves.get(m).category !== 'Status');
+			for (let k = 0; k < 6 && !ko && attacks.length; k++) {
+				const t = pool[Math.floor(rng() * pool.length)]; const mv = attacks[Math.floor(rng() * attacks.length)];
+				try { const r = koPoints(mon, mv, t.mon); if (r && r.pts <= 32) ko = Object.assign(r, { target: nm(t), move: dex.moves.get(mv).name }); } catch (e) {}
+			}
+		}
 		try {
 			if (rng() < 0.4) {                                           // two benchmarks: one physical + one special
 				const a = drawAttack(pool, tot, rng, 'Physical'), b = drawAttack(pool, tot, rng, 'Special'); if (!a || !b) continue;
@@ -131,19 +165,36 @@ function benchmarkSpread(mon, threats, rng, tries = 14) {
 				bulk = s1; label = `survive ${nm(a.th)}'s ${dex.moves.get(a.mv).name} 16/16 → ${s1.hp} HP / ${s1[s1.defStat]} ${s1.defStat === 'def' ? 'Def' : 'SpD'}`;
 			}
 		} catch (e) { continue; }
+		// with a KO line, bulk must fit next to it (66 points total)
+		if (ko && bulk.total + ko.pts > 66) continue;
 		// Speed benchmark (not on -Spe natures): outspeed a real field Pokémon with the points left
 		let sp = 0;
 		if (nat.minus !== 'spe' && rng() < 0.5) {
-			const left = 66 - bulk.total;
+			const left = 66 - bulk.total - (ko ? ko.pts : 0);
 			for (let k = 0; k < 6; k++) {
 				const t = pool[Math.floor(rng() * pool.length)]; const r = speedPoints(mon, t.mon);
 				if (r && r.pts > 0 && r.pts <= Math.min(32, left)) { sp = r.pts; label += `; outspeed ${nm(t)} (${r.theirs}) with ${r.pts} Spe`; break; }
 			}
 		}
-		const evs = spreadAround(mon, bulk, sp);
+		let evs;
+		if (ko) {
+			// KO-benchmarked offense: exactly the KO points, bulk as solved, Speed line, leftovers -> Speed (or unassigned)
+			evs = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
+			evs.hp = bulk.hp; if (bulk.defStat) evs[bulk.defStat] = bulk[bulk.defStat]; else { evs.def = bulk.def || 0; evs.spd = bulk.spd || 0; }
+			evs[ko.stat] = ko.pts; let left = 66 - bulk.total - ko.pts;
+			if (sp) { evs.spe += Math.min(sp, left); left -= Math.min(sp, left); }
+			const sp0 = evs.spe;
+			if (nat.minus !== 'spe' && left > 0) { const add = Math.min(32 - evs.spe, left); evs.spe += add; left -= add; }
+			// anything still left: more offense on top of the KO line (never into unbenchmarked bulk)
+			if (left > 0) { const add = Math.min(32 - evs[ko.stat], left); evs[ko.stat] += add; left -= add; }
+			label = `OHKO ${ko.target} with ${ko.move} → ${ko.pts} ${ko.stat === 'atk' ? 'Atk' : 'SpA'}; ${label}`;
+			const extra = [evs.spe > sp0 ? `${evs.spe - sp0} more spe` : '', evs[ko.stat] > ko.pts ? `${evs[ko.stat] - ko.pts} more ${ko.stat}` : ''].filter(Boolean);
+			return { evs, label: label + (extra.length ? ', rest: ' + extra.join(' / ') : '') };
+		}
+		evs = spreadAround(mon, bulk, sp);
 		const rest = STATS.filter(k => !['hp', 'def', 'spd'].includes(k) && evs[k] && !(k === 'spe' && sp && evs.spe === sp)).map(k => evs[k] + ' ' + k);
 		return { evs, label: `${label}${rest.length ? ', rest ' + rest.join(' / ') : ''}` };
 	}
 	return null;
 }
-module.exports = { solve, solve2, speedPoints, benchmarkSpread, spreadAround, hpOf, stOf };
+module.exports = { koPoints, solve, solve2, speedPoints, benchmarkSpread, spreadAround, hpOf, stOf };
