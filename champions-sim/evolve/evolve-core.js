@@ -98,7 +98,11 @@ function sampleSet(db, species, rng, stone = null, team = null, slot = -1) {
 	let item = stone || wpick(d.items.filter(x => !isStone(x.v))) || '';
 	// a Discharge user next to Lightning Rod wants to move FIRST (Choice Scarf), so the boost lands before its partner attacks
 	if (!stone && moves.includes('Discharge') && synergy(team, slot, 'Discharge') > 1 && rng() < 0.5) item = 'Choice Scarf';
-	const nature = wpick(d.natures) || 'Hardy';
+	// the nature must fit the sampled moves: never cut the only attacking stat the set uses (no Jolly special Lucario)
+	const cats = moves.map(mv => { const m = dex.moves.get(mv); return m.overrideOffensiveStat === 'def' ? 'Physical' : m.category; });
+	const uses = { atk: cats.includes('Physical'), spa: cats.includes('Special') };
+	const fits = d.natures.filter(x => { const down = (NAT[x.v] || [])[1]; return !(down && uses[down]); });
+	const nature = wpick(fits.length ? fits : d.natures) || 'Hardy';
 	return { species, item, ability: (d.abilities[0] || {}).v || '', nature, moves, evs: spreadFor(nature, moves, 0) };
 }
 // a new Pokémon for slot `slot` of `team`: varied real set, Item Clause respected, Choice/AV repaired,
