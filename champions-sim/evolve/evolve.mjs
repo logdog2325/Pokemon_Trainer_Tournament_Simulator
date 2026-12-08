@@ -270,11 +270,12 @@ if (!isMainThread) {
 			}
 			// near-miss memory: earlier promising changes re-tested on today's team, singly and in pairs
 			if (mem.vetoed) { mem.nearMiss = mem.nearMiss.filter(n => !mem.vetoed.has(vkey(n.change))); for (let q = kids.length - 1; q >= 0; q--) if (mem.vetoed.has(vkey(kids[q].change))) kids.splice(q, 1); }
-			const live = mem.nearMiss.map(n => ({ n, t: applyPatch(mem.best.team, n.patch) })).filter(x => x.t);
+			const live = mem.nearMiss.map(n => ({ n, t: applyPatch(mem.best.team, n.patch) })).filter(x => x.t && core.valid(x.t) && core.coherent(x.t) && !dupItem(x.t));   // re-applied near-misses are re-checked (Item Clause!)
 			for (const x of live) kids.push({ team: x.t, change: `${x.n.change} (near-miss, retried)`, prior: x.n.ev, basechange: x.n.change });
 			for (let a2 = 0; a2 < live.length; a2++) for (let b2 = a2 + 1; b2 < live.length && kids.length < nKids + 10; b2++) {
 				const t = applyPatch(live[a2].t, live[b2].n.patch); if (t && core.valid(t) && core.coherent(t)) kids.push({ team: t, change: `${live[a2].n.change} + ${live[b2].n.change} (near-miss combo)` });
 			}
+			for (let q = kids.length - 1; q >= 0; q--) if (!core.valid(kids[q].team) || dupItem(kids[q].team)) kids.splice(q, 1);   // never play an illegal team
 			for (const k of kids) Object.assign(k, pairedDiff(await wrGames(core.pack(k.team), opponents, G, seedR), pg, W));
 			// evidence pooling: a near-miss retried in a later round adds its new paired result to the earlier ones
 			// (inverse-variance), so a change that's consistently +4 eventually becomes significant
