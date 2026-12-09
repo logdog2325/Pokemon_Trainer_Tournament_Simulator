@@ -182,7 +182,10 @@ function repair(mon, db) {
 	for (const b of bad) { const a = attacks.shift(); if (!a) return false; mon.moves[mon.moves.indexOf(b)] = a; }
 	return true;
 }
-const coherent = team => team.every(m => !badMoves(m).length);
+// two self-Protect moves (Protect + Detect, Spiky Shield…) share one consecutive-use counter: the second is a dead slot
+const SELF_PROTECT = new Set(['protect', 'detect', 'spikyshield', 'kingsshield', 'banefulbunker', 'silktrap', 'burningbulwark', 'obstruct']);
+const twoProtects = m => m.moves.filter(x => SELF_PROTECT.has(dex.moves.get(x).id)).length > 1;
+const coherent = team => team.every(m => !badMoves(m).length && !twoProtects(m));
 
 // ---- mutation: change ONE piece, using only pieces seen in real teams --------------------------------
 // opts.keepSpreads: never use template spreads (yours are calculated benchmarks); a nature change is then only
