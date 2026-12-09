@@ -134,11 +134,19 @@ function spreadAround(mon, bulk, speedFirst = 0) {
 	const cats = mon.moves.map(m => dex.moves.get(m)).filter(m => m.category !== 'Status');
 	const phys = cats.filter(m => m.category === 'Physical' && m.id !== 'bodypress').length, spec = cats.filter(m => m.category === 'Special').length;
 	const press = mon.moves.some(m => dex.moves.get(m).id === 'bodypress');
+	// Body Press hits off Defense: Defense comes before any Attack
+	if (press) { const add = Math.min(32 - evs.def, left); evs.def += add; left -= add; }
 	const off = press && !phys && !spec ? null : (phys > spec ? 'atk' : spec ? 'spa' : null);
 	if (off) { const add = Math.min(32 - evs[off], left); evs[off] += add; left -= add; }
 	const nat = dex.natures.get(mon.nature);
 	if (nat.minus !== 'spe' && left > 0) { const add = Math.min(32 - evs.spe, left); evs.spe += add; left -= add; }
+	fillBulk(evs, left);
 	return evs;
+}
+// never waste points: whatever offense/Speed can't take goes into HP, then the defenses
+function fillBulk(evs, left) {
+	for (const k of ['hp', 'def', 'spd']) { if (left <= 0) break; const add = Math.min(32 - evs[k], left); evs[k] += add; left -= add; }
+	return left;
 }
 // GA operator: pick real threat(s) this mon can be made to survive, solve, optionally add a Speed benchmark,
 // rebuild the spread. threats = [{ mon (set), w (how often its team shows up) }]
@@ -206,6 +214,8 @@ function benchmarkSpread(mon, threats, rng, tries = 14) {
 			if (nat.minus !== 'spe' && left > 0) { const add = Math.min(32 - evs.spe, left); evs.spe += add; left -= add; }
 			// anything still left: more offense on top of the KO line (never into unbenchmarked bulk)
 			if (left > 0) { const add = Math.min(32 - evs[ko.stat], left); evs[ko.stat] += add; left -= add; }
+			const bulk0 = evs.hp + evs.def + evs.spd; left = fillBulk(evs, left);
+			if (evs.hp + evs.def + evs.spd > bulk0) label += `, ${evs.hp + evs.def + evs.spd - bulk0} spare → bulk`;
 			label = `OHKO ${ko.target} with ${ko.move} → ${ko.pts} ${ko.stat === 'atk' ? 'Atk' : 'SpA'}; ${label}`;
 			const extra = [evs.spe > sp0 ? `${evs.spe - sp0} more spe` : '', evs[ko.stat] > ko.pts ? `${evs[ko.stat] - ko.pts} more ${ko.stat}` : ''].filter(Boolean);
 			return { evs, label: label + (extra.length ? ', rest: ' + extra.join(' / ') : '') };
