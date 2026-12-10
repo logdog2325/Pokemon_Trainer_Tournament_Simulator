@@ -138,7 +138,9 @@ const setLabel = m => `${m.species} @ ${m.item} (${m.moves.join(' / ')}, ${m.nat
 function spreadFor(nature, moves, variant) {
 	const [up, down] = NAT[nature] || ['spe', 'atk'];
 	const phys = moves.some(m => dex.moves.get(m).category === 'Physical') && !moves.some(m => dex.moves.get(m).category === 'Special' && dex.moves.get(m).basePower);
-	const off = up === 'atk' || up === 'spa' ? up : (down === 'atk' ? 'spa' : down === 'spa' ? 'atk' : (phys ? 'atk' : 'spa'));
+	// Body Press hits off Defense: on a Body Press set the "offense" stat is Defense
+	const press = moves.some(m => dex.moves.get(m).id === 'bodypress');
+	const off = press ? 'def' : up === 'atk' || up === 'spa' ? up : (down === 'atk' ? 'spa' : down === 'spa' ? 'atk' : (phys ? 'atk' : 'spa'));
 	const T = [
 		{ [off]: 32, spe: 32, hp: 2 },            // fast offense
 		{ hp: 32, [off]: 32, spd: 2 },            // bulky offense / Trick Room
