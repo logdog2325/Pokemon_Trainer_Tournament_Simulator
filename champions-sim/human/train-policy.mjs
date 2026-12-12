@@ -13,6 +13,9 @@
  *             default 0.75), per the replay-trained value model (value-model.json): a turn-1 play that sets up
  *             a turn-3 KO gets credit too, not only the click that lands it (advantage-weighted imitation).
  *
+ * Env: INIT_NET=<net.json> fine-tune instead of training from scratch · LR (default 0.05) · UNRATED (rating assumed
+ *   for unrated games, e.g. Bo3 tournament replays; default 1300).
+ *
  *   node champions-sim/human/train-policy.mjs <replayDir> [out=champions-sim/human/policy-net.json] [epochs=4] [selfplay.jsonl]
  */
 import fs from 'fs';
@@ -38,7 +41,7 @@ function parse(log) {
 	const lines = log.split('\n'); const slot = {}, hp = {}, last = {}, revealed = {}, mega = { p1: false, p2: false };
 	let turn = 0, weather = '', terrain = '', tr = false; const tw = { p1: false, p2: false };
 	const decisions = []; let snap = null; const done = new Set();
-	const rating = { p1: 1300, p2: 1300 }, names = {}; let winner = null; const V = [];   // V[turn] = p1 win chance at turn start
+	const rating = { p1: +(process.env.UNRATED || 1300), p2: +(process.env.UNRATED || 1300) }, names = {}; let winner = null; const V = [];   // V[turn] = p1 win chance at turn start
 	const seen = { p1: {}, p2: {} }; let trTurns = 0; const twTurns = { p1: 0, p2: 0 };
 	const pos = () => {
 		const sd = s => { const ms = Object.values(seen[s]); const unseen = Math.max(0, 4 - ms.length); const live = ms.filter(m => m.hp > 0);
@@ -125,14 +128,16 @@ console.log(`${files.length} replays -> ${train.length} training decisions, ${te
 const cnt = {}; for (const d of train) { const s = d.view.species; const m = d.options[d.chosen]; cnt[s] = cnt[s] || {}; cnt[s][m] = (cnt[s][m] || 0) + 1; }
 const baseAcc = test.filter(d => { const c = cnt[d.view.species] || {}; let b = 0; d.options.forEach((o, i) => { if ((c[o] || 0) > (c[d.options[b]] || 0)) b = i; }); return b === d.chosen; }).length / (test.length || 1);
 
-const net = process.env.EVAL_NET ? PolicyNet.fromJSON(JSON.parse(fs.readFileSync(process.env.EVAL_NET, 'utf8'))) : new PolicyNet();
+// INIT_NET=<net.json> fine-tunes an existing net on these replays (keeps what it learned from earlier replay sets)
+const net = process.env.EVAL_NET ? PolicyNet.fromJSON(JSON.parse(fs.readFileSync(process.env.EVAL_NET, 'utf8')))
+	: process.env.INIT_NET ? PolicyNet.fromJSON(JSON.parse(fs.readFileSync(process.env.INIT_NET, 'utf8'))) : new PolicyNet();
 const accOn = set => set.filter(d => { const p = net.probs(d.view, d.options); return p.indexOf(Math.max(...p)) === d.chosen; }).length / (set.length || 1);
 const acc = () => accOn(test);
 const topTest = test.filter(d => d.rating >= 1500);     // how well it predicts the STRONG players
 if (process.env.EVAL_NET) { console.log(`${process.env.EVAL_NET}: held-out top-1 ${(100 * acc()).toFixed(1)}%  on 1500+ players ${(100 * accOn(topTest)).toFixed(1)}%`); process.exit(0); }
 for (let ep = 0; ep < +epochsArg; ep++) {
 	for (let i = train.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [train[i], train[j]] = [train[j], train[i]]; }
-	let loss = 0; const lr = 0.05 / (1 + ep);
+	let loss = 0; const lr = +(process.env.LR || 0.05) / (1 + ep);
 	const wMean = train.reduce((a, d) => a + (d.w || 1), 0) / train.length;
 	for (const d of train) loss += net.train(d.view, d.options, d.chosen, lr * (d.w || 1) / wMean);
 	console.log(`epoch ${ep + 1}: train loss ${(loss / train.length).toFixed(3)}  held-out top-1 ${(100 * acc()).toFixed(1)}%  on 1500+ players ${(100 * accOn(topTest)).toFixed(1)}% (n=${topTest.length})  (counting baseline ${(100 * baseAcc).toFixed(1)}%)`);

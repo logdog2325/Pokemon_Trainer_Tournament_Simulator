@@ -104,7 +104,10 @@ if (!isMainThread) {
 	process.env.EVO_MODE = 'bo3';
 	const { META } = await import('../meta-teams.mjs'); const { autospread } = await import('../autospread.mjs');
 	const w = {}; new Function('window', fs.readFileSync(path.join(__dirname, '..', '..', 'champions-team-building', 'app', 'results-data.js'), 'utf8'))(w);
-	const field = Object.entries(META).map(([name, p]) => { try { const t = core.fromPaste(autospread(p)); return core.valid(t) ? { name, team: t, w: core.archetypeWeight(name, w.RESULTS) } : null; } catch (e) { return null; } }).filter(Boolean)
+	// --opponents <json>: [{ name, w, paste }] (e.g. real recent top-cut teams); default: the META gauntlet by archetype weight
+	const OPP = opt('--opponents', null);
+	const src = OPP ? JSON.parse(fs.readFileSync(OPP, 'utf8')).map(o => [o.name, o.paste, o.w]) : Object.entries(META).map(([name, p]) => [name, p, null]);
+	const field = src.map(([name, p, wt]) => { try { const t = core.fromPaste(autospread(p)); return core.valid(t) ? { name, team: t, w: wt != null ? wt : core.archetypeWeight(name, w.RESULTS) } : (console.log(`  (skipping ${name}: does not validate)`), null); } catch (e) { return null; } }).filter(Boolean)
 		.sort((a, b) => b.w - a.w).slice(0, TOP);
 	const team = core.fromPaste(fs.readFileSync(pastePath, 'utf8')); if (!core.valid(team)) { console.error('team does not validate'); process.exit(1); }
 	const packed = core.pack(team); const names = team.map(m => m.species);
