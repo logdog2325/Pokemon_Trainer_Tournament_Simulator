@@ -67,7 +67,8 @@ function matchupBody(u) {
 	if (u.natural != null) h += `<div class="alt" style="margin-top:6px">Bot's own picks: ${wrTag(u.natural)}</div>`;
 	if (u.from) h += `<div class="muted" style="margin-top:6px">Their team: ${esc(u.from)}</div>`;
 	if (u.replays.length && REPORT.replays) {
-		h += '<div class="row">' + u.replays.map(r => `<a class="btn${r.won === 1 ? ' p' : ''}" style="text-decoration:none" href="../arena/arena.html?watch=${esc(REPORT.replays)}&game=${r.index}">${r.won === 1 ? '✅ Watch a win' : '❌ Watch a loss'} · ${r.turns} turns ▶</a>`).join('') + '</div>';
+		h += u.replays.map(r => `<div class="row"><a class="btn${r.won === 1 ? ' p' : ''}" style="text-decoration:none" href="../arena/arena.html?watch=${esc(REPORT.replays)}&game=${r.index}">${r.won === 1 ? '✅ Watch a win' : '❌ Watch a loss'} · ${r.turns} turns ▶</a>`
+			+ `<a class="btn" style="text-decoration:none" href="replays/${esc(REPORT.id)}/${r.index}.html" target="_blank">📼 Showdown replay</a></div>`).join('');
 	}
 	return h;
 }

@@ -19,7 +19,7 @@ const core = require('./evolve-core.js');
 const swapSides = l => l.replace(/\bp([12])([ab]?)(?=[:|\]\s,]|$)/g, (m, d, s) => 'p' + (d === '1' ? '2' : '1') + s);
 function publicLines(raw) {           // |split|<side> is followed by a secret line then the public line: keep the public one
 	const out = []; for (let i = 0; i < raw.length; i++) { if (raw[i].startsWith('|split|')) { out.push(raw[i + 2]); i += 2; } else out.push(raw[i]); }
-	return out.filter(l => l != null && !l.startsWith('|request|') && !l.startsWith('|t:|') && !l.startsWith('|gametype') && l !== '|');
+	return out.filter(l => l != null && !l.startsWith('|request|') && !l.startsWith('|t:|') && l !== '|' && !/RNG was reset/.test(l));
 }
 function playLogged(packedA, packedB, aIsP1, seed, order, names, oppOrder) {
 	const { newBattle, policyChoice, pending } = require('../search/sync-battle.js');

@@ -64,6 +64,30 @@ const report = {
 	overall, defaults, matchups: matchups.sort((a, b) => b.w - a.w),
 };
 fs.mkdirSync(path.join(APP, 'coach'), { recursive: true });
+// Showdown-style replays: one HTML page per recorded game, played by Showdown's own replay viewer (replay-embed.js)
+const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+if (replays.length) {
+	const dir = path.join(APP, 'coach', 'replays', id); fs.mkdirSync(dir, { recursive: true });
+	replays.forEach((g, i) => {
+		const log = g.log.join('\n').replace(/\//g, '\\/');   // replay-embed un-escapes "\/"
+		const t = `${title.split(' — ')[0]} vs ${g.opp}`;
+		fs.writeFileSync(path.join(dir, `${i}.html`), `<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width" />
+<title>${esc(t)} — Champions Reg M-D replay</title>
+<style>html,body{font-family:Verdana,sans-serif;font-size:10pt;margin:0;padding:0}body{padding:12px 0}.top{max-width:1180px;margin:0 auto 8px;padding:0 10px}.top a{color:#2288cc;text-decoration:none}.top p{margin:4px 0;color:#555}</style>
+<div class="top"><a href="../../coach.html?r=${esc(id)}">‹ Back to the Coach</a>
+<p><b>${esc(t)}</b> · ${g.won === 1 ? 'Win' : g.won === 0 ? 'Loss' : 'Draw'} in ${g.turns} turns · plan: ${esc(g.plan)} (${g.planWr}% in sims)</p>
+<p>${esc(g.oppFrom || '')}</p></div>
+<div class="wrapper replay-wrapper" style="max-width:1180px;margin:0 auto">
+<input type="hidden" name="replayid" value="coach-${esc(id)}-${i}" />
+<div class="battle"></div><div class="battle-log"></div><div class="replay-controls"></div><div class="replay-controls-2"></div>
+<script type="text/plain" class="battle-log-data">${log}</script>
+</div>
+<script src="https://play.pokemonshowdown.com/js/replay-embed.js"></script>
+`);
+	});
+}
 fs.writeFileSync(path.join(APP, 'coach', `${id}.json`), JSON.stringify(report));
 const idxPath = path.join(APP, 'coach', 'index.json');
 const idx = fs.existsSync(idxPath) ? JSON.parse(fs.readFileSync(idxPath, 'utf8')) : [];
