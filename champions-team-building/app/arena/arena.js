@@ -420,6 +420,9 @@ async function watchBoot(file) {
 	const h = document.querySelector('h1');
 	if (h) h.innerHTML = '🎬 Watch <span class="muted">— ' + escapeHtml(WATCH.title || 'recorded games') + '</span>';
 	watchList();
+	// &game=<n> (from the Coach page) jumps straight into that game
+	const g = new URLSearchParams(location.search).get('game');
+	if (g != null && WATCH.games[+g]) watchPlay(+g);
 }
 function watchList() {
 	wStop = true; $('#game').style.display = 'none';

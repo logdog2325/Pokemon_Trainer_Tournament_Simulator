@@ -74,6 +74,7 @@ function renderStart(){
     <button class="btn" id="imp" style="width:100%;margin-bottom:10px">📋 Import / paste a team</button>
     <button class="btn" id="labbtn" style="width:100%;margin-bottom:10px">🧪 Battle Lab — simulate matchups vs the meta</button>
     <button class="btn" id="arenabtn" style="width:100%;margin-bottom:10px">⚔️ Champions Arena — play a battle vs the AI</button>
+    <button class="btn" id="coachbtn" style="width:100%;margin-bottom:10px">🎓 Coach — game plans vs the meta (watch how they win)</button>
     <button class="btn" id="megabtn" style="width:100%;margin-bottom:10px">🏆 Mega tier list (Limitless Reg M-C)</button>
     <button class="btn" id="pairbtn" style="width:100%;margin-bottom:10px">🤝 Mega pairing tier list</button>
     <button class="btn" id="pfbtn" style="width:100%;margin-bottom:10px">🧩 Mega partner finder — who patches this Mega's holes</button>
@@ -84,6 +85,7 @@ function renderStart(){
   $("#imp").onclick=()=>go("import");
   $("#labbtn").onclick=()=>go("lab");
   $("#arenabtn").onclick=()=>{ location.href="arena/arena.html"; };
+  $("#coachbtn").onclick=()=>{ location.href="coach/coach.html"; };
   $("#megabtn").onclick=()=>go("megas");
   $("#pairbtn").onclick=()=>go("pairs");
   $("#pfbtn").onclick=()=>go("partners");
