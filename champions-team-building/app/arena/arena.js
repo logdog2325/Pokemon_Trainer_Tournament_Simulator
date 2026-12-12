@@ -24,9 +24,14 @@ function baseId(details) { return toId(details.split(',')[0].split('-')[0]); }
 function setSprite(slotId, details) {
 	const side = slotId[1] === '1' ? 'ani-back' : 'ani';
 	const img = $('#' + slotId + ' img');
-	const id = spriteFile(details), base = baseId(details);
-	img.onerror = () => { img.onerror = () => { img.style.opacity = 0; }; img.src = `sprites/${side}/${base}.gif`; };
-	img.src = `sprites/${side}/${id}.gif`;
+	// try, in order: the engine's sprite map, Showdown's "base-forme" file name (indeedee-f, charizard-megax),
+	// the plain id (porygonz), then the base species (new Champions Megas without their own sprite)
+	const species = details.split(',')[0].trim(); const [b, ...f] = species.split('-');
+	const cands = [...new Set([spriteFile(details), toId(b) + (f.length ? '-' + toId(f.join('')) : ''), toId(species), baseId(details)])];
+	let k = 0;
+	img.style.opacity = '';
+	img.onerror = () => { k++; if (k < cands.length) img.src = `sprites/${side}/${cands[k]}.gif`; else { img.onerror = null; img.style.opacity = 0; } };
+	img.src = `sprites/${side}/${cands[0]}.gif`;
 	$('#' + slotId).classList.remove('empty', 'fainted');
 }
 
@@ -47,7 +52,8 @@ function renderPlate(slotId) {
 // ---------- animation queue ----------
 const q = [];
 let busy = false;
-const sleep = ms => new Promise(r => setTimeout(r, ms));
+let SPEED = 1;   // Watch-mode playback speed (1 = normal Arena)
+const sleep = ms => new Promise(r => setTimeout(r, ms / SPEED));
 function enqueue(line) { q.push(line); pump(); }
 async function pump() {
 	if (busy) return; busy = true;
@@ -298,6 +304,7 @@ function teamPreviewUI(req) {
 
 // ---------- lifecycle ----------
 function showRematch(winner) {
+	if (WATCH) return watchEnded();
 	const c = $('#controls');
 	const row = el('div', 'row');
 	const r = el('button', 'btn p', '↻ New battle'); r.onclick = () => location.reload();
@@ -315,6 +322,7 @@ async function boot() {
 	TEAMS = data.teams || {};
 	// hand-off from the builder: ?opp=<name>&team=<base64 pokepaste>  (Battle Lab "Play ▶")
 	const qs = new URLSearchParams(location.search);
+	if (qs.get('watch')) return watchBoot(qs.get('watch'));   // play back recorded bot games
 	let handoff = null;
 	if (qs.get('team')) { try { handoff = decodeURIComponent(escape(atob(qs.get('team').replace(/-/g, '+').replace(/_/g, '/')))); } catch { handoff = null; } }
 	const qOpp = qs.get('opp') && OPPONENTS.find(o => o === qs.get('opp') || o.toLowerCase().includes(qs.get('opp').toLowerCase()));
@@ -399,5 +407,80 @@ let BOT_LEVEL = (() => { try { return localStorage.getItem('ctb_arena_level') ||
 function startBattle(opponent) {
 	battleId = SIM.startBattle(opponent, MY_PASTE, (line) => enqueue(line), BOT_LEVEL);
 	$('#start').style.display = 'none'; $('#game').style.display = '';
+}
+
+// ---------- Watch mode: play back recorded bot games (arena.html?watch=replays/<file>.json) ----------
+// Recordings come from champions-sim/evolve/record-games.mjs (smart bot on both sides, replay-trained net).
+let WATCH = null, wIdx = -1, wPaused = false, wStop = false;
+async function watchBoot(file) {
+	const s = $('#start');
+	s.innerHTML = '<span class="muted">Loading games…</span>';
+	try { WATCH = await (await fetch(file, { cache: 'no-cache' })).json(); }
+	catch (e) { s.innerHTML = '<span class="muted">Could not load ' + escapeHtml(file) + '</span>'; return; }
+	const h = document.querySelector('h1');
+	if (h) h.innerHTML = '🎬 Watch <span class="muted">— ' + escapeHtml(WATCH.title || 'recorded games') + '</span>';
+	watchList();
+}
+function watchList() {
+	wStop = true; $('#game').style.display = 'none';
+	const s = $('#start'); s.style.display = '';
+	let html = '<p class="muted" style="margin:0 0 10px">' + escapeHtml((WATCH.team || []).join(' · ')) +
+		'<br>Smart bot on both sides (search + net trained on human replays). Each matchup uses the best game plan the simulations found.</p>';
+	let last = null;
+	WATCH.games.forEach((g, i) => {
+		if (g.opp !== last) {
+			last = g.opp;
+			html += '<h2 style="margin-top:14px">vs ' + escapeHtml(g.opp) + '</h2><p class="muted" style="margin:2px 0 6px">' +
+				escapeHtml(g.plan) + ' · ' + g.planWr + '% in sims<br>' + escapeHtml(g.oppFrom || '') + '</p>';
+		}
+		const res = g.won === 1 ? '✅ Win' : g.won === 0 ? '❌ Loss' : '➖ Draw';
+		html += '<div class="row" style="margin:4px 0"><button class="btn' + (g.won === 1 ? ' p' : '') + '" data-i="' + i + '">' + res + ' · ' + g.turns + ' turns ▶</button></div>';
+	});
+	s.innerHTML = html;
+	s.querySelectorAll('button[data-i]').forEach(b => { b.onclick = () => watchPlay(+b.dataset.i); });
+}
+function watchReset() {
+	q.length = 0; busy = false; curWeather = '';
+	for (const k of Object.keys(slots)) {
+		slots[k] = {}; const sl = $('#' + k); sl.className = 'slot empty';
+		sl.querySelector('img').removeAttribute('src'); $('#plate-' + k).classList.add('hidden');
+	}
+	$('#log').innerHTML = ''; $('#wx').className = 'wx'; $('#field').classList.remove('tr'); clearControls();
+}
+function watchControls() {
+	const c = $('#controls'); c.innerHTML = '';
+	const row = el('div', 'row');
+	const back = el('button', 'btn', '‹ Games'); back.onclick = watchList;
+	const pause = el('button', 'btn', '⏸ Pause');
+	pause.onclick = () => { wPaused = !wPaused; pause.innerHTML = wPaused ? '▶ Play' : '⏸ Pause'; };
+	const sp = el('button', 'btn', SPEED + '×');
+	sp.onclick = () => { SPEED = SPEED >= 4 ? 1 : SPEED * 2; sp.innerHTML = SPEED + '×'; };
+	const next = el('button', 'btn', 'Next ⏭'); next.onclick = () => watchPlay(Math.min(WATCH.games.length - 1, wIdx + 1));
+	row.append(back, pause, sp, next); c.appendChild(row);
+}
+async function watchPlay(i) {
+	wStop = true; await sleep(30); wStop = false; wPaused = false; wIdx = i;
+	const g = WATCH.games[i]; watchReset();
+	$('#start').style.display = 'none'; $('#game').style.display = '';
+	watchControls();
+	logLine('<b>vs ' + escapeHtml(g.opp) + '</b> — ' + escapeHtml(g.plan), true);
+	const run = i;
+	for (const line of g.log) {
+		if (wStop || wIdx !== run) return;
+		while (wPaused && !wStop) await sleep(150);
+		if (line.startsWith('|turn|')) await sleep(700);
+		// the turn line clears the controls in the live Arena; keep the playback buttons
+		await apply(line);
+		if (line.startsWith('|turn|')) watchControls();
+	}
+}
+function watchEnded() {
+	const c = $('#controls'); c.innerHTML = '';
+	const row = el('div', 'row');
+	const again = el('button', 'btn', '↻ Replay'); again.onclick = () => watchPlay(wIdx);
+	const back = el('button', 'btn', '‹ Games'); back.onclick = watchList;
+	row.append(again, back);
+	if (wIdx < WATCH.games.length - 1) { const nx = el('button', 'btn p', 'Next game ⏭'); nx.onclick = () => watchPlay(wIdx + 1); row.append(nx); }
+	c.appendChild(row);
 }
 boot();
