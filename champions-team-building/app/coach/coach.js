@@ -37,6 +37,7 @@ function render(idx) {
 	h += `<div class="card"><h2>${esc(R.title)}</h2><div class="mons">${R.team.map(s => spriteImg(s)).join('')}</div>
 		<div style="margin-top:8px"><span class="big">${R.overall.withBestPlans}%</span> <span class="muted">vs the field with the recommended plans · ${R.overall.natural}% when the bot picks its own</span></div>`;
 	if (R.defaults && R.defaults.length) h += `<div style="margin-top:10px"><div class="muted">When you're unsure (best across the whole field)</div>${planHtml(R.defaults[0])}</div>`;
+	if (R.status) h += `<div class="wr m" style="display:inline-block;margin-top:8px">⏳ ${esc(R.status)}</div>`;
 	h += `<div class="muted" style="margin-top:4px">Built ${esc(R.built)} · tap a matchup for its game plan</div></div>`;
 	// matchups
 	for (const [i, u] of R.matchups.entries()) {
