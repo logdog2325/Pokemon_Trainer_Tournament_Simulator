@@ -21,7 +21,7 @@ function publicLines(raw) {           // |split|<side> is followed by a secret l
 	const out = []; for (let i = 0; i < raw.length; i++) { if (raw[i].startsWith('|split|')) { out.push(raw[i + 2]); i += 2; } else out.push(raw[i]); }
 	return out.filter(l => l != null && !l.startsWith('|request|') && !l.startsWith('|t:|') && !l.startsWith('|gametype') && l !== '|');
 }
-function playLogged(packedA, packedB, aIsP1, seed, order, names) {
+function playLogged(packedA, packedB, aIsP1, seed, order, names, oppOrder) {
 	const { newBattle, policyChoice, pending } = require('../search/sync-battle.js');
 	const search = require('../search/search.js').searchTurn;
 	let net = null; try { const { PolicyNet } = require('../human/policy-net.js'); net = PolicyNet.fromJSON(require('../human/policy-net.json')); } catch (e) {}
@@ -33,7 +33,11 @@ function playLogged(packedA, packedB, aIsP1, seed, order, names) {
 		const p = pending(b); if (!p.length) break;
 		const picks = p.map(s => {
 			const req = s.activeRequest;
-			if (req.teamPreview) return [s.id, s.id === A && order ? `team ${order}` : policyChoice(b, s.id, { previewSearch: 2 })];
+			if (req.teamPreview) {
+				if (s.id === A && order) return [s.id, `team ${order}`];
+				if (s.id !== A && oppOrder) return [s.id, `team ${oppOrder}`];
+				return [s.id, policyChoice(b, s.id, { previewSearch: 2 })];
+			}
 			let ch = null;
 			const perish = s.active.some(m => m && m.volatiles && m.volatiles.perishsong && m.volatiles.perishsong.duration <= 1);
 			if (req.active && !req.forceSwitch && !perish) { try { const r = search(b, s.id, cfgS); ch = r && r.best && r.best.choice; } catch (e) {} }
@@ -52,7 +56,7 @@ function playLogged(packedA, packedB, aIsP1, seed, order, names) {
 }
 
 if (!isMainThread) {
-	const out = workerData.jobs.map(j => ({ ...j.meta, ...playLogged(j.packed, j.opp, j.aIsP1, j.seed, j.order, j.names) }));
+	const out = workerData.jobs.map(j => ({ ...j.meta, ...playLogged(j.packed, j.opp, j.aIsP1, j.seed, j.order, j.names, j.oppOrder) }));
 	parentPort.postMessage(out);
 } else {
 	const args = process.argv.slice(2);
@@ -67,13 +71,14 @@ if (!isMainThread) {
 	const jobs = [];
 	coach.opponents.forEach((name, i) => {
 		const o = opps.find(x => x.name === name); if (!o) return;
-		const conf = coach.confirm.filter(c => c.opp === name).map(c => ({ plan: c.plan, games: c.games, wr: c.games.reduce((a, g) => a + g.won, 0) / c.games.length })).sort((a, b) => b.wr - a.wr)[0];
+		const conf = coach.confirm.filter(c => c.opp === name).map(c => ({ plan: c.plan, fin: !!c.finalist, games: c.games, wr: c.games.reduce((a, g) => a + g.won, 0) / c.games.length })).sort((a, b) => (b.fin - a.fin) || b.wr - a.wr)[0];
 		if (!conf) return;
 		const wins = conf.games.map((g, k) => [g, k]).filter(([g]) => g.won === 1).map(x => x[1]), losses = conf.games.map((g, k) => [g, k]).filter(([g]) => g.won === 0).map(x => x[1]);
 		const pick = []; if (wins.length) pick.push(wins[0]); if (losses.length) pick.push(losses[0]); for (let k = 0; pick.length < PER && k < conf.games.length; k++) if (!pick.includes(k)) pick.push(k);
 		const oppPacked = [].concat(core.spreadVariants(core.fromPaste(autospread(o.paste))))[0];
-		for (const g of pick.slice(0, PER)) jobs.push({ packed, opp: oppPacked, aIsP1: g % 2 === 0, seed: [90000 + i * 101 + g, 3, 5, 7], order: conf.plan,
-			names: { me: LABEL, opp: name }, meta: { opp: name, oppFrom: o.from, plan: planName(conf.plan), planWr: Math.round(100 * conf.wr) } });
+		// each game stored its own seed / side / opponent opening, so it replays exactly
+		for (const g of pick.slice(0, PER)) { const G = conf.games[g]; jobs.push({ packed, opp: oppPacked, aIsP1: G.aIsP1 != null ? G.aIsP1 : g % 2 === 0, seed: [G.seed != null ? G.seed : 90000 + i * 101 + g, 3, 5, 7], order: conf.plan, oppOrder: G.oppOrder || null,
+			names: { me: LABEL, opp: name }, meta: { opp: name, oppFrom: o.from, plan: planName(conf.plan), planWr: Math.round(100 * conf.wr) } }); }
 	});
 	console.log(`recording ${jobs.length} games`);
 	const N = os.cpus().length; const chunks = Array.from({ length: N }, () => []); jobs.forEach((j, k) => chunks[k % N].push(j));

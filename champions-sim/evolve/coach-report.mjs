@@ -40,8 +40,8 @@ function howItWins(games) {
 
 const matchups = coach.opponents.map(name => {
 	const o = opps[name] || {}; const nat = (coach.natural.find(n => n.opp === name) || { games: [] }).games;
-	const plans = coach.confirm.filter(c => c.opp === name).map(c => ({ ...planObj(c.plan), wr: pct(wr(c.games)), n: c.games.length, how: howItWins(c.games) }))
-		.sort((a, b) => b.wr - a.wr);
+	const plans = coach.confirm.filter(c => c.opp === name).map(c => ({ ...planObj(c.plan), wr: pct(wr(c.games)), n: c.games.length, finalist: !!c.finalist, how: howItWins(c.games) }))
+		.sort((a, b) => (b.finalist - a.finalist) || b.wr - a.wr);
 	const screenTop = coach.screen.filter(s => s.opp === name).sort((a, b) => b.wr - a.wr).slice(0, 3).map(s => ({ ...planObj(s.plan), wr: pct(s.wr) }));
 	return {
 		opp: name, w: o.w || 0, from: o.from || '', mons: o.paste ? core.fromPaste(o.paste).map(m => m.species) : [],
@@ -59,7 +59,8 @@ const defaults = Object.entries(byPlan).map(([p, [a, b]]) => ({ ...planObj(p), w
 const report = {
 	id, title, team: names, paste, built: new Date().toISOString().slice(0, 10), replays: replays.length ? `replays/${id}.json` : null,
 	method: 'Smart bot on both sides: move search guided by a policy net trained on human Showdown replays (fine-tuned on recent Reg M-D games, weighted toward 1500+ players). '
-		+ 'Opponents are real recent top-8 teams, weighted by how often their archetype makes top cut. Every lead/back plan was screened with the fast bot; the best plans per matchup were replayed with the smart bot on the same dice.',
+		+ 'Opponents are real recent top-8 teams, weighted by how often their archetype makes top cut, and they open the way human players of those teams did in replays (a different lead each game). '
+		+ 'All 90 of your lead/back plans were screened with the fast bot; ~12 per matchup (screen leaders, the best field-wide plans and the bot\'s own pick) got 4 smart-bot games, and the best 3 got 12 more.',
 	overall, defaults, matchups: matchups.sort((a, b) => b.w - a.w),
 };
 fs.mkdirSync(path.join(APP, 'coach'), { recursive: true });
