@@ -224,3 +224,37 @@ and trickroom.dev. None of those bots are open source; this is our own version o
 - Browser bundle builds with `keepNames` — battle copies rebuild objects by class name.
 
 Caveat: every number is bot-vs-bot. Directional, not perfect play.
+
+## ✅ Step 6 — Reg M-D, policy network, self-play, genetic algorithm (2026-12)
+- **Reg M-D engine** (`patches/regmd-2026-12-02.mjs`): real Serebii learnsets, Mega Tatsugiri Special Order,
+  Battle Bond = +1 Atk/SpA/Spe once. Default format `gen9championsvgc2026regmd`.
+- **Policy network** (`human/policy-net.js`, `train-policy.mjs`): hashed features → 16-d embedding → softmax
+  over the legal moves, trained on ~1,000 public M-D Showdown replays (63% held-out top-1 vs 43% for counting).
+  Used as the opponent model inside search ("hybrid"). `bot-arena.mjs`: hybrid beats the plain bot ~66%.
+- **Self-play** (`human/selfplay.mjs <replayDir> [iters] [games] [gatePairs]`): hybrid plays itself, search's
+  picks become extra training targets, a candidate net replaces `policy-net.json` only if it wins >52%
+  head-to-head (expert iteration with a gate).
+- **Genetic algorithm** (`evolve/evolve-core.js`, `evolve/evolve.mjs`): the Wisp Coach method. Mutate ONE piece
+  (move / item / nature / spread template / whole Pokémon's standard set) using only pieces real Limitless
+  teams used; fitness = win rate vs the top real teams (GameplanBot both sides, sides swapped).
+      node champions-sim/evolve/evolve.mjs team my-team.txt 15 24 40 4 --lock "Heatran:move:Flash Cannon"
+      node champions-sim/evolve/evolve.mjs meta 20 24 40 4 --out evolved-meta.md
+  Team mode keeps a change only if it is ≥2 pts better AND holds up on a 2× re-test. Meta mode: a mutant
+  joins if it beats the current meta ≥52%; the weakest team leaves; the meta re-ranks each round.
+  In the app: Battle Lab → **Evolve this team** (runs on-device). Spreads it picks are templates, not
+  calculated benchmarks — re-check bulk before adopting them.
+- **Arena AI strength**: Game plan / Search / Hybrid. Fixed a long-standing stall: search copies shared the
+  live battle's `log` array, so searching a streamed battle wiped its unsent log.
+- **GA v2** (after the first runs + the bot research): paired evaluation (parent and children on the same
+  opponents and dice each round), crossover of the two best children that changed different Pokémon,
+  a search-pilot check on every kept change (rejects rules-bot artifacts such as four-attack sets),
+  opponents weighted by real event frequency (Mega / pairing team counts), worst-matchup report,
+  `Species:species` lock (keep the Pokémon, evolve its set). Choice / Assault Vest sets never keep Protect.
+- **Search v2** (from mikumiku37 / Mew's Truck / PokaiTrainer write-ups): reserved Protect and switch lines
+  in the joint shortlist, opponent shortlist ranked by the policy net, optional mixed strategy.
+- **Policy net v2**: context features (threat, speed order, move effectiveness, foe Protected, partner, mons
+  left) — 67.7% vs 63.3% held-out top-1 on 1500+ players; rating + impact weighting available (WEIGHT=1).
+- **GA formats**: `--format bo3` (default; tournaments: open team sheets, best-of-3 series, loser re-picks its
+  bring, Limitless field) and `--format ladder` (closed sheets, Bo1, field = 1,049 real ladder teams rebuilt from
+  Showdown replays, bots only know revealed moves). Open-sheet Bo1 isn't a real format (kept as `ots`, a fast
+  internal approximation only).

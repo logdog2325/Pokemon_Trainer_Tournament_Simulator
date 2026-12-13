@@ -295,3 +295,62 @@ The damage items that DO exist: Life Orb (x1.3, 10% recoil), Expert Belt (x1.2 o
     Armarouge / Hatterene next to Indeedee), +5 for STAB-only; a setter gets +6/+4 per existing abuser (max 2).
   - Levitate/Flying users (Mega Delphox, Garchomp Z, Rotom) get no terrain bonus — terrain doesn't touch them.
 - Terrain MOVES only count when actually on the set (setMovesOf falls back to the full movepool).
+
+## 2026-12-02 — Official battle balance adjustments (simulator updated 2026-11-18)
+Source: [Pokémon HOME news — Battle Balance Adjustments](https://news.pokemon-home.com/en/page/877.html), applied at the
+2026-12-02 maintenance to **all regulations**. Implemented in `champions-sim/patches/balance-2026-12-02.mjs` (patches the
+Champions mod data; `setup-champions-engine.sh` applies it before every engine build) and checked by
+`champions-sim/patches/test-balance-2026-12-02.js`.
+- **Rock Slide** 90% → 95% accuracy, flinch 30% → 20%. **Screech** 85 → 100, **Steel Wing** 90 → 100 (keeps its 10% Def
+  boost), **Metal Sound** 85 → 100, **Frost Breath** 90 → 100 accuracy.
+- **New moves:** Psych Up (Alakazam, Starmie, Mr. Mime, Mawile, Altaria, Castform, Absol, Roserade, Weavile, all Rotom
+  forms, Liepard, Musharna, Audino, Cofagrigus, Slurpuff, Drampa, Annihilape) · Slack Off (Emboar) · Roost (Beedrill,
+  Hydreigon) · Tailwind (Emolga) · Wonder Room (Umbreon) · Play Rough (Vaporeon, Jolteon, Flareon, Espeon, Umbreon,
+  Leafeon, Glaceon). Added to the engine learnsets and the app dex.
+- **Flash Fire:** the Fire boost it grants now **persists after Mega Evolution** (e.g. Houndoom absorbs a Fire move, Mega
+  Evolves into Solar Power Mega Houndoom, and its Fire moves are still ×1.5).
+- **Stalwart:** its moves now also **ignore the target's Substitute** (on top of ignoring redirection) — relevant for
+  Stalwart Archaludon.
+
+## 2026-12-02 — Regulation M-D (Dec 2, 2026 – Mar 3, 2027) added to the engine
+Sources: [Serebii — Regulation M-D](https://www.serebii.net/pokemonchampions/rankedbattle/regulationm-d.shtml),
+[Nintendo Life — v1.3.0](https://www.nintendolife.com/news/2026/12/pokemon-champions-version-1-3-0-update-now-live-heres-every-pokemon-included),
+and the datamine screenshot of new Pokémon/items. Implemented in `champions-sim/patches/regmd-2026-12-02.mjs` as a
+**separate mod `championsregmd`** (inherits Reg M-C), so Reg M-C is unchanged. Formats:
+`gen9championsvgc2026regmd`, `gen9championsvgc2026regmdbo3`, `gen9championsbssregmd`. Checked by
+`champions-sim/patches/test-regmd-2026-12-02.js`.
+- **New Pokémon (24):** Grumpig, Flygon, Zangoose, Seviper, Kecleon, Regirock, Regice, Registeel, Latias, Latios,
+  Porygon-Z, Heatran, Regigigas, Cryogonal, Cobalion, Terrakion, Virizion, Greninja (Battle Bond form), Regieleki,
+  Regidrago, Grafaiai, Flamigo, Dondozo, Tatsugiri (Curly / Droopy / Stretchy).
+- **New Megas:** Mega Latias, Mega Latios, Mega Heatran, Mega Tatsugiri (all three forms).
+- **New items:** Choice Band, Choice Specs, Assault Vest, Weakness Policy, Toxic Orb, Flame Orb, Adrenaline Orb,
+  Mirror Herb, Latiasite, Latiosite, Heatranite, Tatsugirinite. (Safety Goggles is **not** in the list.)
+- **Battle Bond (Greninja-Bond), confirmed in-game (corrected 2026-12-04):** it does **not** transform into
+  Ash-Greninja. The first time it KOs a Pokémon it gets **+1 Atk, +1 Sp. Atk and +1 Speed** (the Scarlet/Violet
+  version, not Def/SpD), once per battle, and it can still Mega Evolve with Greninjite. The first report of
+  "+1 to all stats" was wrong.
+- **Reg M-D is now the default** for the sim tools (battle-test, spar, matrix, optimizer, calibrate, gen-meta,
+  server, simulate-matchup, validate-paste, search) and for the app (web engine, synergy panel, Battle Lab). The app
+  dex has 287 entries. Reg M-C is still available as `gen9championsvgc2026regmc`. Three tools stay on Reg M-C
+  because their data is M-C only until M-D data exists: `tools/refresh-usage.mjs` (takes `--format`),
+  `champions-sim/human/fetch-replays.mjs` and `rotom-judge`.
+- **Confirmed with real data (2026-12-04)** from Serebii's Pokémon Champions Pokédex
+  (serebii.net/pokedex-champions/<species>/, plus its Mega-ability and updated-attacks pages):
+  - **Real Champions movepools** for all 24 new species and their forms are in the engine and the app dex. They
+    replace the earlier projection from Scarlet/Violet movepools. Examples: Latios gains Mystical Fire, Tri Attack
+    and Steel Wing; Cobalion gains Superpower; Kecleon loses about 19 old-generation moves; Tatsugiri doesn't learn
+    Order Up (only Dondozo does).
+  - **Mega Tatsugiri's ability is Special Order, not "Special Grade":** "When the Pokémon enters a battle, its
+    Sp. Atk stat is boosted by 1 stage." Mega stats: 68/65/90/135/125/92.
+  - **Mega Heatran = Water Compaction** (91/120/106/175/141/67). Mega Latias / Mega Latios = Levitate, with the
+    stats already in the engine. Mega Greninja = Protean, which works only once per switch-in.
+  - **Signature moves are all legal:** Mist Ball and Luster Purge (95, 100%), Magma Storm (100, 75%),
+    Thunder Cage (80, 90%), Dragon Energy (150), Order Up (80), Crush Grip (up to 120), Doodle, Conversion and
+    Conversion 2.
+  - **Patch 1.3.0 move changes** (Rock Slide 95% accuracy with a 20% flinch chance; Screech, Steel Wing,
+    Metal Sound and Frost Breath at 100% accuracy; new Psych Up / Roost / Tailwind / Play Rough / Slack Off /
+    Wonder Room learners) were already in the engine. They match Serebii's updated-attacks table.
+- **Reg M-D tournament data (2026-12-04):** the app's results (`app/results-data.js`) and the Battle Lab /
+  Arena opponent library (`top-teams-deduped.md` -> `champions-sim/meta-teams.mjs`) are rebuilt from
+  13 completed Limitless Reg M-D events (669 teams). The Limitless tools now default to Reg M-D and skip
+  same-dated events whose names say another regulation.

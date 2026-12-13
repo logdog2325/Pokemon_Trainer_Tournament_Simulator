@@ -25,8 +25,12 @@ self.onmessage = async (e) => {
       self.postMessage({ rid: m.rid, type: 'result', result });
     } else if (m.type === 'analyze') {
       self.postMessage({ rid: m.rid, type: 'result', result: CS.analyze(battles[m.bid]) });
+    } else if (m.type === 'evolve') {
+      if (!self.RESULTS) { self.window = self; importScripts('../results-data.js'); }
+      const result = CS.evolve(m.paste, m.opts, self.RESULTS, (p) => self.postMessage(Object.assign({ rid: m.rid, type: 'progress' }, p)));
+      self.postMessage({ rid: m.rid, type: 'result', result });
     } else if (m.type === 'battle:start') {
-      battles[m.bid] = CS.startBattle(m.opponent, m.paste, (line) => self.postMessage({ type: 'battle:line', bid: m.bid, line }));
+      battles[m.bid] = CS.startBattle(m.opponent, m.paste, (line) => self.postMessage({ type: 'battle:line', bid: m.bid, line }), m.level);
     } else if (m.type === 'battle:choose') {
       CS.choose(battles[m.bid], m.choice);
     }

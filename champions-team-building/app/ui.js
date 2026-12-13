@@ -74,6 +74,7 @@ function renderStart(){
     <button class="btn" id="imp" style="width:100%;margin-bottom:10px">📋 Import / paste a team</button>
     <button class="btn" id="labbtn" style="width:100%;margin-bottom:10px">🧪 Battle Lab — simulate matchups vs the meta</button>
     <button class="btn" id="arenabtn" style="width:100%;margin-bottom:10px">⚔️ Champions Arena — play a battle vs the AI</button>
+    <button class="btn" id="coachbtn" style="width:100%;margin-bottom:10px">🎓 Coach — game plans vs the meta (watch how they win)</button>
     <button class="btn" id="megabtn" style="width:100%;margin-bottom:10px">🏆 Mega tier list (Limitless Reg M-C)</button>
     <button class="btn" id="pairbtn" style="width:100%;margin-bottom:10px">🤝 Mega pairing tier list</button>
     <button class="btn" id="pfbtn" style="width:100%;margin-bottom:10px">🧩 Mega partner finder — who patches this Mega's holes</button>
@@ -84,6 +85,7 @@ function renderStart(){
   $("#imp").onclick=()=>go("import");
   $("#labbtn").onclick=()=>go("lab");
   $("#arenabtn").onclick=()=>{ location.href="arena/arena.html"; };
+  $("#coachbtn").onclick=()=>{ location.href="coach/coach.html"; };
   $("#megabtn").onclick=()=>go("megas");
   $("#pairbtn").onclick=()=>go("pairs");
   $("#pfbtn").onclick=()=>go("partners");
@@ -151,6 +153,23 @@ function renderTeambar(){
   teambar.querySelectorAll(".x").forEach(b=>b.onclick=ev=>{ev.stopPropagation();STATE.team.splice(+b.dataset.i,1);renderBuilder();});
 }
 function needLabels(needs){const map={speed:"Speed control",redir:"Redirection",fakeout:"Fake Out",pivot:"Pivot",intimidate:"Intimidate",physical:"Physical attacker",special:"Special attacker",priority:"Priority"};return Object.entries(needs).filter(([k,v])=>v).map(([k])=>map[k]);}
+// Tournament team model (tools/train-team-model.mjs): logistic regression learned from real Limitless
+// teams + records. Predicts this team's per-game win rate vs the tournament field and which addition helps most.
+function teamModelLine(team){
+  const M=window.TEAM_MODEL; if(!M||!team||team.length<2) return "";
+  const names=[...new Set(team.map(m=>m.name))];
+  const feats=(sp,megas)=>{const f=sp.map(x=>"S:"+x).concat(megas.map(x=>"M:"+x));
+    for(let i=0;i<sp.length;i++)for(let j=i+1;j<sp.length;j++)f.push("P:"+[sp[i],sp[j]].sort().join("|"));return f;};
+  const megas=team.filter(m=>/ite( [XYZ])?$/.test(m.item||"")).map(m=>m.name);
+  const pred=(sp,mg)=>1/(1+Math.exp(-(feats(sp,mg).reduce((a,k)=>a+(M.w[k]||0),M.bias))));
+  const base=pred(names,megas);
+  let tip="";
+  if(names.length<6){
+    const cands=Object.entries(M.teams).filter(([n,c])=>c>=15&&!names.includes(n)).map(([n])=>({n,d:pred(names.concat([n]),megas)-base})).sort((a,b)=>b.d-a.d).slice(0,3);
+    if(cands.length) tip=` · best additions: ${cands.map(c=>`${c.n} (${c.d>=0?"+":""}${(100*c.d).toFixed(1)})`).join(", ")}`;
+  }
+  return `<div class="muted" style="margin-top:6px">🏆 <b>Tournament model</b>: ${(100*base).toFixed(1)}% predicted game win rate vs the field${tip}<span style="font-size:10px"> — learned from ${M.meta.teams} Limitless teams</span></div>`;
+}
 function healthCard(team){
   if(!team.length)return"";
   const h=E.teamHealth(team);
@@ -174,8 +193,9 @@ function healthCard(team){
       <div class="muted" style="margin-top:2px"><b style="color:var(--good)">${m.checked} checked</b> · <b style="color:#ffd9a0">${m.neutral} soft</b> · <b style="color:${ucol}">${m.uncovered} uncovered</b> of ${m.total}${m.uncovered?` — <span style="color:var(--bad)">${m.uncoveredNames.slice(0,3).join(", ")}${m.uncoveredNames.length>3?"…":""}</span>`:""}</div>
       <div class="seg" style="margin-top:6px;flex-wrap:wrap">${ntog("key","Key 13")}${ntog(20,"Top 20")}${ntog(50,"Top 50")}</div>
       ${rows}</div>`;}
-  return `<div class="card"><div class="row"><div style="flex:1"><b>Team Health</b> ${arche}<div class="muted">Reg M-C synergy · live as you build</div></div>
+  return `<div class="card"><div class="row"><div style="flex:1"><b>Team Health</b> ${arche}<div class="muted">Reg M-D synergy · live as you build</div></div>
     <div class="scorebadge"><b style="font-size:30px;color:${col}">${h.score}</b><small>${h.grade}</small></div></div>
+    ${teamModelLine(team)}
     ${muLine}
     ${h.flags.length?`<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px">${flags}</div>`:`<div class="muted good" style="margin-top:4px">No red flags ✓</div>`}</div>`;
 }
@@ -911,13 +931,41 @@ function renderPartners(){
 function b64paste(str){try{return btoa(unescape(encodeURIComponent(str))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}catch(e){return'';}}
 let SIM=null;
 function sim(){ if(!SIM) SIM=new SimClient('sim/worker.js'); return SIM; }
+function runEvolve(){
+  const escH=x=>String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+  const out=$("#evoout"), btn=$("#runevo"); const paste=$("#labpaste").value.trim();
+  if(!paste){ out.innerHTML=`<div class="muted" style="margin-top:8px">Paste or build a team first.</div>`; return; }
+  const locks=$("#evolocks").value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{ const [species,slot,...v]=l.split(":"); return { species:(species||"").trim(), slot:(slot||"").trim().toLowerCase(), value:v.join(":").trim()||undefined }; }).filter(l=>l.species&&l.slot);
+  const opts={ rounds:+$("#evorounds").value, opponents:+$("#evoopp").value, children:10, games:2, locks, spreads:$("#evospreads").checked, format:$("#evoformat").value, smart:$("#evosmart").checked };
+  btn.disabled=true; const t0=Date.now();
+  const pct=x=>x==null?"–":(100*x).toFixed(0)+"%";
+  out.innerHTML=`<div class="muted" style="margin-top:8px">Starting… (runs on-device; Standard takes a few minutes)</div>`;
+  sim().ready.then(()=>sim().evolve(paste,opts,(p)=>{
+    const bar=Math.round(100*(p.done||0)/(p.total||1));
+    out.innerHTML=`<div style="margin-top:8px"><div class="muted" style="font-size:12px">${escH(p.stage||"")}${p.best!=null?` · current best ${pct(p.best)}`:""}</div>
+      <div style="height:6px;background:var(--card2);border-radius:4px;margin-top:6px"><div style="height:6px;width:${bar}%;background:var(--acc,#6cf);border-radius:4px"></div></div>
+      ${(p.history||[]).map(h=>`<div style="font-size:12px;margin-top:4px">${h.kept?"✅":"·"} R${h.round}: ${h.kept?escH(h.change)+" → "+pct(h.wr):"no change held up"}</div>`).join("")}</div>`;
+  })).then(r=>{
+    btn.disabled=false;
+    if(!r||r.error){ out.innerHTML=`<div style="color:var(--bad);margin-top:8px">${escH(r&&r.error||"failed")}</div>`; return; }
+    const kept=r.history.filter(h=>h.kept);
+    out.innerHTML=`<div style="margin-top:10px"><b>${pct(r.start)} → ${pct(r.final)}</b> <span class="muted" style="font-size:12px">vs top ${r.opponents} real teams · ${Math.round((Date.now()-t0)/1000)}s</span>
+      ${r.smartStart!=null?`<div style="font-size:13px;margin-top:4px">Smart bot (search piloting both sides): <b>${pct(r.smartStart)} → ${pct(r.smartFinal)}</b></div>`:""}
+      ${kept.length?kept.map(h=>`<div style="font-size:13px;margin-top:4px">✅ R${h.round}: ${escH(h.change)} → ${pct(h.wr)}</div>`).join(""):`<div class="muted" style="margin-top:4px">No single change beat your team by a reliable margin — it's already well-tuned against this meta.</div>`}
+      ${(r.worst||[]).length?`<div class="muted" style="font-size:12px;margin-top:6px">Worst matchups: ${r.worst.map(w=>`${escH(w.name)} ${pct(w.wr)}`).join(" · ")}</div>`:""}
+      <textarea readonly style="width:100%;height:150px;margin-top:8px;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:10px;font:12px/1.4 ui-monospace,monospace">${escH(r.paste)}</textarea>
+      <div class="seg" style="margin-top:6px"><button class="btn" id="evouse" style="flex:1">Use in Lab</button><button class="btn" id="evoplay" style="flex:1">Play it in the Arena ▶</button></div></div>`;
+    $("#evouse").onclick=()=>{ $("#labpaste").value=r.paste; };
+    $("#evoplay").onclick=()=>window.open(`arena/arena.html?team=${b64paste(r.paste)}`,"_blank");
+  }).catch(e=>{ btn.disabled=false; out.innerHTML=`<div style="color:var(--bad);margin-top:8px">${escH(String(e.message||e))}</div>`; });
+}
 function renderLab(){
   titleEl.textContent="Battle Lab"; backBtn.classList.remove("hidden"); exportBtn.classList.add("hidden"); teambar.classList.add("hidden");
   const havePaste=STATE.team&&STATE.team.length>=1;
   const paste0=havePaste?E.exportPaste(STATE.team):"";
   app.innerHTML=`
     <div class="card"><b>Simulated matchups vs the meta</b>
-      <div class="muted" style="margin-top:4px">Plays real offline AI-vs-AI Reg M-C doubles battles (both sides the game-plan bot) right here in your browser — no server — and reports your win rate vs each archetype, worst first. Then optimize your bring for a bad one, or play it out in the Arena.</div></div>
+      <div class="muted" style="margin-top:4px">Plays real offline AI-vs-AI Reg M-D doubles battles (both sides the game-plan bot) right here in your browser — no server — and reports your win rate vs each archetype, worst first. Then optimize your bring for a bad one, or play it out in the Arena.</div></div>
     <div class="card" id="labstatus"><span class="muted">Loading engine…</span></div>
     <div class="card"><label class="muted">Your team (pokepaste — from your build; edit freely)</label>
       <textarea id="labpaste" style="width:100%;height:150px;margin-top:8px;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:10px;font:12px/1.4 ui-monospace,monospace" placeholder="paste a Showdown export / Champions team…">${paste0.replace(/</g,'&lt;')}</textarea>
@@ -934,11 +982,28 @@ function renderLab(){
         <select id="h2hlevel"><option value="quick">Quick (~1 min)</option><option value="standard">Standard (~3 min)</option></select></div></div>
       <button class="btn primary" id="runh2h" style="width:100%;margin-top:8px">⚔ Analyze this matchup</button>
       <div id="h2hout"></div></div>
+    <div class="card"><b>🧬 Evolve this team</b> <span class="muted" style="font-size:12px">— genetic algorithm vs the real Reg M-D meta</span>
+      <div class="muted" style="margin-top:4px;font-size:12px">Each round makes mutants that change ONE piece (a move, item, nature, spread, or a whole Pokémon) using only pieces real Limitless teams ran, plays them and your team on the same dice vs the top real tournament teams (weighted by how often each shows up), also tries combining the two best ideas, and keeps a change only if it wins ≥2 points more AND holds up on a re-test. Your stat spreads are kept unless you allow calculated spread changes (every bulk point buys a named survival), and Choice / Assault Vest sets never keep Protect.</div>
+      <div class="seg" style="margin-top:8px">
+        <div class="field" style="flex:1;margin:0"><label>Length</label>
+          <select id="evorounds"><option value="3">Quick (3 rounds)</option><option value="6" selected>Standard (6 rounds)</option><option value="12">Long (12 rounds)</option></select></div>
+        <div class="field" style="flex:1;margin:0"><label>Format</label>
+          <select id="evoformat"><option value="bo3">Tournament · open sheets, best of 3 (Limitless teams)</option><option value="ladder">Ladder · closed sheets, best of 1 (Showdown ladder teams)</option></select></div>
+        <div class="field" style="flex:1;margin:0"><label>Opponents</label>
+          <select id="evoopp"><option value="12">Top 12 archetypes</option><option value="24" selected>Top 24</option><option value="40">Top 40</option></select></div>
+      </div>
+      <label class="muted" style="display:block;margin-top:8px;font-size:12px">Locks — one per line, <code>Species:move|item|nature|spread|mon:Value</code> (e.g. <code>Heatran:move:Flash Cannon</code>, <code>Latios:species</code> keeps Latios but lets its set change, <code>Latios:mon</code> freezes it completely)</label>
+      <textarea id="evolocks" style="width:100%;height:54px;margin-top:4px;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,monospace" placeholder="Heatran:move:Flash Cannon"></textarea>
+      <label class="muted" style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:12px"><input type="checkbox" id="evospreads"> Allow calculated spread changes — each one survives a named real threat 16/16 (off = keep yours)</label>
+      <label class="muted" style="display:flex;gap:6px;align-items:center;margin-top:4px;font-size:12px"><input type="checkbox" id="evosmart" checked> Smart bot decides (the search bot must confirm every change — slower, recommended)</label>
+      <button class="btn primary" id="runevo" style="width:100%;margin-top:8px">🧬 Evolve</button>
+      <div id="evoout"></div></div>
     <div id="labout"></div>`;
   backBtn.onclick=()=>go(havePaste?"builder":"start");
   const status=$("#labstatus");
   sim().ready.then(()=>{ status.innerHTML=`<span style="color:var(--good)">● engine ready</span> <span class="muted">— runs 100% offline, on-device.</span>`; });
   $("#runmx").onclick=()=>runMatrix();
+  $("#runevo").onclick=()=>runEvolve();
   $("#runh2h").onclick=()=>{ const opp=$("#h2hpaste").value.trim(); if(!opp){$("#h2hout").innerHTML=`<div class="muted" style="margin-top:8px">Paste the opponent's team first.</div>`;return;} runReport($("#labpaste").value.trim(), opp, $("#h2hlevel").value, $("#h2hout")); };
 }
 // head-to-head matchup report (search/report-core.js running in the sim worker)

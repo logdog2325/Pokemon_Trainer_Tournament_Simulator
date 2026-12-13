@@ -12,8 +12,14 @@ const { autospread } = require('../autospread.mjs');
 const { matchupReport } = require('../search/report-core.js');
 const { searchTurn } = require('../search/search.js');
 const HUMAN_PRIOR = require('../human/move-prior.json');   // what ladder players click (build-prior.mjs)
-const FORMAT = 'gen9championsvgc2026regmc';
-const cdex = Dex.mod('champions');
+const { PolicyNet } = require('../human/policy-net.js');
+const POLICY_NET = PolicyNet.fromJSON(require('../human/policy-net.json'));   // trained on Showdown replays (+ self-play)
+// the Arena AI plays a HUMAN (you): model you with the context net — best at predicting real players
+// (67.7% vs 63.3% top-1 on 1500+ players), even though it doesn't help in bot-vs-bot games
+const HUMAN_NET = PolicyNet.fromJSON(require('../human/policy-net-human.json'));
+const evo = require('../evolve/evolve-core.js');
+const FORMAT = 'gen9championsvgc2026regmd';
+const cdex = Dex.mod('championsregmd');
 const validator = new TeamValidator(FORMAT);
 
 // Showdown sometimes exports the Mega forme as the species (e.g. "Gardevoir-Mega @ Gardevoirite"
@@ -162,12 +168,42 @@ async function optimize(paste, oppName, N, onProgress){
   return {best:pretty(field[0]),runnersUp:field.slice(1,4).map(pretty),configs:C};
 }
 
-// live battle: you = p1 (driven from the UI), AI = p2 GameplanBot
+// live battle: you = p1 (driven from the UI), AI = p2.
+// Bot levels: 'rules'  = GameplanBot (hand-written game plan: modes, Trick Room/Tailwind, Mega choice)
+//             'search' = GameplanBot + one-turn search each move turn, opponent modelled by what ladder humans click
+//             'hybrid' = GameplanBot + search, opponent modelled by the replay-trained policy network (strongest)
+// Team preview, forced switches and Perish turns always use the game plan.
+// temperature: a small mixed strategy (top bots sample instead of always clicking the argmax) so you can't
+// read the AI's patterns; lines within ~2% win chance of the best get real weight
+const BOT_CFG = { k: 4, kFoe: 4, perMon: 2, samples: 2, horizon: 3, temperature: 0.02 };
+class SearchingBot extends GameplanBot {
+  constructor(stream, opts, level) { super(stream, opts); this.level = level; }
+  receiveRequest(request) {
+    const b = this.battleStream && this.battleStream.battle;
+    if (b && !request.wait && !request.forceSwitch && !request.teamPreview && request.active) {
+      const side = b.sides[1];
+      const perish = side.active.some(m => m && m.volatiles && m.volatiles.perishsong && m.volatiles.perishsong.duration <= 1);
+      if (!perish) {
+        try {
+          const cfg = Object.assign(this.level === 'hybrid' ? { net: HUMAN_NET } : { prior: HUMAN_PRIOR }, BOT_CFG);
+          const r = searchTurn(b, 'p2', cfg);
+          if (r && r.best && r.best.choice) return this.choose(r.best.choice);
+        } catch (e) { /* fall back to the game plan */ }
+      }
+    }
+    return super.receiveRequest(request);
+  }
+}
 const battles={}; let bid=1;
-function startBattle(oppName, myPaste, onLine){
+function startBattle(oppName, myPaste, onLine, level){
   const id=String(bid++); const bs=new BattleStream(); const streams=getPlayerStreams(bs);
   // Arena opponent: vary a strong bring each game so you get fresh practice reps.
-  new GameplanBot(streams.p2,{battle:bs,side:'p2',vary:true}).start();
+  // rules level: a varied strong bring each game (practice reps); search / hybrid: preview SEARCH picks the
+  // four and leads by simulating the options vs your six (won its gate 62% ± 9.8)
+  const smart=(level==='search'||level==='hybrid');
+  const opts=smart?{battle:bs,side:'p2',config:{previewSearch:2}}:{battle:bs,side:'p2',vary:true};
+  const bot=smart?new SearchingBot(streams.p2,opts,level):new GameplanBot(streams.p2,opts);
+  bot.battleStream=bs; bot.start();
   battles[id]={streams,bs,done:false};
   (async()=>{for await(const chunk of streams.p1){for(const line of chunk.split('\n')){if(!line)continue;onLine(line);if(line.startsWith('|win|')||/^\|tie\b/.test(line))battles[id].done=true;}}})();
   streams.omniscient.write('>start '+JSON.stringify({formatid:FORMAT})+'\n>player p1 '+JSON.stringify({name:'You',team:pack(myPaste&&myPaste.trim()?myPaste:MY_TEAM)})+'\n>player p2 '+JSON.stringify({name:'AI · '+oppName,team:pack(META[oppName]||Object.values(META)[0])}));
@@ -198,5 +234,82 @@ function report(paste, opponent, level, onProgress){
   const theirs = META[opponent] || opponent;
   return matchupReport(normalizePaste(paste), normalizePaste(theirs), { level: level || 'quick', prior: HUMAN_PRIOR }, onProgress);
 }
-globalThis.ChampSim = { opponents:Object.keys(META), teams:META, sprites:SPRITEMAP, defaultTeam:MY_TEAM, validate, matrix, optimize, report, analyze, startBattle, choose };
+// Genetic algorithm (the "137 million games" method, scaled to a browser): mutate ONE piece of your team at a
+// time using only pieces real Limitless teams used (a move, item, nature, spread template or a whole Pokemon's
+// standard set), play every child vs the top real Reg M-D teams, keep a change only if it beats the parent by
+// >= 2 points AND holds up on a re-test with twice the games. `RESULTS` = window.RESULTS (results-data.js).
+// opts: { rounds=6, children=10, opponents=16, games=2, locks:[{species,slot:'move'|'item'|'nature'|'spread'|'mon'|'species',value}], spreads:false, seed }
+// Paired seeds (parent and children face the same dice), crossover of the two best children, opponents weighted
+// by real event frequency, and the final team's worst matchups.
+// Stat spreads are kept as you calculated them unless opts.spreads; Choice / Assault Vest sets never keep Protect or status moves.
+function evolve(paste, opts, RESULTS, onProgress){
+  opts=opts||{}; const rounds=opts.rounds||6, nKids=opts.children||10, nOpp=opts.opponents||16, games=opts.games||2;
+  const rng=evo.mulberry(opts.seed||((Date.now()%1e9)>>>0)); const db=evo.buildDB(RESULTS);
+  // format: 'bo3' (tournament: open sheets, best-of-3 series, Limitless field — default) | 'ladder' (Showdown
+  // ladder: closed sheets Bo1, field = real ladder teams from replays, bots only know revealed moves)
+  const format=opts.format||'bo3'; evo.setMode(format);
+  const src=format==='ladder'?evo.ladderField().map(x=>({name:x.name,p:x.paste,w:x.w})):Object.entries(META).map(([name,p])=>({name,p}));
+  const field=src.map(x=>{ try{ const t=evo.fromPaste(autospread(normalizePaste(x.p))); return evo.valid(t)?{name:x.name,w:x.w,team:t,packed:evo.spreadVariants(t)}:null; }catch(e){ return null; } }).filter(Boolean).slice(0,nOpp);
+  const opponents=field.map(x=>x.packed), W=field.map(x=>x.w!=null?x.w:evo.archetypeWeight(x.name,RESULTS));
+  // same logic as the CLI GA v3: paired per-game results -> mean gain +- standard error; keep a change only if
+  // screen + fresh-dice re-test is significant (one-sided 95%) and >= 0.5 pt; auto-loss penalty; near-miss
+  // memory (earlier promising changes retried, also in pairs); bigger jumps (double mutations) when stuck
+  const games1=W.map(x=>Math.max(1,Math.round((x>=50?3:x>=12?2:1)*games/2))), games2=games1.map(g=>g*2);
+  const run=(team,g,seed)=>evo.winRateGames(evo.pack(team),opponents,g,seed);
+  const lossT=vs=>{ let a=0,t=0; vs.forEach((g,i)=>{ if(!g.length) return; const m=g.reduce((x,y)=>x+y,0)/g.length; a+=W[i]*Math.max(0,0.3-m); t+=W[i]; }); return t?a/t:0; };
+  const paired=(kid,par)=>{ let D=0,V=0,T=0; const all=[]; kid.forEach((ks,i)=>ks.forEach((x,g)=>all.push(x-par[i][g])));
+    const n0=all.length, mu=n0?all.reduce((a,x)=>a+x,0)/n0:0, pooled=n0>1?all.reduce((a,x)=>a+(x-mu)**2,0)/(n0-1):0.25;
+    kid.forEach((ks,i)=>{ const n=ks.length; if(!n) return; const d=ks.map((x,g)=>x-par[i][g]); const m=d.reduce((a,x)=>a+x,0)/n;
+      const v=n>1?d.reduce((a,x)=>a+(x-m)**2,0)/(n-1):pooled; D+=W[i]*m; V+=W[i]*W[i]*Math.max(v,pooled*0.25)/n; T+=W[i]; });
+    return { d:D/T-0.5*(lossT(kid)-lossT(par)), se:Math.sqrt(V)/T }; };
+  const wmean=vs=>{ let a=0,t=0; vs.forEach((g,i)=>{ if(!g.length) return; a+=W[i]*g.reduce((x,y)=>x+y,0)/g.length; t+=W[i]; }); return t?a/t:0.5; };
+  let team; try{ team=evo.fromPaste(autospread(normalizePaste(paste))); }catch(e){ evo.setMode(null); return { error:'Could not read that team.' }; }
+  if(!evo.valid(team)){ evo.setMode(null); return { error:'Your team does not pass the Reg M-D validator — fix it first (Validate).' }; }
+  const total=1+rounds; const say=(stage,done,extra)=>onProgress&&onProgress(Object.assign({stage,done,total},extra||{}));
+  say('Scoring your team',0);
+  const keep={keepSpreads:true, threats:opts.spreads===true?field.flatMap((x,i)=>x.team.map(mon=>({mon,w:W[i]}))):null};
+  let best={ team, wr:wmean(run(team,games2,1)) }; const start=best.wr; const history=[];
+  const patchOf=(kid,par)=>kid.map((m,i)=>JSON.stringify(m)!==JSON.stringify(par[i])?{i,base:JSON.stringify(par[i]),mon:m}:null).filter(Boolean);
+  const applyP=(t,pt)=>{ if(!pt.every(p=>JSON.stringify(t[p.i])===p.base)) return null; const n=t.slice(); for(const p of pt) n[p.i]=p.mon; return n; };
+  let stale=0, near=[];
+  const smartIdx=W.map((x,i)=>[x,i]).sort((a,b)=>b[0]-a[0]).slice(0,opts.smartOpponents||8).map(x=>x[1]);
+  const smartOps=smartIdx.map(i=>[].concat(opponents[i])[0]);
+  for(let r=1;r<=rounds;r++){
+    const seedR=100+r*10; const pg=run(best.team,games1,seedR);
+    const kids=[]; for(let c=0;c<nKids;c++){ let m=evo.mutate(best.team,db,rng,opts.locks||[],keep);
+      if(m&&stale>=2&&c%2===1){ const m2=evo.mutate(m.team,db,rng,opts.locks||[],keep); if(m2) m={team:m2.team,change:`${m.change} + ${m2.change}`}; }
+      if(m&&evo.valid(m.team)&&evo.coherent(m.team)) kids.push(m); }
+    const live=near.map(n=>({n,t:applyP(best.team,n.patch)})).filter(x=>x.t);
+    for(const x of live) kids.push({team:x.t,change:`${x.n.change} (near-miss, retried)`});
+    if(live.length>=2){ const t=applyP(live[0].t,live[1].n.patch); if(t&&evo.valid(t)&&evo.coherent(t)) kids.push({team:t,change:`${live[0].n.change} + ${live[1].n.change}`}); }
+    kids.forEach((k,i)=>{ say(`Round ${r}: testing ${k.change}`, r-1+i/(kids.length+1), { best:best.wr, history }); Object.assign(k,paired(run(k.team,games1,seedR),pg)); });
+    kids.sort((a,b)=>b.d/(b.se||1)-a.d/(a.se||1));
+    const x=kids.length>=2&&kids[0].d>0&&kids[1].d>0?evo.crossover(best.team,kids[0],kids[1]):null;
+    if(x&&evo.valid(x.team)&&evo.coherent(x.team)){ Object.assign(x,paired(run(x.team,games1,seedR),pg)); kids.push(x); kids.sort((a,b)=>b.d/(b.se||1)-a.d/(a.se||1)); }
+    let took=null; const pre=run(best.team,games2,5000+r);
+    for(const k of kids.slice(0,3)){ if(k.d<=0) break; const re=paired(run(k.team,games2,5000+r),pre);
+      const dc=(k.d+2*re.d)/3, sec=Math.sqrt(k.se**2+4*re.se**2)/3; if(!(re.d>0&&dc>=0.005&&dc/sec>=1.64)) continue;
+      // SMART BOT DECIDES (opt-out: opts.smart===false): the search bot pilots both sides, paired, on the most-faced
+      // archetypes; the change is kept only if it doesn't lose there
+      if(opts.smart!==false){ say(`Round ${r}: smart bot checking ${k.change}`, r-0.1, { best:best.wr, history });
+        const sd=evo.winRateSearch(evo.pack(k.team),smartOps,2,9000+r)-evo.winRateSearch(evo.pack(best.team),smartOps,2,9000+r);
+        if(sd<0) continue; k.sd=sd; }
+      took=Object.assign(k,{dc,sec}); break; }
+    const fresh=kids.filter(k=>k!==took&&k.d>0&&!/near-miss/.test(k.change)).slice(0,4).map(k=>({patch:patchOf(k.team,best.team),change:k.change,d:k.d}));
+    if(took){ best={team:took.team,wr:best.wr+took.dc}; stale=0; history.push({round:r,kept:true,change:took.change,wr:best.wr,pm:took.sec,smart:took.sd});
+      near=near.concat(fresh).filter(n=>applyP(best.team,n.patch)).sort((a,b)=>b.d-a.d).slice(0,5); }
+    else { stale++; history.push({round:r,kept:false,change:kids[0]?kids[0].change:null,wr:null,best:best.wr});
+      near=near.concat(fresh).sort((a,b)=>b.d-a.d).filter((n,i,arr)=>arr.findIndex(o=>o.change===n.change)===i).slice(0,5); }
+    say(took?`Round ${r}: kept ${took.change}`:`Round ${r}: nothing significant${stale>=2?' — trying bigger jumps':''}`, r, { best:best.wr, history });
+  }
+  // the headline number from the SMART bot: start vs final with the search bot piloting both sides
+  let smartStart=null, smartFinal=null;
+  if(opts.smart!==false && history.some(h=>h.kept)){ say('Smart bot: final check (start vs evolved)', rounds, { best:best.wr, history });
+    smartStart=evo.winRateSearch(evo.pack(team),smartOps,2,7000); smartFinal=evo.winRateSearch(evo.pack(best.team),smartOps,2,7000); }
+  const fv=evo.winRateVec(evo.pack(best.team),opponents,games*2,7777);
+  const worst=field.map((x,i)=>({name:x.name,wr:fv[i],seen:W[i]})).sort((a,b)=>a.wr-b.wr).slice(0,5);
+  evo.setMode(null);
+  return { start, final:best.wr, smartStart, smartFinal, history, worst, format, paste:evo.toPaste(best.team), opponents:opponents.length, games:games };
+}
+globalThis.ChampSim = { evolve, opponents:Object.keys(META), teams:META, sprites:SPRITEMAP, defaultTeam:MY_TEAM, validate, matrix, optimize, report, analyze, startBattle, choose };
 globalThis.simReady = true;
