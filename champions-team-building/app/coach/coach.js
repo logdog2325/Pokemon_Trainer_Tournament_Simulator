@@ -59,7 +59,7 @@ function matchupBody(u) {
 	if (top) {
 		h += `<div class="lbl" style="font-size:11px;color:#8a90b0">RECOMMENDED · ${top.wr}% over ${top.n} games</div>${planHtml(top)}`;
 		h += howHtml(top.how);
-		for (const p of u.plans.slice(1)) h += `<div class="alt">${wrTag(p.wr)} ${esc(p.lead.join(' + '))} lead · ${esc(p.back.join(' + '))} back</div>`;
+		for (const p of u.plans.slice(1)) h += `<div class="alt">${wrTag(p.wr)} ${esc(p.lead.join(' + '))} lead · ${esc(p.back.join(' + '))} back <span class="muted">(${p.n} games${p.finalist ? ', finalist' : ''})</span></div>`;
 	} else if (u.screenTop.length) {
 		h += `<div class="muted">Smart-bot confirmation still running — fast-bot screen leaders:</div>`;
 		for (const p of u.screenTop) h += `<div class="alt">${wrTag(p.wr)} ${esc(p.lead.join(' + '))} lead · ${esc(p.back.join(' + '))} back</div>`;
